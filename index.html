@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -695,9 +694,9 @@
 
   <!-- Control Toolbar (hidden when printing) -->
   <header class="no-print bg-[#6B705C] text-[#FFE8D6] shadow-md sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-2.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-md bg-[#FFE8D6]/15 border border-[#FFE8D6]/25 flex items-center justify-center shrink-0">
+        <div class="hidden sm:flex w-8 h-8 rounded-md bg-[#FFE8D6]/15 border border-[#FFE8D6]/25 items-center justify-center shrink-0">
           <svg class="w-4 h-4 text-[#FFE8D6]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
           </svg>
@@ -705,18 +704,22 @@
         <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-[#FFE8D6] truncate">Flight Details</h1>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <label class="inline-flex items-center gap-1.5 bg-[#CB997E] hover:bg-[#bc886c] text-[#2b2e26] font-semibold text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 rounded-md cursor-pointer transition whitespace-nowrap">
-          <span>Upload PDF</span>
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <label class="inline-flex items-center justify-center h-[30px] sm:h-[34px] bg-[#CB997E] hover:bg-[#bc886c] text-[#2b2e26] font-semibold text-xs sm:text-sm px-2 sm:px-3 rounded-md cursor-pointer transition whitespace-nowrap">
+          <span>Upload</span>
           <input id="pdfInput" type="file" accept="application/pdf,.pdf" class="hidden">
         </label>
 
-        <button id="btnSavePdf" type="button" class="bg-[#B7B7A4] hover:bg-[#A5A58D] text-[#2b2e26] font-semibold text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 rounded-md transition whitespace-nowrap disabled:opacity-60">
-          Save PDF
-        </button>
+        <button id="btnClear" type="button" class="inline-flex items-center justify-center h-[30px] sm:h-[34px] bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#FFE8D6]/25 text-[#FFE8D6] font-medium text-xs sm:text-sm px-2 sm:px-3 rounded-md transition whitespace-nowrap">Clear</button>
 
-        <button id="btnPrint" type="button" class="bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#FFE8D6]/25 text-[#FFE8D6] text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-md transition whitespace-nowrap disabled:opacity-60">
-          Print
+        <button id="btnSavePdf" type="button" class="inline-flex items-center justify-center h-[30px] sm:h-[34px] bg-[#B7B7A4] hover:bg-[#A5A58D] text-[#2b2e26] font-semibold text-xs sm:text-sm px-2 sm:px-3 rounded-md transition whitespace-nowrap disabled:opacity-60">PDF</button>
+
+        <button id="btnPrint" type="button" aria-label="Print" title="Print" class="inline-flex items-center justify-center min-w-[30px] h-[30px] sm:min-w-[34px] sm:h-[34px] bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#FFE8D6]/25 text-[#FFE8D6] p-1.5 rounded-md transition shrink-0 disabled:opacity-60">
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
         </button>
 
         <button id="btnSharePdf" type="button" aria-label="Share or Open with" title="Share / Open with" class="inline-flex items-center justify-center min-w-[30px] h-[30px] sm:min-w-[34px] sm:h-[34px] bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#FFE8D6]/25 text-[#FFE8D6] p-1.5 rounded-md transition shrink-0 disabled:opacity-60">
@@ -1050,7 +1053,7 @@
       const fRep = document.getElementById("fRep");
       const fRoom = document.getElementById("fRoom");
       const fStn1 = document.getElementById("fStn1");
-      const fStn2 = document.getElementById("fStn2");
+      const btnClear = document.getElementById("btnClear");
       const btnSavePdf = document.getElementById("btnSavePdf");
       const btnPrint = document.getElementById("btnPrint");
       const btnSharePdf = document.getElementById("btnSharePdf");
@@ -1062,6 +1065,7 @@
       const btnDismissShare = document.getElementById("btnDismissShare");
 
       const ORIGINAL_DOC_TITLE = document.title;
+      const PRINT_ICON_SVG = btnPrint ? btnPrint.innerHTML : "";
       const SHARE_ICON_SVG = btnSharePdf ? btnSharePdf.innerHTML : "";
       const SPINNER_ICON_SVG =
         '<svg class="w-4 h-4 sm:w-[18px] sm:h-[18px] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">' +
@@ -1078,7 +1082,7 @@
       let pendingShareMeta = null;
       let printCleanupTimer = null;
       let isPrintStagedByButton = false;
-
+      let lastClearedSnapshot = null;
       // ------------------------------------------------------------------
       // Text & Formatting Utilities
       // ------------------------------------------------------------------
@@ -1555,6 +1559,157 @@
         });
 
         syncCateringChecklists({ reset: true });
+      }
+
+      /**
+       * Captures all current form inputs, sector rows, and Catering Checklist values
+       * so Clear can be undone cleanly without a modal prompt.
+       */
+      function captureFormSnapshot() {
+        saveAllCateringStates();
+        const techCrew = [];
+        for (let i = 0; i < TECH_ROWS; i++) {
+          const rankEl = techBody.querySelector('input[data-row="' + i + '"][data-field="rank"]');
+          const nameEl = techBody.querySelector('input[data-row="' + i + '"][data-field="name"]');
+          techCrew.push({
+            rank: rankEl ? rankEl.value : "",
+            name: nameEl ? nameEl.value : ""
+          });
+        }
+
+        const cabinCrew = [];
+        for (let i = 0; i < CABIN_ROWS; i++) {
+          const tr = cabinBody.querySelector('tr[data-row="' + i + '"]');
+          const rankEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="rank"]');
+          const nameEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="name"]');
+          const stn1El = cabinBody.querySelector('input[data-row="' + i + '"][data-field="stn1"]');
+          const stn2El = cabinBody.querySelector('input[data-row="' + i + '"][data-field="stn2"]');
+          const notesEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="notes"]');
+          cabinCrew.push({
+            rank: rankEl ? rankEl.value : "",
+            name: nameEl ? nameEl.value : "",
+            stn1: stn1El ? stn1El.value : "",
+            stn2: stn2El ? stn2El.value : "",
+            notes: notesEl ? notesEl.value : "",
+            isSelf: Boolean(tr && tr.classList.contains("self-row"))
+          });
+        }
+
+        const sectors = [];
+        for (let i = 0; i < SECTOR_ROWS; i++) {
+          sectors.push({
+            mh: getSectorField(i, "mh"),
+            dep: getSectorField(i, "dep"),
+            arr: getSectorField(i, "arr"),
+            tDep: getSectorField(i, "tDep"),
+            tArr: getSectorField(i, "tArr"),
+            fdp: getSectorField(i, "fdp"),
+            rest: getSectorField(i, "rest"),
+            ac: getSectorField(i, "ac"),
+            acReg: getSectorField(i, "acReg"),
+            note: getSectorField(i, "note"),
+            bayTop: getSectorField(i, "bayTop"),
+            loadTop: getSectorField(i, "loadTop"),
+            bayBot: getSectorField(i, "bayBot"),
+            loadBot: getSectorField(i, "loadBot")
+          });
+        }
+
+        return {
+          tripRef: fTripRef.value,
+          day: fDay.value,
+          date: fDate.value,
+          rep: fRep.value,
+          room: fRoom.value,
+          stn1: fStn1.value,
+          stn2: fStn2.value,
+          techCrew,
+          cabinCrew,
+          sectors,
+          cateringState: JSON.parse(JSON.stringify(cateringState))
+        };
+      }
+
+      /**
+       * Checks whether a form snapshot contains any user or parsed data.
+       */
+      function hasSnapshotContent(snap) {
+        if (!snap) return false;
+        if (snap.tripRef || snap.day || snap.date || snap.rep || snap.room || snap.stn1 || snap.stn2) return true;
+        if (snap.techCrew.some((r) => r.rank || r.name)) return true;
+        if (snap.cabinCrew.some((r) => r.rank || r.name || r.stn1 || r.stn2 || r.notes)) return true;
+        if (snap.sectors.some((s) => Object.values(s).some((v) => String(v || "").trim()))) return true;
+        return Object.values(snap.cateringState || {}).some((st) => {
+          if (st.remarks && st.remarks.trim()) return true;
+          return Object.values(st.items || {}).some((v) => v === true || (typeof v === "string" && v.trim()));
+        });
+      }
+
+      /**
+       * Restores a previously captured form snapshot, including manual station, bay, load, and checklist fields.
+       */
+      function restoreFormSnapshot(snap) {
+        if (!snap) return;
+        populateForm(snap);
+
+        snap.cabinCrew.forEach((m, i) => {
+          const stn1El = cabinBody.querySelector('input[data-row="' + i + '"][data-field="stn1"]');
+          const stn2El = cabinBody.querySelector('input[data-row="' + i + '"][data-field="stn2"]');
+          if (stn1El) stn1El.value = m.stn1 || "";
+          if (stn2El) stn2El.value = m.stn2 || "";
+        });
+
+        snap.sectors.forEach((s, i) => {
+          setSectorField(i, "bayTop", s.bayTop);
+          setSectorField(i, "loadTop", s.loadTop);
+          setSectorField(i, "bayBot", s.bayBot);
+          setSectorField(i, "loadBot", s.loadBot);
+        });
+
+        cateringState = JSON.parse(JSON.stringify(snap.cateringState || {}));
+        updateSectorPaxStyling();
+        const activeSectors = getActiveSectors();
+        const sectorsToRender = activeSectors.length
+          ? activeSectors
+          : [{ slotIdx: 0, mh: "", dep: "", arr: "", tDep: "", ac: "", acReg: "" }];
+
+        cateringContainer.innerHTML = "";
+        sectorsToRender.forEach((sec, idx) => {
+          cateringContainer.appendChild(createCateringSheet(sec, idx + 1, cateringState[String(sec.slotIdx)] || null));
+        });
+        updateFooterCounts();
+      }
+
+      /**
+       * Clears all trip fields and Catering Checklists while offering a one-tap inline Undo link.
+       */
+      function clearForm() {
+        const snap = captureFormSnapshot();
+        if (!hasSnapshotContent(snap)) {
+          statusText.textContent = "Form is already empty.";
+          return;
+        }
+
+        lastClearedSnapshot = snap;
+        clearPendingShare();
+        pdfInput.value = "";
+        populateForm({});
+
+        statusText.textContent = "Form cleared.";
+        const undoBtn = document.createElement("button");
+        undoBtn.type = "button";
+        undoBtn.textContent = "Undo";
+        undoBtn.className = "ml-1.5 px-1.5 py-0.5 rounded underline font-bold text-[#6B705C] hover:text-[#2b2e26] cursor-pointer";
+        undoBtn.addEventListener("click", (e) => {
+          // Stop click from bubbling to #dropZone and opening the file picker
+          e.stopPropagation();
+          if (!lastClearedSnapshot) return;
+          const toRestore = lastClearedSnapshot;
+          lastClearedSnapshot = null;
+          restoreFormSnapshot(toRestore);
+          statusText.textContent = "Form restored.";
+        });
+        statusText.appendChild(undoBtn);
       }
 
       // ------------------------------------------------------------------
@@ -2413,6 +2568,7 @@
        */
       async function handleFile(file) {
         if (!file) return;
+        lastClearedSnapshot = null;
         clearPendingShare();
         statusText.textContent = "Reading " + file.name + "...";
 
@@ -2844,7 +3000,6 @@
        * preventing mobile Chrome from splitting tables or duplicating headers mid-page.
        */
       async function printForm() {
-        const originalLabel = btnPrint.textContent;
         const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
         const sheets = getAllFormSheets();
         const useBlankFirst = shouldInsertBlankFirstPage();
@@ -2852,7 +3007,7 @@
         const rasterScale = cfg.fullPage ? 3.2 : 2.8;
 
         btnPrint.disabled = true;
-        btnPrint.textContent = "Preparing...";
+        btnPrint.innerHTML = SPINNER_ICON_SVG;
         statusText.textContent = "Preparing " + cfg.label + " print layout...";
 
         try {
@@ -2927,7 +3082,7 @@
           statusText.textContent = "Could not prepare print view: " + (err.message || "Unexpected error");
         } finally {
           btnPrint.disabled = false;
-          btnPrint.textContent = originalLabel;
+          btnPrint.innerHTML = PRINT_ICON_SVG;
         }
       }
 
@@ -3031,7 +3186,7 @@
       };
       sheetsWrapper.addEventListener("input", clearStaleShare);
       sheetsWrapper.addEventListener("change", clearStaleShare);
-
+      if (btnClear) btnClear.addEventListener("click", clearForm);
       btnSavePdf.addEventListener("click", saveAsPdf);
       btnPrint.addEventListener("click", printForm);
       if (btnSharePdf) btnSharePdf.addEventListener("click", sharePdf);
@@ -3103,4 +3258,3 @@
   </script>
 </body>
 </html>
-```
