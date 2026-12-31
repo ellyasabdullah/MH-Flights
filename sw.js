@@ -1,3 +1,4 @@
+```javascript
 /**
  * Service Worker for MH Crew Trip Form Builder PWA.
  *
@@ -10,7 +11,7 @@
  *    stale-while-revalidate caching for static assets and CDN libraries.
  */
 
-const APP_CACHE = "mh-trip-form-shell-v6";
+const APP_CACHE = "mh-trip-form-shell-v7";
 const SHARE_CACHE = "mh-shared-pdf-v1";
 
 // Core relative app-shell paths (resolved against self.registration.scope)
@@ -181,3 +182,4 @@ self.addEventListener("fetch", (event) => {
     })()
   );
 });
+```
