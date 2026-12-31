@@ -21,7 +21,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style id="dynamic-page-style">
     @page {
-      size: A5 landscape;
+      size: A4 landscape;
       margin: 0mm;
     }
   </style>
@@ -66,19 +66,25 @@
       max-width: none;
     }
 
-    /* Sheet Preview Container (true A5 portrait geometry with extra headroom) */
+    /* Sheet Preview Container (true A5 portrait geometry) */
     .paper-sheet {
       box-sizing: border-box;
       background: #ffffff;
       margin: 0 auto;
       width: 148mm;
       min-height: 210mm;
-      padding: 10mm 7.5mm 7mm;
+      padding: 8mm 6.5mm 6mm;
       display: flex;
       flex-direction: column;
       box-shadow: 0 10px 30px rgba(75, 79, 64, 0.18);
       border-radius: 4px;
       color: var(--text);
+    }
+
+    /* Trim redundant inner sheet whitespace during PDF/Print capture so Canon E470
+       prints the form tables at maximum readable scale without double-margining */
+    body.capturing-pdf .paper-sheet {
+      padding: 4.5mm 4.5mm 4.5mm;
     }
 
     .paper-sheet + .paper-sheet,
@@ -221,7 +227,7 @@
     .catering-table tr:not(.catering-spacer-row) td {
       height: 26px;
       padding: 3.5px 6px;
-      font-size: 9pt;
+      font-size: 9.2pt;
       line-height: 1.2;
       vertical-align: middle;
     }
@@ -243,7 +249,7 @@
     }
 
     .catering-table td.catering-sub-label {
-      font-size: 8.5pt;
+      font-size: 8.6pt;
       font-weight: 600;
       color: var(--muted);
       background: #ffffff;
@@ -341,12 +347,12 @@
     }
 
     .trip-input {
-      width: 122px;
+      width: 124px;
       border: none;
       border-bottom: 1px solid var(--border);
       background: transparent;
       font-family: inherit;
-      font-size: 8pt;
+      font-size: 8.2pt;
       font-weight: 700;
       color: var(--text);
       padding: 0 2px;
@@ -366,7 +372,7 @@
       background: transparent;
       color: #ffffff;
       font-family: inherit;
-      font-size: 7.4pt;
+      font-size: 7.5pt;
       font-weight: 700;
       text-align: center;
       text-transform: uppercase;
@@ -397,8 +403,8 @@
     .form-table th,
     .form-table td {
       border: 1px solid var(--border);
-      padding: 2.2px 3px;
-      font-size: 8.2pt;
+      padding: 2.3px 3px;
+      font-size: 8.4pt;
       line-height: 1.25;
       vertical-align: middle;
       text-align: left;
@@ -408,7 +414,7 @@
       background: var(--primary);
       color: #ffffff;
       font-weight: 700;
-      font-size: 7.4pt;
+      font-size: 7.5pt;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       padding: 2.5px 3px;
@@ -417,7 +423,7 @@
     .form-table th.sub-th {
       background: var(--surface);
       color: var(--primary);
-      font-size: 6.9pt;
+      font-size: 7pt;
       font-weight: 700;
       text-align: center;
       padding: 1.5px 2px;
@@ -427,7 +433,7 @@
       background: var(--surface);
       color: var(--primary);
       font-weight: 700;
-      font-size: 7.2pt !important;
+      font-size: 7.3pt !important;
       letter-spacing: 0.03em;
       text-transform: uppercase;
       width: 31%;
@@ -460,18 +466,18 @@
       min-height: 14px;
     }
 
-    /* Slightly tighter text for long crew names and sector remarks so nothing clips */
-    .tech-name-input { font-size: 7.6pt; letter-spacing: -0.01em; }
-    .cabin-name-input { font-size: 7.0pt; letter-spacing: -0.015em; }
-    .sec-tdep, .sec-tarr { font-size: 7.1pt; letter-spacing: -0.02em; }
+    /* Crisp legibility for long crew names and sector remarks */
+    .tech-name-input { font-size: 7.9pt; letter-spacing: -0.01em; }
+    .cabin-name-input { font-size: 7.4pt; letter-spacing: -0.01em; }
+    .sec-tdep, .sec-tarr { font-size: 7.4pt; letter-spacing: -0.02em; }
     .cell-input:focus {
       background: rgba(255, 232, 214, 0.72);
       border-radius: 2px;
     }
 
     .cell-input.center { text-align: center; }
-    .cell-input.note { font-weight: 400; color: var(--muted); font-size: 7.2pt; }
-    .cell-input.sec-note-input { font-size: 6.6pt; letter-spacing: -0.01em; }
+    .cell-input.note { font-weight: 500; color: var(--muted); font-size: 7.4pt; }
+    .cell-input.sec-note-input { font-size: 6.9pt; letter-spacing: -0.01em; }
 
     .form-footer {
       margin-top: auto;
@@ -481,7 +487,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 7pt;
+      font-size: 7.1pt;
       color: var(--muted);
     }
 
@@ -515,10 +521,12 @@
 
       #fDate { font-size: 7.1pt; letter-spacing: -0.025em; }
       .sec-tdep, .sec-tarr { font-size: 6.5pt; letter-spacing: -0.035em; }
-      .cabin-name-input { font-size: 6.7pt; letter-spacing: -0.02em; }
+      .cabin-name-input { font-size: 6.8pt; letter-spacing: -0.02em; }
     }
 
-    /* Native Print Layout */
+    /* Native Print Layout — calibrated to Canon PIXMA E470 printable area
+       (A4 printable box: 203.2mm x 277.3mm; A5 printable box: 141.2mm x 190.3mm)
+       so the driver prints at 100% scale instead of double-shrinking */
     @media print {
       html, body {
         background: #ffffff !important;
@@ -548,6 +556,7 @@
         justify-content: center;
         background: #ffffff;
         overflow: hidden;
+        margin: 0 auto;
         page-break-after: always;
         break-after: page;
         page-break-inside: avoid;
@@ -560,11 +569,12 @@
         break-after: auto;
       }
 
-      .print-spread.spread-a4 { width: 297mm; height: 209.5mm; }
-      .print-spread.spread-a5 { width: 210mm; height: 147.5mm; }
-      .print-single.single-a4-full { width: 210mm; height: 296.5mm; padding: 6mm 5mm; }
-      .print-single.single-a5-full { width: 148mm; height: 209.5mm; padding: 4mm 3.5mm; }
-      .print-single.single-a6 { width: 105mm; height: 147.5mm; padding: 3.4mm 3mm; }
+      /* Fits inside Canon PIXMA E470 physical printable box without driver downscaling */
+      .print-spread.spread-a4 { width: 276mm; height: 201mm; padding: 1.5mm 2.5mm; }
+      .print-spread.spread-a5 { width: 189mm; height: 139mm; padding: 1.5mm 2mm; }
+      .print-single.single-a4-full { width: 201mm; height: 276mm; padding: 2mm 2.5mm; }
+      .print-single.single-a5-full { width: 139mm; height: 189mm; padding: 1.5mm 2mm; }
+      .print-single.single-a6 { width: 97mm; height: 127mm; padding: 1.5mm; }
 
       .print-slot {
         box-sizing: border-box;
@@ -573,9 +583,14 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 3.4mm 3mm;
+        padding: 0;
         position: relative;
       }
+
+      .print-spread.spread-a4 .print-slot:first-child { padding-right: 2.5mm; }
+      .print-spread.spread-a4 .print-slot:last-child { padding-left: 2.5mm; }
+      .print-spread.spread-a5 .print-slot:first-child { padding-right: 2mm; }
+      .print-spread.spread-a5 .print-slot:last-child { padding-left: 2mm; }
 
       .print-slot:first-child {
         border-right: 0.25mm dashed #B7B7A4;
@@ -595,6 +610,7 @@
         box-shadow: none !important;
         border-radius: 0 !important;
         margin: 0 !important;
+        padding: 4.5mm 4.5mm 4.5mm !important;
         width: 148mm;
         height: 210mm;
         min-height: 210mm;
@@ -602,27 +618,27 @@
       }
 
       .print-spread.spread-a4 .paper-sheet {
-        transform: scale(0.95);
+        transform: scale(0.91);
         transform-origin: center center;
       }
 
       .print-spread.spread-a5 .paper-sheet {
-        transform: scale(0.67);
+        transform: scale(0.62);
         transform-origin: center center;
       }
 
       .print-single.single-a4-full .paper-sheet {
-        transform: scale(1.36);
+        transform: scale(1.29);
         transform-origin: center center;
       }
 
       .print-single.single-a5-full .paper-sheet {
-        transform: scale(0.95);
+        transform: scale(0.89);
         transform-origin: center center;
       }
 
       .print-single.single-a6 .paper-sheet {
-        transform: scale(0.67);
+        transform: scale(0.59);
         transform-origin: center center;
       }
     }
@@ -933,7 +949,10 @@
         { label: "CONDIMENTS", isSub: true }
       ];
 
-      // Print & PDF export layout configurations
+      // Canon PIXMA E470 calibrated print & PDF configurations:
+      // E470 physical printable margins: 3.0mm top, 16.7mm trailing bottom, 3.4mm sides.
+      // Using asymmetric 17mm trailing margin (or balanced 9-10mm in landscape) eliminates
+      // double-shrinking while preventing clipping at the paper feed trailing edge.
       const PAGE_CONFIGS = {
         a4: {
           label: "A4 \u2014 Booklet",
@@ -942,10 +961,10 @@
           pageW: 297,
           pageH: 210,
           perSheet: 2,
-          scaleToFit: false,
+          scaleToFit: true,
           fullPage: false,
-          slotPadX: 3.2,
-          slotPadY: 4,
+          margins: { top: 5, bottom: 5, left: 10, right: 10 },
+          halfGutter: 3,
           spreadClass: "spread-a4",
           cssPage: "@page { size: A4 landscape; margin: 0mm; }"
         },
@@ -958,8 +977,8 @@
           perSheet: 1,
           scaleToFit: true,
           fullPage: true,
-          slotPadX: 5,
-          slotPadY: 6,
+          margins: { top: 5, bottom: 17, left: 5, right: 5 },
+          halfGutter: 0,
           singleClass: "single-a4-full",
           cssPage: "@page { size: A4 portrait; margin: 0mm; }"
         },
@@ -972,8 +991,8 @@
           perSheet: 2,
           scaleToFit: true,
           fullPage: false,
-          slotPadX: 3,
-          slotPadY: 3.4,
+          margins: { top: 4, bottom: 4, left: 9, right: 9 },
+          halfGutter: 2.5,
           spreadClass: "spread-a5",
           cssPage: "@page { size: A5 landscape; margin: 0mm; }"
         },
@@ -986,8 +1005,8 @@
           perSheet: 1,
           scaleToFit: true,
           fullPage: true,
-          slotPadX: 3.5,
-          slotPadY: 4,
+          margins: { top: 4, bottom: 17, left: 4, right: 4 },
+          halfGutter: 0,
           singleClass: "single-a5-full",
           cssPage: "@page { size: A5 portrait; margin: 0mm; }"
         },
@@ -1000,8 +1019,8 @@
           perSheet: 1,
           scaleToFit: true,
           fullPage: false,
-          slotPadX: 3,
-          slotPadY: 3.4,
+          margins: { top: 4, bottom: 17, left: 4, right: 4 },
+          halfGutter: 0,
           singleClass: "single-a6",
           cssPage: "@page { size: A6 portrait; margin: 0mm; }"
         }
@@ -1065,9 +1084,9 @@
           '<path d="M21 12a9 9 0 0 0-9-9" stroke-linecap="round"></path>' +
         '</svg>';
 
-      // Persistent UI state
+      // Persistent UI state (default to A4 — Booklet for full-size readable printing on E470)
       let cateringState = {};
-      let selectedPageSize = "a5";
+      let selectedPageSize = "a4";
       let includeBlankFirstPage = true;
       let pendingShareFile = null;
       let pendingShareUrl = null;
@@ -1175,7 +1194,7 @@
        * Returns true when a blank cover page should be prepended for 2-up Booklet output.
        */
       function shouldInsertBlankFirstPage() {
-        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
+        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a4;
         return Boolean(includeBlankFirstPage && cfg.perSheet === 2);
       }
 
@@ -1224,7 +1243,7 @@
        * Applies the selected paper size / Booklet mode to CSS, preview grid, and localStorage.
        */
       function applyPageSize(sizeKey, opts) {
-        const key = PAGE_CONFIGS[sizeKey] ? sizeKey : "a5";
+        const key = PAGE_CONFIGS[sizeKey] ? sizeKey : "a4";
         const cfg = PAGE_CONFIGS[key];
         const changed = key !== selectedPageSize;
         selectedPageSize = key;
@@ -1248,7 +1267,11 @@
         }
         if (changed && !(opts && opts.silent)) {
           clearPendingShare();
-          statusText.textContent = "Layout set to " + cfg.label + ".";
+          const tip =
+            key === "a5"
+              ? " (prints compact pocket-size; choose A4 Booklet or A5 Full Page for larger text)"
+              : "";
+          statusText.textContent = "Layout set to " + cfg.label + tip + ".";
         }
       }
 
@@ -1605,24 +1628,32 @@
         fStn1.value = d.stn1 || "";
         fStn2.value = d.stn2 || "";
 
+        // Tech Crew (up to 4 rows)
         const techRows = techBody.querySelectorAll("tr");
-        (d.techCrew || []).slice(0, TECH_ROWS).forEach((member, i) => {
-          techRows[i].querySelector(".tech-rank").value = member.rank || "";
-          techRows[i].querySelector(".tech-name").value = member.name || "";
-          if (member.isSelf) techRows[i].classList.add("self-row");
+        (d.techCrew || []).slice(0, TECH_ROWS).forEach((member, idx) => {
+          const tr = techRows[idx];
+          if (!tr) return;
+          tr.querySelector(".tech-rank").value = member.rank || "";
+          tr.querySelector(".tech-name").value = member.name || "";
         });
 
+        // Cabin Crew (up to 11 rows)
         const cabinRows = cabinBody.querySelectorAll("tr");
-        (d.cabinCrew || []).slice(0, CABIN_ROWS).forEach((member, i) => {
-          cabinRows[i].querySelector(".cabin-pos").value = member.rank || "";
-          cabinRows[i].querySelector(".cabin-name").value = member.name || "";
-          cabinRows[i].querySelector(".cabin-note").value = member.notes || "";
-          if (member.isSelf) cabinRows[i].classList.add("self-row");
+        (d.cabinCrew || []).slice(0, CABIN_ROWS).forEach((member, idx) => {
+          const tr = cabinRows[idx];
+          if (!tr) return;
+          if (member.isSelf) tr.classList.add("self-row");
+          tr.querySelector(".cabin-pos").value = member.pos || "";
+          tr.querySelector(".cabin-name").value = member.name || "";
+          tr.querySelector(".cabin-stn1").value = member.stn1 || "";
+          tr.querySelector(".cabin-stn2").value = member.stn2 || "";
+          tr.querySelector(".cabin-note").value = member.note || "";
         });
 
-        (d.sectors || []).slice(0, SECTOR_ROWS).forEach((sec, i) => {
-          const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + i + '"]');
-          const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + i + '"]');
+        // Sectors (up to 4 pairs)
+        (d.sectors || []).slice(0, SECTOR_ROWS).forEach((sec, idx) => {
+          const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + idx + '"]');
+          const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + idx + '"]');
           if (!topTr || !botTr) return;
           topTr.querySelector(".sec-mh").value = sec.mh || "";
           topTr.querySelector(".sec-dep").value = sec.dep || "";
@@ -1645,29 +1676,22 @@
       }
 
       /**
-       * Captures the current form and Catering Checklist state for safe one-tap Undo.
+       * Captures a complete snapshot of all editable inputs so Clear can be undone.
        */
       function captureFormSnapshot() {
-        const techCrew = [];
-        techBody.querySelectorAll("tr").forEach((tr) => {
-          techCrew.push({
-            rank: tr.querySelector(".tech-rank").value,
-            name: tr.querySelector(".tech-name").value,
-            isSelf: tr.classList.contains("self-row")
-          });
-        });
+        const techCrew = Array.from(techBody.querySelectorAll("tr")).map((tr) => ({
+          rank: tr.querySelector(".tech-rank").value,
+          name: tr.querySelector(".tech-name").value
+        }));
 
-        const cabinCrew = [];
-        cabinBody.querySelectorAll("tr").forEach((tr) => {
-          cabinCrew.push({
-            rank: tr.querySelector(".cabin-pos").value,
-            name: tr.querySelector(".cabin-name").value,
-            stn1: tr.querySelector(".cabin-stn1").value,
-            stn2: tr.querySelector(".cabin-stn2").value,
-            notes: tr.querySelector(".cabin-note").value,
-            isSelf: tr.classList.contains("self-row")
-          });
-        });
+        const cabinCrew = Array.from(cabinBody.querySelectorAll("tr")).map((tr) => ({
+          pos: tr.querySelector(".cabin-pos").value,
+          name: tr.querySelector(".cabin-name").value,
+          stn1: tr.querySelector(".cabin-stn1").value,
+          stn2: tr.querySelector(".cabin-stn2").value,
+          note: tr.querySelector(".cabin-note").value,
+          isSelf: tr.classList.contains("self-row")
+        }));
 
         const sectors = [];
         for (let i = 0; i < SECTOR_ROWS; i++) {
@@ -1692,29 +1716,31 @@
         }
 
         return {
-          tripRef: fTripRef.value,
-          day: fDay.value,
-          date: fDate.value,
-          rep: fRep.value,
-          room: fRoom.value,
-          stn1: fStn1.value,
-          stn2: fStn2.value,
-          techCrew,
-          cabinCrew,
-          sectors,
-          cateringState: JSON.parse(JSON.stringify(cateringState))
+          data: {
+            tripRef: fTripRef.value,
+            day: fDay.value,
+            date: fDate.value,
+            rep: fRep.value,
+            room: fRoom.value,
+            stn1: fStn1.value,
+            stn2: fStn2.value,
+            techCrew,
+            cabinCrew,
+            sectors
+          },
+          catering: JSON.parse(JSON.stringify(cateringState))
         };
       }
 
       /**
-       * Clears all editable fields (keeping layout preference) and offers a safe one-tap Undo.
+       * Clears all form fields and provides a one-tap Undo link in the status banner.
        */
       function clearForm() {
         lastClearedSnapshot = captureFormSnapshot();
         populateForm({});
 
         statusText.innerHTML =
-          'Form cleared. <button id="btnUndoClear" type="button" class="underline font-bold text-[#6B705C] hover:text-[#2b2e26] cursor-pointer ml-1">Undo</button>';
+          'Form cleared. <button id="btnUndoClear" type="button" class="underline font-bold text-[#6B705C] hover:text-[#2b2e26] ml-1">Undo</button>';
         const undoBtn = document.getElementById("btnUndoClear");
         if (undoBtn) {
           undoBtn.addEventListener("click", (e) => {
@@ -1722,59 +1748,65 @@
             if (!lastClearedSnapshot) return;
             const snap = lastClearedSnapshot;
             lastClearedSnapshot = null;
-
-            populateForm(snap);
-            const cabinRows = cabinBody.querySelectorAll("tr");
-            (snap.cabinCrew || []).slice(0, CABIN_ROWS).forEach((m, i) => {
-              cabinRows[i].querySelector(".cabin-stn1").value = m.stn1 || "";
-              cabinRows[i].querySelector(".cabin-stn2").value = m.stn2 || "";
-            });
-            cateringState = snap.cateringState || {};
+            populateForm(snap.data);
+            cateringState = snap.catering || {};
             syncCateringChecklists({ reset: false });
-            statusText.textContent = "Restored previous form data.";
+            statusText.textContent = "Previous form restored.";
           });
         }
       }
 
       // ------------------------------------------------------------------
-      // PDF Vector Line & Text Extraction + iFlight Parser
+      // PDF.js Extraction & Full-Trip Crew / Sector Parser
       // ------------------------------------------------------------------
 
       /**
-       * Extracts horizontal table borders and row-box edges from the PDF vector
-       * operator list (ignoring clipping paths) in viewport coordinates.
+       * Extracts horizontal vector rules/borders from a PDF.js page so multi-line wrapped
+       * crew names can be bounded strictly inside their physical table row boxes.
        */
       async function extractHorizontalLinesFromPage(page, viewport) {
+        const lines = [];
+        if (typeof page.getOperatorList !== "function" || typeof pdfjsLib === "undefined" || !pdfjsLib.OPS) {
+          return lines;
+        }
+
         try {
-          if (typeof page.getOperatorList !== "function" || typeof pdfjsLib === "undefined" || !pdfjsLib.OPS) {
-            return [];
-          }
-          const OPS = pdfjsLib.OPS;
           const opList = await page.getOperatorList();
+          const OPS = pdfjsLib.OPS;
           const fnArray = opList.fnArray || [];
           const argsArray = opList.argsArray || [];
-          let ctm = viewport && viewport.transform ? viewport.transform.slice() : [1, 0, 0, 1, 0, 0];
-          const stack = [];
-          const lines = [];
-          let pending = [];
 
-          const paintOps = new Set(
-            [
-              OPS.stroke,
-              OPS.closeStroke,
-              OPS.fill,
-              OPS.eoFill,
-              OPS.fillStroke,
-              OPS.eoFillStroke,
-              OPS.closeFillStroke,
-              OPS.closeEOFillStroke
-            ].filter((v) => typeof v === "number")
-          );
-
-          const transformPt = (m, x, y) => [
-            m[0] * x + m[2] * y + m[4],
-            m[1] * x + m[3] * y + m[5]
+          const mulMat = (m1, m2) => [
+            m1[0] * m2[0] + m1[2] * m2[1],
+            m1[1] * m2[0] + m1[3] * m2[1],
+            m1[0] * m2[2] + m1[2] * m2[3],
+            m1[1] * m2[2] + m1[3] * m2[3],
+            m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+            m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
           ];
+          const toVp = (ctm, px, py) => {
+            const ux = ctm[0] * px + ctm[2] * py + ctm[4];
+            const uy = ctm[1] * px + ctm[3] * py + ctm[5];
+            return viewport.convertToViewportPoint(ux, uy);
+          };
+
+          let ctm = [1, 0, 0, 1, 0, 0];
+          const stack = [];
+          let curX = 0;
+          let curY = 0;
+          let subStartX = 0;
+          let subStartY = 0;
+          let segs = [];
+
+          const pushHSeg = (x1, y1, x2, y2) => {
+            if (Math.abs(y1 - y2) <= 1.2 && Math.abs(x2 - x1) >= 18) {
+              lines.push({
+                y: (y1 + y2) / 2,
+                x1: Math.min(x1, x2),
+                x2: Math.max(x1, x2)
+              });
+            }
+          };
 
           for (let i = 0; i < fnArray.length; i++) {
             const fn = fnArray[i];
@@ -1784,131 +1816,138 @@
               stack.push(ctm.slice());
             } else if (fn === OPS.restore) {
               if (stack.length) ctm = stack.pop();
-            } else if (fn === OPS.transform) {
-              if (Array.isArray(args) && args.length >= 6 && pdfjsLib.Util && typeof pdfjsLib.Util.transform === "function") {
-                ctm = pdfjsLib.Util.transform(ctm, args);
-              }
-            } else if (fn === OPS.constructPath) {
-              if (!Array.isArray(args) || !Array.isArray(args[0]) || !Array.isArray(args[1])) continue;
-              const ops = args[0];
-              const coords = args[1];
+            } else if (fn === OPS.transform && args && args.length >= 6) {
+              ctm = mulMat(ctm, args);
+            } else if (fn === OPS.moveTo && args && args.length >= 2) {
+              curX = args[0];
+              curY = args[1];
+              subStartX = curX;
+              subStartY = curY;
+            } else if (fn === OPS.lineTo && args && args.length >= 2) {
+              const nx = args[0];
+              const ny = args[1];
+              const p1 = toVp(ctm, curX, curY);
+              const p2 = toVp(ctm, nx, ny);
+              segs.push([p1[0], p1[1], p2[0], p2[1]]);
+              curX = nx;
+              curY = ny;
+            } else if (fn === OPS.closePath) {
+              const p1 = toVp(ctm, curX, curY);
+              const p2 = toVp(ctm, subStartX, subStartY);
+              segs.push([p1[0], p1[1], p2[0], p2[1]]);
+              curX = subStartX;
+              curY = subStartY;
+            } else if (fn === OPS.rectangle && args && args.length >= 4) {
+              const [rx, ry, rw, rh] = args;
+              const pTL = toVp(ctm, rx, ry);
+              const pTR = toVp(ctm, rx + rw, ry);
+              const pBL = toVp(ctm, rx, ry + rh);
+              const pBR = toVp(ctm, rx + rw, ry + rh);
+              segs.push([pTL[0], pTL[1], pTR[0], pTR[1]]);
+              segs.push([pBL[0], pBL[1], pBR[0], pBR[1]]);
+            } else if (fn === OPS.constructPath && args && args.length >= 2) {
+              const ops = args[0] || [];
+              const coords = args[1] || [];
               let cIdx = 0;
-              let cur = null;
-              let start = null;
-
               for (let j = 0; j < ops.length; j++) {
-                const op = ops[j];
-                if (op === OPS.moveTo && cIdx + 1 < coords.length) {
-                  cur = transformPt(ctm, coords[cIdx], coords[cIdx + 1]);
-                  start = cur;
-                  cIdx += 2;
-                } else if (op === OPS.lineTo && cIdx + 1 < coords.length) {
-                  const nxt = transformPt(ctm, coords[cIdx], coords[cIdx + 1]);
-                  if (cur && Math.abs(nxt[1] - cur[1]) <= 1.5 && Math.abs(nxt[0] - cur[0]) >= 35) {
-                    pending.push({
-                      y: (cur[1] + nxt[1]) / 2,
-                      x1: Math.min(cur[0], nxt[0]),
-                      x2: Math.max(cur[0], nxt[0])
-                    });
-                  }
-                  cur = nxt;
-                  cIdx += 2;
-                } else if (op === OPS.curveTo && cIdx + 5 < coords.length) {
-                  cur = transformPt(ctm, coords[cIdx + 4], coords[cIdx + 5]);
+                const subOp = ops[j];
+                if (subOp === OPS.moveTo) {
+                  curX = coords[cIdx++];
+                  curY = coords[cIdx++];
+                  subStartX = curX;
+                  subStartY = curY;
+                } else if (subOp === OPS.lineTo) {
+                  const nx = coords[cIdx++];
+                  const ny = coords[cIdx++];
+                  const p1 = toVp(ctm, curX, curY);
+                  const p2 = toVp(ctm, nx, ny);
+                  segs.push([p1[0], p1[1], p2[0], p2[1]]);
+                  curX = nx;
+                  curY = ny;
+                } else if (subOp === OPS.closePath) {
+                  const p1 = toVp(ctm, curX, curY);
+                  const p2 = toVp(ctm, subStartX, subStartY);
+                  segs.push([p1[0], p1[1], p2[0], p2[1]]);
+                  curX = subStartX;
+                  curY = subStartY;
+                } else if (subOp === OPS.rectangle) {
+                  const rx = coords[cIdx++];
+                  const ry = coords[cIdx++];
+                  const rw = coords[cIdx++];
+                  const rh = coords[cIdx++];
+                  const pTL = toVp(ctm, rx, ry);
+                  const pTR = toVp(ctm, rx + rw, ry);
+                  const pBL = toVp(ctm, rx, ry + rh);
+                  const pBR = toVp(ctm, rx + rw, ry + rh);
+                  segs.push([pTL[0], pTL[1], pTR[0], pTR[1]]);
+                  segs.push([pBL[0], pBL[1], pBR[0], pBR[1]]);
+                } else if (subOp === OPS.curveTo) {
+                  curX = coords[cIdx + 4];
+                  curY = coords[cIdx + 5];
                   cIdx += 6;
-                } else if ((op === OPS.curveTo2 || op === OPS.curveTo3) && cIdx + 3 < coords.length) {
-                  cur = transformPt(ctm, coords[cIdx + 2], coords[cIdx + 3]);
-                  cIdx += 4;
-                } else if (op === OPS.closePath) {
-                  if (cur && start && Math.abs(start[1] - cur[1]) <= 1.5 && Math.abs(start[0] - cur[0]) >= 35) {
-                    pending.push({
-                      y: (cur[1] + start[1]) / 2,
-                      x1: Math.min(cur[0], start[0]),
-                      x2: Math.max(cur[0], start[0])
-                    });
-                  }
-                  cur = start;
-                } else if (op === OPS.rectangle && cIdx + 3 < coords.length) {
-                  const rx = coords[cIdx];
-                  const ry = coords[cIdx + 1];
-                  const rw0 = coords[cIdx + 2];
-                  const rh0 = coords[cIdx + 3];
-                  const p1 = transformPt(ctm, rx, ry);
-                  const p2 = transformPt(ctm, rx + rw0, ry);
-                  const p3 = transformPt(ctm, rx, ry + rh0);
-                  const p4 = transformPt(ctm, rx + rw0, ry + rh0);
-                  const rx1 = Math.min(p1[0], p2[0], p3[0], p4[0]);
-                  const rx2 = Math.max(p1[0], p2[0], p3[0], p4[0]);
-                  const ry1 = Math.min(p1[1], p2[1], p3[1], p4[1]);
-                  const ry2 = Math.max(p1[1], p2[1], p3[1], p4[1]);
-                  const rw = rx2 - rx1;
-                  const rh = ry2 - ry1;
-
-                  if (rw >= 35 && rh <= 2.5) {
-                    pending.push({ y: (ry1 + ry2) / 2, x1: rx1, x2: rx2 });
-                  } else if (rw >= 35 && rh > 2.5 && rh <= 120) {
-                    pending.push({ y: ry1, x1: rx1, x2: rx2 });
-                    pending.push({ y: ry2, x1: rx1, x2: rx2 });
-                  }
+                } else if (subOp === OPS.curveTo2 || subOp === OPS.curveTo3) {
+                  curX = coords[cIdx + 2];
+                  curY = coords[cIdx + 3];
                   cIdx += 4;
                 }
               }
-            } else if (paintOps.has(fn)) {
-              if (pending.length) {
-                for (let p = 0; p < pending.length; p++) lines.push(pending[p]);
-                pending = [];
-              }
+            } else if (
+              fn === OPS.stroke ||
+              fn === OPS.closeStroke ||
+              fn === OPS.fill ||
+              fn === OPS.eoFill ||
+              fn === OPS.fillStroke ||
+              fn === OPS.eoFillStroke ||
+              fn === OPS.closeFillStroke ||
+              fn === OPS.closeEOFillStroke
+            ) {
+              segs.forEach((s) => pushHSeg(s[0], s[1], s[2], s[3]));
+              segs = [];
             } else if (fn === OPS.endPath) {
-              pending = [];
+              segs = [];
             }
           }
-
-          return lines;
         } catch (_) {
-          return [];
+          // Ignore operator list errors and fall back to geometric clustering
         }
+
+        return lines;
       }
 
       /**
-       * Extracts positioned text tokens and horizontal table borders for every PDF page.
+       * Extracts positioned text items and horizontal row lines from every page of a PDF buffer.
        */
       async function extractPdfPages(arrayBuffer) {
-        if (typeof pdfjsLib === "undefined" || typeof pdfjsLib.getDocument !== "function") {
-          throw new Error("PDF.js library failed to load. Please check your connection and retry.");
+        if (typeof pdfjsLib === "undefined") {
+          throw new Error("PDF.js library did not load. Please check your internet connection.");
         }
-        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
+        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
         const pdf = await loadingTask.promise;
         const pages = [];
 
         for (let p = 1; p <= pdf.numPages; p++) {
           const page = await pdf.getPage(p);
           const viewport = page.getViewport({ scale: 1.0 });
-          const content = await page.getTextContent();
-          const items = [];
-
-          content.items.forEach((raw) => {
-            const text = cleanCellText(raw.str);
-            if (!text) return;
-            let x = raw.transform ? raw.transform[4] : 0;
-            let y = raw.transform ? viewport.height - raw.transform[5] : 0;
-            let h = raw.height || (raw.transform ? Math.abs(raw.transform[3]) : 8) || 8;
-            if (pdfjsLib.Util && typeof pdfjsLib.Util.transform === "function" && raw.transform) {
-              const tx = pdfjsLib.Util.transform(viewport.transform, raw.transform);
-              x = tx[4];
-              y = tx[5];
-              h = Math.hypot(tx[2], tx[3]) || h;
-            }
-            const w = Math.max(0, (raw.width || 0) * (viewport.scale || 1));
-            items.push({ text, x, y, w, h, right: x + w });
-          });
-
+          const textContent = await page.getTextContent();
           const hLines = await extractHorizontalLinesFromPage(page, viewport);
+
+          const rawTokens = [];
+          for (const item of textContent.items) {
+            const text = cleanCellText(item.str);
+            if (!text) continue;
+            const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+            const x = tx[4];
+            const y = tx[5];
+            const w = Math.abs(item.width || 0);
+            const h = Math.abs(item.height || Math.hypot(tx[2], tx[3]) || 8);
+            rawTokens.push({ text, x, y, w, h, right: x + w });
+          }
 
           pages.push({
             pageNum: p,
             width: viewport.width,
             height: viewport.height,
-            items,
+            items: mergeFlightTokens(rawTokens),
             hLines
           });
         }
@@ -1917,989 +1956,613 @@
       }
 
       /**
-       * Detects the report owner from the Page 1 header line (e.g. NAME | ID | FLEET | BASE | RANK).
+       * Detects the report owner's name, staff ID, and rank from the top banner of Page 1.
        */
-      function detectOwnerFromPage1(pages) {
-        if (!pages.length) return null;
-        const lines = groupItemsIntoLines(pages[0].items, 4);
-
-        for (let i = 0; i < Math.min(12, lines.length); i++) {
-          const lineText = lines[i].text;
-          const pipeMatch = lineText.match(
-            /^([A-Z][A-Z\s'./\-@]+?)\s*\|\s*(\d{5,8})\s*\|\s*[A-Z0-9]{2,6}\s*\|\s*[A-Z]{3}\s*\|\s*([A-Z]{2,4})\b/i
+      function detectOwnerFromPage1(page1Items) {
+        const lines = groupItemsIntoLines(page1Items, 4);
+        for (const line of lines.slice(0, 14)) {
+          const m = line.text.match(
+            /^([A-Z][A-Z\s'.\/-]{3,}?)\s*\|\s*(\d{5,8})\s*\|\s*[A-Z0-9]{2,5}\s*\|\s*[A-Z]{3}\s*\|\s*([A-Z]{2,5})\b/
           );
-          if (pipeMatch) {
-            const name = cleanCellText(pipeMatch[1]).toUpperCase();
-            const id = pipeMatch[2];
-            const rank = pipeMatch[3].toUpperCase();
-            return { id, name, rank, notes: "ID: " + id, isSelf: true };
-          }
-
-          const spaceMatch = lineText.match(
-            /^([A-Z][A-Z\s'./\-@]{3,}?)\s+(\d{5,8})\s+[A-Z0-9]{2,6}\s+[A-Z]{3}\s+([A-Z]{2,4})\b/i
-          );
-          if (spaceMatch && ALL_KNOWN_RANKS.has(spaceMatch[3].toUpperCase())) {
-            const name = cleanCellText(spaceMatch[1]).toUpperCase();
-            const id = spaceMatch[2];
-            const rank = spaceMatch[3].toUpperCase();
-            return { id, name, rank, notes: "ID: " + id, isSelf: true };
+          if (m) {
+            return {
+              name: cleanCellText(m[1]).toUpperCase(),
+              id: m[2].trim(),
+              rank: m[3].trim().toUpperCase()
+            };
           }
         }
         return null;
       }
 
       /**
-       * Finds the iFlight trip reference (e.g. 158-01/26122026/C) in the PDF.
+       * Detects the iFlight Trip Reference code (e.g. 158-01/26122026/C) across all pages.
        */
       function detectTripRef(pages) {
-        const tripRx = /\b(\d{2,4}-\d{2}\/\d{8}\/[A-Z0-9]+)\b/i;
-        for (let p = 0; p < pages.length; p++) {
-          const lines = groupItemsIntoLines(pages[p].items, 4);
-          for (let i = 0; i < lines.length; i++) {
-            const m = lines[i].text.match(tripRx);
-            if (m) return m[1].toUpperCase();
+        for (const pg of pages) {
+          for (const it of pg.items) {
+            const m = it.text.match(/\b\d{1,4}-\d{2}\/\d{8}\/[A-Z0-9]+\b/i);
+            if (m) return m[0].toUpperCase();
           }
-          for (let j = 0; j < pages[p].items.length; j++) {
-            const m = pages[p].items[j].text.match(tripRx);
-            if (m) return m[1].toUpperCase();
+          const lines = groupItemsIntoLines(pg.items, 4);
+          for (const ln of lines) {
+            const m = ln.text.match(/\b\d{1,4}-\d{2}\/\d{8}\/[A-Z0-9]+\b/i);
+            if (m) return m[0].toUpperCase();
           }
         }
         return "";
       }
 
       /**
-       * Splits composite PDF tokens containing internal whitespace (e.g. "KUL 15:35")
-       * while proportionally interpolating horizontal coordinates, and strips pipe chars.
+       * Splits composite cell strings such as "KUL 15:35" into separate tokens while keeping
+       * "11:00(+1)" intact.
        */
-      function splitCompositeTokens(items) {
-        const out = [];
-        items.forEach((it) => {
-          const cleaned = cleanCellText(it.text).replace(/^\|+|\|+$/g, "").trim();
-          if (!cleaned) return;
-          if (!/\s/.test(cleaned)) {
-            out.push({ text: cleaned, x: it.x, y: it.y, w: it.w, h: it.h, right: it.right });
-            return;
+      function splitCompositeTokens(tokens) {
+        const expanded = [];
+        tokens.forEach((tok) => {
+          const m = tok.text.match(/^([A-Z]{3})\s+(\d{1,2}:\d{2}(?:\(\+\d+\))?)$/i);
+          if (m) {
+            const midX = tok.x + (tok.w || 28) * 0.45;
+            expanded.push({
+              text: m[1].toUpperCase(),
+              x: tok.x,
+              y: tok.y,
+              w: Math.max(12, midX - tok.x),
+              h: tok.h,
+              right: midX
+            });
+            expanded.push({
+              text: m[2],
+              x: midX,
+              y: tok.y,
+              w: Math.max(14, tok.right - midX),
+              h: tok.h,
+              right: tok.right
+            });
+          } else {
+            expanded.push(tok);
           }
-          const parts = cleaned.split(/\s+/).filter(Boolean);
-          const totalW = it.w || parts.length * 10;
-          const totalChars = cleaned.length || 1;
-          let cursor = 0;
-          parts.forEach((part) => {
-            const startRatio = cursor / totalChars;
-            const partW = (part.length / totalChars) * totalW;
-            const partX = it.x + startRatio * totalW;
-            out.push({ text: part, x: partX, y: it.y, w: partW, h: it.h, right: partX + partW });
-            cursor += part.length + 1;
-          });
         });
-        return out;
+        return expanded;
       }
 
       /**
-       * Parses Sector & Duty Log rows from Page 1 using header X boundaries where available.
+       * Parses the top Flight / Sector schedule table from Page 1 of an iFlight Crew Trip Report.
        */
-      function parseSectorsFromPages(pages) {
-        if (!pages.length) return [];
-        const p1 = pages[0];
-        const lines = groupItemsIntoLines(splitCompositeTokens(p1.items), 4);
-
+      function parseSectorTable(page1Items) {
+        const lines = groupItemsIntoLines(page1Items, 4.5);
+        let headerLine = null;
         let headerIdx = -1;
-        let endY = p1.height;
-        const colBounds = {};
 
         for (let i = 0; i < lines.length; i++) {
-          const low = lines[i].text.toLowerCase();
-          if (headerIdx === -1 && /\bdate\b/.test(low) && /\bdep\b/.test(low) && /\barr\b/.test(low)) {
+          const txt = lines[i].text;
+          if (/\bDate\b/i.test(txt) && /\bReport\b/i.test(txt) && /\bDep\b/i.test(txt) && /\bArr\b/i.test(txt)) {
+            headerLine = lines[i];
             headerIdx = i;
-            lines[i].items.forEach((it) => {
-              const t = it.text.toLowerCase().replace(/[^a-z/]/g, "");
-              const cx = it.x + it.w / 2;
-              if (t === "gt" || t === "rest") colBounds.gtX = cx;
-              else if (t === "debrief") colBounds.debriefX = cx;
-              else if (t === "fh") colBounds.fhX = cx;
-              else if (t === "dh") colBounds.dhX = cx;
-              else if (t === "acs" || t === "a/c") colBounds.acsX = it.x;
-              else if (t === "rego") {
-                colBounds.regoX = it.x;
-                colBounds.regoRight = it.right;
-              } else if (t === "hotel") {
-                colBounds.hotelX = it.x;
-              }
-            });
-            if (colBounds.hotelX !== undefined) {
-              colBounds.hotelStartX = colBounds.regoRight !== undefined
-                ? Math.min(colBounds.hotelX - 8, (colBounds.regoRight + colBounds.hotelX) / 2)
-                : colBounds.hotelX - 30;
-            }
-            continue;
-          }
-          if (headerIdx !== -1 && (/\binbound\b/.test(low) || /\boutbound\b/.test(low) || /crew on my pairing/.test(low) || /report generated/.test(low))) {
-            endY = lines[i].y - 2;
             break;
           }
         }
 
-        const startLine = headerIdx !== -1 ? headerIdx + 1 : 0;
-        const dateRx = /^\d{1,2}-[A-Za-z]{3}-\d{4}$/;
-        const timeRx = /^\d{1,2}:\d{2}(?:\(\+\d+\))?$/;
-        const dayOffsetRx = /^\(\+\d+\)$/;
-        const tripRefRx = /^\d{2,4}-\d{2}\/\d{8}\/[A-Z0-9]+$/i;
-        const acsRx = /^(?:33[02389]|35[09]|38[08]|73[789HMN]|78[789]|77[23W]|AT[47]|DH[48]|E[179]\d)$/i;
+        if (!headerLine) {
+          return { day: "", date: "", rep: "", sectors: [], stn1: "", stn2: "" };
+        }
+
+        // Map column X ranges from the table header row
+        const colDefs = [];
+        headerLine.items.forEach((it) => {
+          const raw = it.text.trim();
+          const cx = it.x + (it.w || 16) / 2;
+          if (/^Date$/i.test(raw)) colDefs.push({ key: "date", cx });
+          else if (/^Report$/i.test(raw)) colDefs.push({ key: "report", cx });
+          else if (/^Item$/i.test(raw)) colDefs.push({ key: "item", cx });
+          else if (/^Opt$/i.test(raw)) colDefs.push({ key: "opt", cx });
+          else if (/^Rank$/i.test(raw)) colDefs.push({ key: "rank", cx });
+          else if (/^Opt\s+Rank$/i.test(raw)) colDefs.push({ key: "rank", cx });
+          else if (/^WT$/i.test(raw)) colDefs.push({ key: "wt", cx });
+          else if (/^Dep$/i.test(raw)) colDefs.push({ key: "dep", cx });
+          else if (/^Arr$/i.test(raw)) colDefs.push({ key: "arr", cx });
+          else if (/^GT$/i.test(raw)) colDefs.push({ key: "gt", cx });
+          else if (/^Debrief$/i.test(raw)) colDefs.push({ key: "debrief", cx });
+          else if (/^FH$/i.test(raw)) colDefs.push({ key: "fh", cx });
+          else if (/^DH$/i.test(raw)) colDefs.push({ key: "dh", cx });
+          else if (/^SDC$/i.test(raw)) colDefs.push({ key: "sdc", cx });
+          else if (/^ACS$/i.test(raw)) colDefs.push({ key: "acs", cx });
+          else if (/^Rego$/i.test(raw)) colDefs.push({ key: "rego", cx });
+          else if (/^Hotel$/i.test(raw)) colDefs.push({ key: "hotel", cx });
+        });
+        colDefs.sort((a, b) => a.cx - b.cx);
+
+        const getColKey = (tok) => {
+          const cx = tok.x + (tok.w || 10) / 2;
+          let best = colDefs[0];
+          let bestDist = Infinity;
+          for (const c of colDefs) {
+            const dist = Math.abs(cx - c.cx);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = c;
+            }
+          }
+          return best ? best.key : "";
+        };
+
+        const hotelCol = colDefs.find((c) => c.key === "hotel");
+        const regoCol = colDefs.find((c) => c.key === "rego");
+        const hotelMinX = hotelCol ? (regoCol ? (regoCol.cx + hotelCol.cx) / 2 : hotelCol.cx - 25) : 9999;
+
         const sectors = [];
+        let firstDate = "";
+        let firstRep = "";
 
-        for (let i = startLine; i < lines.length; i++) {
-          const line = lines[i];
-          if (line.y >= endY) break;
-          const merged = mergeFlightTokens(line.items);
-          const firstTok = merged[0] ? merged[0].text : "";
+        for (let i = headerIdx + 1; i < lines.length; i++) {
+          const ln = lines[i];
+          const lineStr = ln.text;
 
-          if (!dateRx.test(firstTok)) {
-            if (sectors.length && line.items.length) {
-              const lastSec = sectors[sectors.length - 1];
-              const maybeHotel = merged
-                .filter((it) => !tripRefRx.test(it.text))
-                .filter((it) => colBounds.hotelStartX === undefined || it.x >= colBounds.hotelStartX - 6)
-                .map((it) => it.text)
-                .join(" ");
-              if (maybeHotel && /[A-Za-z]{3,}/.test(maybeHotel) && !/^(item|id|name)$/i.test(maybeHotel)) {
-                lastSec.hotel = cleanCellText((lastSec.hotel ? lastSec.hotel + " " : "") + maybeHotel);
-              }
-            }
-            continue;
-          }
+          // Stop once we enter the crew sections below the sector table
+          if (/^(Inbound|Outbound|Crew\s+On\s+My\s+Pairing)\b/i.test(lineStr)) break;
+          if (/^\d{1,4}-\d{2}\/\d{8}\/[A-Z0-9]+$/i.test(lineStr.trim())) continue;
 
-          const date = firstTok;
-          let report = "";
-          let mh = "";
-          let wt = "";
-          let dep = "";
-          let tDep = "";
-          let arr = "";
-          let tArr = "";
-          let gt = "";
-          let debrief = "";
-          let fh = "";
-          let dh = "";
-          let ac = "";
-          let acReg = "";
-          const hotelTokens = [];
-          const postArrTimes = [];
-          let foundArrTime = false;
-          let foundAcs = false;
+          const tokens = splitCompositeTokens(ln.items);
+          const dateTok = tokens.find((t) => /^\d{1,2}-[A-Za-z]{3}-\d{4}$/.test(t.text));
 
-          for (let j = 1; j < merged.length; j++) {
-            const tok = merged[j];
-            const txt = tok.text;
-
-            if (!report && timeRx.test(txt)) {
-              report = txt;
-              continue;
-            }
-            if (!mh && /^MH\d{2,4}$/i.test(txt)) {
-              mh = txt.toUpperCase().replace(/^MH/i, "");
-              continue;
-            }
-            if (!wt && /^(OP|PS|DH|TVL|SFP|LT|DDH|POS)$/i.test(txt) && !dep) {
-              wt = txt.toUpperCase();
-              continue;
-            }
-            if (!dep && /^[A-Z]{3}$/.test(txt) && !acsRx.test(txt) && !ALL_KNOWN_RANKS.has(txt.toUpperCase())) {
-              dep = txt;
-              continue;
-            }
-            if (dep && !tDep && timeRx.test(txt)) {
-              tDep = txt;
-              if (merged[j + 1] && dayOffsetRx.test(merged[j + 1].text)) {
-                tDep += merged[j + 1].text;
-                j++;
-              }
-              continue;
-            }
-            if (dep && tDep && !arr && /^[A-Z]{3}$/.test(txt)) {
-              arr = txt;
-              continue;
-            }
-            if (arr && !tArr && timeRx.test(txt)) {
-              tArr = txt;
-              if (merged[j + 1] && dayOffsetRx.test(merged[j + 1].text)) {
-                tArr += merged[j + 1].text;
-                j++;
-              }
-              foundArrTime = true;
-              continue;
-            }
-
-            if (!foundArrTime) continue;
-
-            if (timeRx.test(txt)) {
-              let fullTime = txt;
-              if (merged[j + 1] && dayOffsetRx.test(merged[j + 1].text)) {
-                fullTime += merged[j + 1].text;
-                j++;
-              }
-              if (colBounds.gtX && colBounds.debriefX && colBounds.fhX && colBounds.dhX) {
-                const tokCenter = tok.x + tok.w / 2;
-                const dist = [
-                  { k: "gt", d: Math.abs(tokCenter - colBounds.gtX) },
-                  { k: "debrief", d: Math.abs(tokCenter - colBounds.debriefX) },
-                  { k: "fh", d: Math.abs(tokCenter - colBounds.fhX) },
-                  { k: "dh", d: Math.abs(tokCenter - colBounds.dhX) }
-                ].sort((a, b) => a.d - b.d)[0].k;
-                if (dist === "gt") gt = fullTime;
-                else if (dist === "debrief") debrief = fullTime;
-                else if (dist === "fh") fh = fullTime;
-                else if (dist === "dh") dh = fullTime;
-              } else {
-                postArrTimes.push(fullTime);
-              }
-              continue;
-            }
-
-            if (!foundAcs && acsRx.test(txt)) {
-              ac = txt.toUpperCase();
-              foundAcs = true;
-              continue;
-            }
-
-            if (foundAcs && !acReg) {
-              const beforeHotel = colBounds.hotelStartX === undefined || tok.x < colBounds.hotelStartX;
-              if (/^(?:9M-[A-Z]{3}|(?=.*[A-Z])[A-Z0-9]{2,4})$/i.test(txt) && beforeHotel) {
-                acReg = txt.toUpperCase();
-                continue;
-              }
-              if (/^\d{2,4}$/.test(txt) && beforeHotel) {
-                continue;
-              }
-            }
-
-            if (foundAcs && !tripRefRx.test(txt)) {
-              hotelTokens.push(txt);
-            }
-          }
-
-          if (postArrTimes.length) {
-            if (postArrTimes.length >= 4) {
-              gt = postArrTimes[0];
-              debrief = postArrTimes[1];
-              fh = postArrTimes[2];
-              dh = postArrTimes[3];
-            } else if (postArrTimes.length === 3) {
-              debrief = postArrTimes[0];
-              fh = postArrTimes[1];
-              dh = postArrTimes[2];
-            } else if (postArrTimes.length === 2) {
-              fh = postArrTimes[0];
-              dh = postArrTimes[1];
-            } else {
-              fh = postArrTimes[0];
-            }
-          }
-
-          sectors.push({
-            date,
-            report,
-            mh,
-            flightCode: mh ? "MH" + mh : "",
-            wt,
-            dep,
-            arr,
-            tDep,
-            tArr,
-            rest: gt,
-            debrief,
-            fh,
-            fdp: dh,
-            ac,
-            acReg,
-            hotel: cleanCellText(hotelTokens.join(" "))
-          });
-        }
-
-        sectors.forEach((sec) => {
-          const isPax = /^(PS|DH|TVL|DDH|POS)$/i.test(sec.wt);
-          if (isPax) {
-            const parts = ["PAX / Deadhead"];
-            if (sec.debrief) parts.push("Debrief " + sec.debrief);
-            if (sec.hotel) parts.push("Hotel: " + sec.hotel);
-            sec.note = parts.join(" | ");
-          } else {
-            const parts = [];
-            if (sec.fh) parts.push("FT " + sec.fh);
-            if (sec.hotel) parts.push("Hotel: " + sec.hotel);
-            else if (sec.debrief) parts.push("Debrief " + sec.debrief);
-            sec.note = parts.join(" | ");
-          }
-        });
-
-        return sectors;
-      }
-
-      /**
-       * Reads column header X anchors inside a single crew zone table.
-       */
-      function detectColumnsFromHeader(lines) {
-        for (let i = 0; i < Math.min(8, lines.length); i++) {
-          const tokens = splitCompositeTokens(lines[i].items);
-          const low = tokens.map((it) => it.text.toLowerCase()).join(" ");
-          if (!/\bid\b/.test(low) || !/\bname\b/.test(low)) continue;
-          const cols = { headerY: lines[i].y };
-          tokens.forEach((it) => {
-            const t = it.text.toLowerCase().replace(/[^a-z/]/g, "");
-            if (t === "item") cols.itemX = it.x;
-            else if (t === "id") cols.idX = it.x;
-            else if (t === "name") cols.nameX = it.x;
-            else if (t === "rank") cols.rankX = it.x;
-            else if (t === "wt") cols.wtX = it.x;
-            else if (t === "base") {
-              cols.baseX = it.x;
-              cols.baseRight = it.right;
-            } else if (t === "flight") {
-              cols.flightX = it.x;
-              cols.flightRight = it.right;
-            } else if (t === "arrives" || t === "departs") {
-              cols.timeX = it.x;
-            }
-          });
-          return cols;
-        }
-        return null;
-      }
-
-      /**
-       * Locates actual crew table header bands using ID/Name/Rank/Arrives/Departs tokens.
-       */
-      function findCrewTableHeaders(page, lines, markers) {
-        const headerBands = [];
-
-        lines.forEach((line) => {
-          const lineTokens = splitCompositeTokens(line.items);
-          const low = lineTokens.map((it) => it.text.toLowerCase()).join(" ");
-          if (!/\bid\b/.test(low) || !/\bname\b/.test(low)) return;
-          if (headerBands.some((b) => Math.abs(b.y - line.y) <= 9)) return;
-
-          const idToks = lineTokens
-            .filter((it) => /^id$/i.test(it.text.replace(/[^a-z]/gi, "")))
-            .sort((a, b) => a.x - b.x);
-          if (!idToks.length) return;
-
-          const bandItems = splitCompositeTokens(
-            page.items.filter((it) => Math.abs(it.y - line.y) <= 7)
-          ).sort((a, b) => a.x - b.x);
-
-          const starts = idToks.map((idTok, idx) => {
-            const prevIdRight = idx > 0 ? idToks[idx - 1].right : -Infinity;
-            const itemTok = bandItems
-              .filter((it) => /^item$/i.test(it.text.replace(/[^a-z]/gi, "")) && it.x > prevIdRight && it.x < idTok.x)
-              .sort((a, b) => b.x - a.x)[0];
-            return {
-              idTok,
-              startX: itemTok ? itemTok.x : idTok.x
+          if (dateTok) {
+            const buckets = {
+              date: [], report: [], item: [], opt: [], rank: [], wt: [],
+              dep: [], arr: [], gt: [], debrief: [], fh: [], dh: [],
+              sdc: [], acs: [], rego: [], hotel: []
             };
-          });
 
-          const tables = [];
-          let prevSplitRight = 0;
-
-          for (let i = 0; i < starts.length; i++) {
-            const curStart = starts[i];
-            const nextStart = starts[i + 1];
-            const xMin = i === 0 ? 0 : prevSplitRight;
-            let bandSplitRight = page.width;
-
-            if (nextStart) {
-              const leftEndTok = bandItems
-                .filter((it) => it.right <= nextStart.startX + 1 && it.x >= curStart.startX - 4)
-                .sort((a, b) => b.right - a.right)[0];
-              bandSplitRight = leftEndTok
-                ? (leftEndTok.right + nextStart.startX) / 2
-                : nextStart.startX - 4;
-            }
-
-            const sliceItems = bandItems.filter(
-              (it) => it.x >= (i === 0 ? -Infinity : xMin - 2) && it.x < (nextStart ? bandSplitRight + 2 : Infinity)
-            );
-            const cols = detectColumnsFromHeader(groupItemsIntoLines(sliceItems, 8));
-            prevSplitRight = bandSplitRight;
-
-            if (!cols || cols.idX === undefined || cols.nameX === undefined || cols.rankX === undefined) {
-              continue;
-            }
-            cols.headerY = line.y;
-
-            const sliceText = sliceItems.map((t) => t.text.toLowerCase().replace(/[^a-z/]/g, "")).join(" ");
-            let type = null;
-            if (/\barrives\b/.test(sliceText)) type = "inbound";
-            else if (/\bdeparts\b/.test(sliceText)) type = "outbound";
-            else if (!/\bitem\b/.test(sliceText) && !/\bwt\b/.test(sliceText) && !/\bflight\b/.test(sliceText)) {
-              type = "pairing";
-            } else {
-              const above = markers
-                .filter((m) => m.type !== "footer" && m.y <= line.y + 2)
-                .sort((a, b) => b.y - a.y)[0];
-              type = above ? above.type : "inbound";
-            }
-
-            tables.push({
-              type,
-              cols,
-              headerY: line.y,
-              startX: curStart.startX,
-              bandSplitRight
+            tokens.forEach((tok) => {
+              const key = getColKey(tok);
+              if (key && buckets[key]) buckets[key].push(tok.text);
             });
-          }
 
-          if (tables.length) {
-            headerBands.push({ y: line.y, tables });
-          }
-        });
+            const dateVal = buckets.date[0] || dateTok.text;
+            const repVal = (buckets.report.find((v) => /^\d{1,2}:\d{2}/.test(v)) || "").replace(/\(\+\d+\)/g, "");
+            if (!firstDate) firstDate = dateVal;
+            if (!firstRep && repVal) firstRep = repVal;
 
-        return headerBands.sort((a, b) => a.y - b.y);
+            const rawItem = buckets.item.join("");
+            const mhNum = rawItem.replace(/^MH/i, "").trim();
+            const wt = (buckets.wt[0] || "").toUpperCase();
+
+            // Extract DEP station + STD
+            let depStn = "";
+            let tDep = "";
+            buckets.dep.forEach((v) => {
+              if (/^[A-Z]{3}$/i.test(v)) depStn = v.toUpperCase();
+              else if (/^\d{1,2}:\d{2}/.test(v)) tDep = v;
+            });
+
+            // Extract ARR station + STA (reattaching split "(+1)" if needed)
+            let arrStn = "";
+            let tArr = "";
+            buckets.arr.forEach((v) => {
+              if (/^[A-Z]{3}$/i.test(v)) arrStn = v.toUpperCase();
+              else if (/^\d{1,2}:\d{2}/.test(v)) tArr = v;
+              else if (/^\(\+\d+\)$/.test(v) && tArr) tArr += v;
+            });
+
+            const gt = buckets.gt.find((v) => /^\d{1,2}:\d{2}$/.test(v)) || "";
+            const fh = buckets.fh.find((v) => /^\d{1,2}:\d{2}$/.test(v)) || "";
+            const dh = buckets.dh.find((v) => /^\d{1,2}:\d{2}$/.test(v)) || "";
+            let debrief = "";
+            buckets.debrief.forEach((v) => {
+              if (/^\d{1,2}:\d{2}/.test(v)) debrief = v;
+              else if (/^\(\+\d+\)$/.test(v) && debrief) debrief += v;
+            });
+
+            const ac = (buckets.acs[0] || "").toUpperCase();
+            const rawRego = (buckets.rego[0] || "").toUpperCase();
+            // Numeric-only regos like "002" or "003" are iFlight placeholder tail numbers
+            const acReg = /^[A-Z0-9]{2,5}$/.test(rawRego) && !/^\d+$/.test(rawRego) ? rawRego : "";
+            const hotel = cleanCellText(buckets.hotel.join(" "));
+
+            // Build concise remark line underneath each sector
+            const noteParts = [];
+            if (wt === "PS" || wt === "DH" || wt === "TVL" || wt === "DDH") {
+              noteParts.push("PAX / Deadhead");
+            }
+            if (fh && fh !== "00:00") noteParts.push("FT " + fh);
+            else if (dh && dh !== "00:00" && wt !== "PS") noteParts.push("DH " + dh);
+            if (hotel) noteParts.push("Hotel: " + hotel);
+            if (debrief) noteParts.push("Debrief " + debrief);
+
+            sectors.push({
+              mh: mhNum,
+              dep: depStn,
+              arr: arrStn,
+              tDep,
+              tArr,
+              fdp: fh && fh !== "00:00" ? fh : dh || "",
+              rest: gt,
+              ac,
+              bay: "",
+              load: "",
+              note: noteParts.join(" | "),
+              acReg,
+              bay2: "",
+              load2: "",
+              wt,
+              fullItem: rawItem.toUpperCase()
+            });
+          } else if (sectors.length > 0 && ln.items[0] && ln.items[0].x >= hotelMinX - 8) {
+            // Continuation line of a wrapped hotel name (e.g. "SUITES" below "HOLIDAY INN EXPRESS &")
+            const extraHotel = cleanCellText(ln.text);
+            if (extraHotel && !/\b\d{1,4}-\d{2}\/\d{8}\/[A-Z0-9]+\b/i.test(extraHotel)) {
+              const prevSec = sectors[sectors.length - 1];
+              if (prevSec.note.includes("Hotel: ")) {
+                prevSec.note = prevSec.note.replace(/(Hotel:\s*[^|]+)/, (m) => m.trim() + " " + extraHotel);
+              }
+            }
+          }
+        }
+
+        const stn1 = sectors[0] ? sectors[0].dep : "";
+        const stn2 = sectors[0] ? sectors[0].arr : "";
+
+        return {
+          day: computeDayOfWeek(firstDate),
+          date: firstDate,
+          rep: firstRep,
+          sectors,
+          stn1,
+          stn2
+        };
       }
 
       /**
-       * Detects Inbound, Outbound, and Crew On My Pairing zones across all pages.
+       * Locates Inbound, Outbound, and Crew On My Pairing table headers across all PDF pages,
+       * supporting both stacked and side-by-side layouts.
        */
       function detectCrewZones(pages) {
         const zones = [];
-        let lastActiveCols = {};
-        let carryZoneType = null;
-        let carryBounds = null;
+        let carriedSchema = null;
 
-        pages.forEach((page) => {
-          const lines = groupItemsIntoLines(page.items, 4);
-          const markers = [];
+        for (const pg of pages) {
+          const lines = groupItemsIntoLines(pg.items, 4);
+          const labels = [];
+          const headerRows = [];
 
-          lines.forEach((line) => {
-            line.items.forEach((it) => {
-              const t = it.text.trim();
-              if (/^inbound$/i.test(t)) {
-                markers.push({ type: "inbound", x: it.x, y: line.y });
-              } else if (/^outbound$/i.test(t)) {
-                markers.push({ type: "outbound", x: it.x, y: line.y });
-              }
-            });
-            const low = line.text.toLowerCase();
-            if (/crew\s+on\s+my\s+pairing/.test(low)) {
-              markers.push({ type: "pairing", x: 0, y: line.y });
-            } else if (/report\s+generated|powered\s+by\s+iflight/.test(low)) {
-              markers.push({ type: "footer", x: 0, y: line.y });
-            }
-          });
+          for (const ln of lines) {
+            const txt = ln.text;
 
-          const footerMarker = markers.find((m) => m.type === "footer");
-          const contentBottom = footerMarker ? footerMarker.y - 2 : page.height;
-          const nonFooter = markers.filter((m) => m.type !== "footer").sort((a, b) => a.y - b.y || a.x - b.x);
-          const headerBands = findCrewTableHeaders(page, lines, markers);
-          const pageHLines = Array.isArray(page.hLines) ? page.hLines : [];
-          const sliceHLines = (yMin, yMax, xMin, xMax) =>
-            pageHLines.filter(
-              (h) => h.y >= yMin - 4 && h.y <= yMax + 4 && h.x2 > xMin && h.x1 < xMax
-            );
-
-          if (page.pageNum > 1 && carryZoneType && carryBounds) {
-            const firstAnchorY = Math.min(
-              headerBands.length ? headerBands[0].y - 2 : contentBottom,
-              nonFooter.length ? nonFooter[0].y : contentBottom
-            );
-            if (firstAnchorY > 36) {
-              const contItems = page.items.filter(
-                (it) => it.y >= 16 && it.y < firstAnchorY && it.x >= carryBounds.xMin && it.x < carryBounds.xMax
-              );
-              if (contItems.some((it) => /^\d{5,8}$/.test(it.text))) {
-                zones.push({
-                  type: carryZoneType,
-                  items: contItems,
-                  cols: lastActiveCols[carryZoneType] || null,
-                  hLines: sliceHLines(16, firstAnchorY, carryBounds.xMin, carryBounds.xMax)
-                });
-              }
-            }
-          }
-
-          if (headerBands.length) {
-            for (let b = 0; b < headerBands.length; b++) {
-              const band = headerBands[b];
-              const nextBand = headerBands[b + 1];
-              let yEnd = nextBand ? nextBand.y - 2 : contentBottom;
-
-              const midMarker = nonFooter.find((m) => m.y > band.y + 12 && m.y < yEnd);
-              if (midMarker) yEnd = midMarker.y - 2;
-
-              if (band.tables.length >= 2) {
-                const leftTbl = band.tables[0];
-                const rightTbl = band.tables[1];
-
-                const rightItemFlights = page.items.filter(
-                  (it) =>
-                    it.y > band.y + 4 &&
-                    it.y < yEnd &&
-                    /^MH\d{2,4}$/i.test(it.text) &&
-                    it.x >= rightTbl.startX - 18 &&
-                    it.x < rightTbl.cols.idX
-                );
-                let splitX = leftTbl.bandSplitRight;
-                if (rightItemFlights.length) {
-                  splitX = Math.min(splitX, Math.min(...rightItemFlights.map((it) => it.x)) - 2);
-                }
-
-                const leftItems = page.items.filter((it) => it.y >= band.y - 2 && it.y < yEnd && it.x < splitX);
-                const rightItems = page.items.filter((it) => it.y >= band.y - 2 && it.y < yEnd && it.x >= splitX);
-                lastActiveCols[leftTbl.type] = leftTbl.cols;
-                lastActiveCols[rightTbl.type] = rightTbl.cols;
-
-                zones.push({
-                  type: leftTbl.type,
-                  items: leftItems,
-                  cols: leftTbl.cols,
-                  hLines: sliceHLines(band.y - 2, yEnd, 0, splitX)
-                });
-                zones.push({
-                  type: rightTbl.type,
-                  items: rightItems,
-                  cols: rightTbl.cols,
-                  hLines: sliceHLines(band.y - 2, yEnd, splitX, page.width)
-                });
-
-                if (b === headerBands.length - 1) {
-                  carryZoneType = null;
-                  carryBounds = null;
-                }
-              } else {
-                const tbl = band.tables[0];
-                const zItems = page.items.filter((it) => it.y >= band.y - 2 && it.y < yEnd);
-                lastActiveCols[tbl.type] = tbl.cols;
-                zones.push({
-                  type: tbl.type,
-                  items: zItems,
-                  cols: tbl.cols,
-                  hLines: sliceHLines(band.y - 2, yEnd, 0, page.width)
-                });
-
-                if (b === headerBands.length - 1) {
-                  carryZoneType = tbl.type;
-                  carryBounds = { xMin: 0, xMax: page.width };
-                }
-              }
-            }
-            return;
-          }
-
-          if (!nonFooter.length) return;
-          const inM = nonFooter.find((m) => m.type === "inbound");
-          const outM = nonFooter.find((m) => m.type === "outbound");
-          const pairM = nonFooter.find((m) => m.type === "pairing");
-
-          if (inM && outM && Math.abs(inM.y - outM.y) <= 18 && Math.abs(inM.x - outM.x) > page.width * 0.25) {
-            const topY = Math.min(inM.y, outM.y) + 4;
-            const splitBottom = pairM && pairM.y > topY ? pairM.y - 2 : contentBottom;
-            const splitX = page.width * 0.5;
-            const leftItems = page.items.filter((it) => it.y >= topY && it.y < splitBottom && it.x < splitX);
-            const rightItems = page.items.filter((it) => it.y >= topY && it.y < splitBottom && it.x >= splitX);
-            zones.push({
-              type: "inbound",
-              items: leftItems,
-              cols: lastActiveCols.inbound || null,
-              hLines: sliceHLines(topY, splitBottom, 0, splitX)
-            });
-            zones.push({
-              type: "outbound",
-              items: rightItems,
-              cols: lastActiveCols.outbound || null,
-              hLines: sliceHLines(topY, splitBottom, splitX, page.width)
-            });
-            if (pairM) {
-              const pairItems = page.items.filter((it) => it.y >= pairM.y + 4 && it.y < contentBottom);
-              zones.push({
-                type: "pairing",
-                items: pairItems,
-                cols: lastActiveCols.pairing || null,
-                hLines: sliceHLines(pairM.y + 4, contentBottom, 0, page.width)
+            // Track standalone section title labels ("Inbound", "Outbound", "Crew On My Pairing")
+            if (/^Inbound$/i.test(txt.trim())) {
+              labels.push({ type: "inbound", y: ln.y, x: ln.items[0].x });
+            } else if (/^Outbound$/i.test(txt.trim())) {
+              labels.push({ type: "outbound", y: ln.y, x: ln.items[0].x });
+            } else if (/Inbound/i.test(txt) && /Outbound/i.test(txt)) {
+              ln.items.forEach((it) => {
+                if (/^Inbound$/i.test(it.text)) labels.push({ type: "inbound", y: ln.y, x: it.x });
+                if (/^Outbound$/i.test(it.text)) labels.push({ type: "outbound", y: ln.y, x: it.x });
               });
-              carryZoneType = "pairing";
-              carryBounds = { xMin: 0, xMax: page.width };
+            } else if (/Crew\s+On\s+My\s+Pairing/i.test(txt)) {
+              labels.push({ type: "pairing", y: ln.y, x: ln.items[0].x });
             }
-            return;
+
+            // Detect table column header rows containing ID + Name + Rank
+            const idHeaders = ln.items.filter((it) => /^ID$/i.test(it.text.trim()));
+            const nameHeaders = ln.items.filter((it) => /^Name$/i.test(it.text.trim()));
+            const rankHeaders = ln.items.filter((it) => /^Rank$/i.test(it.text.trim()));
+
+            if (idHeaders.length > 0 && nameHeaders.length > 0 && rankHeaders.length > 0) {
+              // If two tables share the same horizontal band (side-by-side), split at the second "Item" or "ID"
+              const splitPoints = [0];
+              if (idHeaders.length >= 2) {
+                for (let k = 1; k < idHeaders.length; k++) {
+                  const secondIdX = idHeaders[k].x;
+                  const itemBefore = ln.items.find(
+                    (it) => /^Item$/i.test(it.text.trim()) && it.x < secondIdX && it.x > idHeaders[k - 1].x
+                  );
+                  splitPoints.push(itemBefore ? itemBefore.x - 6 : secondIdX - 36);
+                }
+              }
+              splitPoints.push(pg.width + 50);
+
+              for (let s = 0; s < splitPoints.length - 1; s++) {
+                const xMin = splitPoints[s];
+                const xMax = splitPoints[s + 1];
+                const subItems = ln.items.filter((it) => it.x >= xMin && it.x < xMax);
+                const subText = subItems.map((it) => it.text).join(" ");
+
+                let type = "pairing";
+                if (/\bArrives\b/i.test(subText)) {
+                  type = "inbound";
+                } else if (/\bDeparts\b/i.test(subText)) {
+                  type = "outbound";
+                } else {
+                  // Match nearest label positioned above this header
+                  let bestLbl = null;
+                  let bestScore = Infinity;
+                  for (const lbl of labels) {
+                    const dy = ln.y - lbl.y;
+                    if (dy >= -4 && dy <= 55) {
+                      const score = dy + Math.abs(lbl.x - xMin) * 0.25;
+                      if (score < bestScore) {
+                        bestScore = score;
+                        bestLbl = lbl;
+                      }
+                    }
+                  }
+                  if (bestLbl) type = bestLbl.type;
+                }
+
+                const findCol = (re) => subItems.find((it) => re.test(it.text.trim()));
+                headerRows.push({
+                  type,
+                  y: ln.y,
+                  xMin,
+                  xMax,
+                  cols: {
+                    item: findCol(/^Item$/i),
+                    id: findCol(/^ID$/i),
+                    name: findCol(/^Name$/i),
+                    rank: findCol(/^Rank$/i),
+                    wt: findCol(/^WT$/i),
+                    base: findCol(/^Base$/i),
+                    flight: findCol(/^Flight$/i),
+                    arrivesDeparts: findCol(/^(Arrives|Departs)$/i)
+                  }
+                });
+              }
+            }
           }
 
-          for (let i = 0; i < nonFooter.length; i++) {
-            const cur = nonFooter[i];
-            const next = nonFooter[i + 1];
-            const yStart = cur.y + 4;
-            const yEnd = next ? next.y - 2 : contentBottom;
-            const zItems = page.items.filter((it) => it.y >= yStart && it.y < yEnd);
+          headerRows.sort((a, b) => a.y - b.y || a.xMin - b.xMin);
+
+          // Handle continuation pages that resume a table without repeating headers
+          if (headerRows.length === 0 && carriedSchema && pg.pageNum > 1) {
+            const footerLine = lines.find((l) => /^Report\s+generated\s+by/i.test(l.text));
+            const yEnd = footerLine ? footerLine.y - 4 : pg.height - 15;
             zones.push({
-              type: cur.type,
-              items: zItems,
-              cols: lastActiveCols[cur.type] || null,
-              hLines: sliceHLines(yStart, yEnd, 0, page.width)
+              pageNum: pg.pageNum,
+              type: carriedSchema.type,
+              yStart: 12,
+              yEnd,
+              xMin: carriedSchema.xMin,
+              xMax: carriedSchema.xMax,
+              cols: carriedSchema.cols,
+              items: pg.items.filter((it) => it.y >= 12 && it.y <= yEnd),
+              hLines: (pg.hLines || []).filter(
+                (hl) => hl.y >= 10 && hl.y <= yEnd + 4 && hl.x2 > carriedSchema.xMin && hl.x1 < carriedSchema.xMax
+              )
             });
-            if (i === nonFooter.length - 1) {
-              carryZoneType = cur.type;
-              carryBounds = { xMin: 0, xMax: page.width };
-            }
+            continue;
           }
-        });
+
+          const footerLine = lines.find((l) => /^Report\s+generated\s+by/i.test(l.text));
+          const pageBottomY = footerLine ? footerLine.y - 4 : pg.height - 15;
+
+          for (let h = 0; h < headerRows.length; h++) {
+            const cur = headerRows[h];
+            // Find the next header overlapping horizontally below this header
+            let nextY = pageBottomY;
+            for (let n = h + 1; n < headerRows.length; n++) {
+              const cand = headerRows[n];
+              if (cand.y > cur.y + 6) {
+                const overlapsX = Math.min(cur.xMax, cand.xMax) - Math.max(cur.xMin, cand.xMin) > 40;
+                if (overlapsX) {
+                  nextY = cand.y - 4;
+                  break;
+                }
+              }
+            }
+
+            // Also stop above a standalone section label ("Outbound", "Crew On My Pairing")
+            for (const lbl of labels) {
+              if (lbl.y > cur.y + 8 && lbl.y < nextY && lbl.x >= cur.xMin - 15 && lbl.x <= cur.xMax) {
+                nextY = lbl.y - 3;
+              }
+            }
+
+            const yStart = cur.y + 4;
+            const zoneItems = pg.items.filter(
+              (it) => it.y >= yStart && it.y <= nextY && it.x >= cur.xMin && it.x < cur.xMax
+            );
+            const zoneHLines = (pg.hLines || []).filter(
+              (hl) => hl.y >= cur.y && hl.y <= nextY + 4 && hl.x2 > cur.xMin + 10 && hl.x1 < cur.xMax - 10
+            );
+
+            zones.push({
+              pageNum: pg.pageNum,
+              type: cur.type,
+              yStart,
+              yEnd: nextY,
+              xMin: cur.xMin,
+              xMax: cur.xMax,
+              cols: cur.cols,
+              items: zoneItems,
+              hLines: zoneHLines
+            });
+
+            carriedSchema = cur;
+          }
+        }
 
         return zones;
       }
 
       /**
-       * Validates real horizontal PDF row borders against the staff ID anchors.
+       * Resolves exact [yTop, yBottom] row rectangles from physical PDF horizontal table lines
+       * when available so wrapped multi-line crew names never bleed across rows.
        */
-      function resolveRowBoundsFromBorders(anchors, zoneHLines, headerY, nameStartX, rankStartX, maxDataY) {
-        if (!Array.isArray(zoneHLines) || !zoneHLines.length || !anchors.length) return null;
+      function resolveRowBoundsFromBorders(idAnchors, hLines, zoneTop, zoneBottom) {
+        if (!hLines || hLines.length < 2) return null;
 
-        const nameColSpan = Number.isFinite(rankStartX) ? rankStartX - nameStartX : 120;
-        const minBorderSpan = Math.min(50, Math.max(25, nameColSpan * 0.65));
-        const nameMidX = nameStartX + Math.max(18, Math.min(nameColSpan * 0.5, 70));
-        const minY = Number.isFinite(headerY) ? headerY - 4 : -Infinity;
-
-        const ys = zoneHLines
-          .filter((h) => h.y >= minY && h.x1 <= nameMidX && h.x2 >= nameMidX && h.x2 - h.x1 >= minBorderSpan)
-          .map((h) => h.y)
-          .sort((a, b) => a - b);
+        // Deduplicate horizontal borders within 2pt vertically
+        const sorted = hLines.slice().sort((a, b) => a.y - b.y);
+        const ys = [];
+        for (const hl of sorted) {
+          if (!ys.length || Math.abs(hl.y - ys[ys.length - 1]) > 2.2) {
+            ys.push(hl.y);
+          } else {
+            ys[ys.length - 1] = (ys[ys.length - 1] + hl.y) / 2;
+          }
+        }
 
         if (ys.length < 2) return null;
 
-        const borderYs = [];
-        ys.forEach((y) => {
-          const prev = borderYs[borderYs.length - 1];
-          if (prev && Math.abs(y - prev.y) <= 2.0) {
-            prev.y = (prev.y * prev.n + y) / (prev.n + 1);
-            prev.n += 1;
-          } else {
-            borderYs.push({ y, n: 1 });
-          }
-        });
-        const mergedYs = borderYs.map((b) => b.y);
-        if (mergedYs.length < 2) return null;
-
-        const usedKeys = new Set();
-        const bounds = [];
-
-        for (let i = 0; i < anchors.length; i++) {
-          const a = anchors[i];
-          const ay = a.y - (a.h || 7) * 0.35;
-
-          if (mergedYs.some((b) => Math.abs(b - ay) < 1.2)) return null;
-
-          let top = null;
-          let bot = null;
-          let key = "";
-
-          for (let k = 0; k < mergedYs.length - 1; k++) {
-            if (mergedYs[k] <= ay && ay < mergedYs[k + 1]) {
-              top = mergedYs[k];
-              bot = mergedYs[k + 1];
-              key = String(k);
+        const bounds = idAnchors.map((idTok) => {
+          let top = zoneTop;
+          let bot = zoneBottom;
+          for (let i = 0; i < ys.length; i++) {
+            if (ys[i] <= idTok.y + 1.5) top = ys[i];
+            if (ys[i] > idTok.y + 1.5) {
+              bot = ys[i];
               break;
             }
           }
+          return { top, bot };
+        });
 
-          if (top === null && i === anchors.length - 1 && ay >= mergedYs[mergedYs.length - 1]) {
-            top = mergedYs[mergedYs.length - 1];
-            bot = Math.min(top + 52, maxDataY + 8);
-            key = "tail";
+        // Verify that physical borders cleanly separate adjacent staff IDs
+        let validCount = 0;
+        for (let i = 0; i < idAnchors.length; i++) {
+          const b = bounds[i];
+          const prevY = i > 0 ? idAnchors[i - 1].y : zoneTop - 10;
+          const nextY = i < idAnchors.length - 1 ? idAnchors[i + 1].y : zoneBottom + 10;
+          if (b.top > prevY && b.bot < nextY && b.bot - b.top >= 7 && b.bot - b.top <= 75) {
+            validCount++;
           }
-
-          if (top === null || bot === null) return null;
-          const height = bot - top;
-          if (height < 7 || height > 120) return null;
-          if (usedKeys.has(key)) return null;
-
-          usedKeys.add(key);
-          bounds.push({ top, bot });
         }
 
-        return bounds;
+        return validCount >= Math.ceil(idAnchors.length * 0.6) ? bounds : null;
       }
 
       /**
-       * Extracts crew records from one zone anchored strictly on every 5-8 digit staff ID.
-       * Prefers exact PDF horizontal row borders, falling back to largest-gap splitting
-       * with inter-row alignment voting so wrapped names never bleed across rows.
+       * Extracts crew entries (id, name, rank, item, status) from a single table zone,
+       * using physical row borders first and largest-gap multi-line splitting as fallback.
        */
-      function extractCrewFromZone(rawItems, zoneType, savedCols, zoneHLines) {
-        if (!Array.isArray(rawItems) || !rawItems.length) return [];
+      function extractCrewFromZone(zone) {
+        const { cols, items, yStart, yEnd, xMin, xMax, hLines } = zone;
+        if (!cols || !cols.id || !cols.name || !cols.rank || items.length === 0) return [];
 
-        // Normalize composite tokens and merge split flight numbers (e.g. "MH" + "158")
-        const tokens = mergeFlightTokens(splitCompositeTokens(rawItems));
-        const lines = groupItemsIntoLines(tokens, 4);
-        const detectedCols = detectColumnsFromHeader(lines);
-        const cols = detectedCols || savedCols || {};
-        const headerY = detectedCols && Number.isFinite(detectedCols.headerY)
-          ? detectedCols.headerY
-          : (savedCols && Number.isFinite(savedCols.headerY) ? savedCols.headerY : -Infinity);
+        // Determine column X boundaries from header positions
+        const idLeft = cols.item ? (cols.item.x + cols.id.x) / 2 : xMin;
+        const nameLeft = (cols.id.x + cols.name.x) / 2 - 4;
+        const rankLeft = (cols.name.x + cols.rank.x) / 2 + 6;
+        const afterRankCol = cols.wt || cols.base || cols.flight || cols.arrivesDeparts;
+        const rankRight = afterRankCol ? (cols.rank.x + afterRankCol.x) / 2 + 4 : xMax;
 
-        // Exclude table header line tokens and report footers
-        const isHeaderRowWord = (t) => /^(item|id|name|rank|wt|base|flight|arrives|departs)$/i.test(t.replace(/[^a-z]/gi, ""));
-        const dataItems = tokens.filter((it) => {
-          if (detectedCols && it.y <= headerY + 3.5) return false;
-          if (detectedCols && Math.abs(it.y - headerY) <= 4 && isHeaderRowWord(it.text)) return false;
-          if (/^(report\s+generated|powered\s+by)/i.test(it.text)) return false;
-          return true;
-        });
+        // Anchor each row strictly on its 5–8 digit staff ID token inside the ID column
+        const idAnchors = items
+          .filter((it) => /^\d{5,8}$/.test(it.text.trim()) && it.x >= idLeft - 6 && it.x < nameLeft + 10)
+          .sort((a, b) => a.y - b.y);
 
-        if (!dataItems.length) return [];
+        if (idAnchors.length === 0) return [];
 
-        // Collect 5-8 digit staff ID anchors inside the ID column
-        const rawAnchors = dataItems.filter((it) => {
-          if (!/^\d{5,8}$/.test(it.text)) return false;
-          if (Number.isFinite(cols.itemX) && it.x < cols.itemX + 14) return false;
-          if (Number.isFinite(cols.nameX) && it.x > cols.nameX + 8) return false;
-          if (Number.isFinite(cols.idX) && Math.abs(it.x - cols.idX) > 40) return false;
-          return true;
-        }).sort((a, b) => a.y - b.y || a.x - b.x);
-
-        // Deduplicate any overlapping identical ID tokens
-        const anchors = [];
-        rawAnchors.forEach((a) => {
-          const dup = anchors.find((ex) => ex.text === a.text && Math.abs(ex.y - a.y) <= 3);
-          if (!dup) anchors.push(a);
-        });
-
-        if (!anchors.length) return [];
-
-        // Derive robust column X bounds from anchors + actual Rank token clustering
-        const idRightMax = Math.max(...anchors.map((a) => a.right));
-        const nameStartX = idRightMax + 1.5;
-
-        const rankUpperBound = Number.isFinite(cols.wtX)
-          ? cols.wtX - 2
-          : (Number.isFinite(cols.baseX) ? cols.baseX - 2 : Infinity);
-
-        const rankCandidates = dataItems.filter((it) => {
-          if (it.x <= idRightMax + 20) return false;
-          if (it.x >= rankUpperBound) return false;
-          if (!ALL_KNOWN_RANKS.has(it.text.toUpperCase())) return false;
-          if (Number.isFinite(cols.rankX) && Math.abs(it.x - cols.rankX) > 45) return false;
-          return true;
-        });
-
-        let rankStartX = Number.isFinite(cols.rankX) ? cols.rankX - 10 : idRightMax + 110;
-        if (rankCandidates.length) {
-          const clusters = [];
-          rankCandidates.slice().sort((a, b) => a.x - b.x).forEach((tok) => {
-            const last = clusters[clusters.length - 1];
-            if (last && tok.x - last.maxX <= 18) {
-              last.tokens.push(tok);
-              last.maxX = Math.max(last.maxX, tok.x);
-              last.sumX += tok.x;
-            } else {
-              clusters.push({ tokens: [tok], maxX: tok.x, sumX: tok.x });
-            }
-          });
-          clusters.sort((a, b) => {
-            if (b.tokens.length !== a.tokens.length) return b.tokens.length - a.tokens.length;
-            if (Number.isFinite(cols.rankX)) {
-              return Math.abs(a.sumX / a.tokens.length - cols.rankX) - Math.abs(b.sumX / b.tokens.length - cols.rankX);
-            }
-            return b.sumX / b.tokens.length - a.sumX / a.tokens.length;
-          });
-          const bestMinX = Math.min(...clusters[0].tokens.map((t) => t.x));
-          rankStartX = Math.max(nameStartX + 20, bestMinX - 3);
-        }
-
-        const rankEndX = Number.isFinite(cols.wtX)
-          ? cols.wtX - 2
-          : (Number.isFinite(cols.baseX) ? cols.baseX - 2 : rankStartX + 38);
-        const wtStartX = Number.isFinite(cols.wtX) ? cols.wtX - 6 : Infinity;
-        const baseStartX = Number.isFinite(cols.baseX) ? cols.baseX - 6 : Infinity;
-        const flightStartX = Number.isFinite(cols.flightX)
-          ? (Number.isFinite(cols.baseRight) ? Math.min(cols.flightX - 12, (cols.baseRight + cols.flightX) / 2) : cols.flightX - 18)
-          : (Number.isFinite(cols.baseRight) ? cols.baseRight + 2 : Infinity);
-
-        // Detect row boundaries: prefer physical PDF row borders before gap/alignment heuristics
-        const allNameItems = dataItems.filter(
+        // Pre-cluster name tokens into horizontal text lines so wrapped names stay coherent
+        const rawNameTokens = items.filter(
           (it) =>
-            it.x >= nameStartX - 2 &&
-            it.x < rankStartX &&
-            !/^(SIGNING|FROM HOTEL|REPORT|POWERED|INBOUND|OUTBOUND|CREW ON)/i.test(it.text)
+            it.x >= nameLeft &&
+            it.x < rankLeft &&
+            !/^\d{5,8}$/.test(it.text.trim()) &&
+            !/^MH\d{2,4}$/i.test(it.text.trim())
         );
-        const nameLines = groupItemsIntoLines(allNameItems, 3);
-        const maxDataY = Math.max(...dataItems.map((it) => it.y));
-        const borderBounds = resolveRowBoundsFromBorders(
-          anchors,
-          zoneHLines,
-          headerY,
-          nameStartX,
-          rankStartX,
-          maxDataY
-        );
+        const nameLines = groupItemsIntoLines(rawNameTokens, 3.0);
 
-        let rowBounds = borderBounds;
-        const useVisualY = Boolean(borderBounds);
+        // Try exact physical table row borders first
+        const physicalBounds = resolveRowBoundsFromBorders(idAnchors, hLines, yStart, yEnd);
+        const rowBounds = [];
 
-        if (!rowBounds) {
-          let midStraddleCount = 0;
-          anchors.forEach((a) => {
-            const aligned = nameLines.some((l) => Math.abs(l.y - a.y) <= 3.0);
-            if (!aligned) {
-              const hasAbove = nameLines.some((l) => a.y - l.y > 3.0 && a.y - l.y <= 9.5);
-              const hasBelow = nameLines.some((l) => l.y - a.y > 3.0 && l.y - a.y <= 9.5);
-              if (hasAbove && hasBelow) midStraddleCount++;
-            }
-          });
-
-          let alignMode = "middle";
-          if (midStraddleCount === 0) {
-            let topVotes = 0;
-            let bottomVotes = 0;
-
-            for (let i = 0; i < anchors.length - 1; i++) {
-              const a = anchors[i];
-              const b = anchors[i + 1];
-              const between = nameLines.filter((l) => l.y > a.y + 3.0 && l.y < b.y - 3.0);
-              if (!between.length) continue;
-
-              const firstGap = between[0].y - a.y;
-              const lastGap = b.y - between[between.length - 1].y;
-              if (lastGap < firstGap - 1.2) bottomVotes += 1;
-              else if (firstGap < lastGap - 1.2) topVotes += 1;
-            }
-
-            const hasLineAboveFirst = nameLines.some(
-              (l) => l.y < anchors[0].y - 3.5 && l.y >= anchors[0].y - 36
-            );
-            const hasLineBelowLast = nameLines.some(
-              (l) => l.y > anchors[anchors.length - 1].y + 3.5 && l.y <= anchors[anchors.length - 1].y + 42
-            );
-            if (hasLineAboveFirst) bottomVotes += 2;
-            if (hasLineBelowLast) topVotes += 2;
-
-            if (bottomVotes > topVotes) alignMode = "bottom";
-            else if (topVotes > bottomVotes) alignMode = "top";
-          }
-
-          const splits = [];
-          for (let i = 0; i < anchors.length - 1; i++) {
-            const a = anchors[i];
-            const b = anchors[i + 1];
-            const between = nameLines.filter((l) => l.y > a.y + 3.0 && l.y < b.y - 3.0);
-
-            if (!between.length) {
-              splits.push((a.y + b.y) / 2);
-              continue;
-            }
-
-            const chainY = [a.y, ...between.map((l) => l.y), b.y];
-            const gaps = [];
-            for (let k = 0; k < chainY.length - 1; k++) {
-              gaps.push(chainY[k + 1] - chainY[k]);
-            }
-
-            let maxGap = -1;
-            let maxIdx = 0;
-            gaps.forEach((g, idx) => {
-              if (g > maxGap) {
-                maxGap = g;
-                maxIdx = idx;
-              }
+        if (physicalBounds) {
+          for (let i = 0; i < idAnchors.length; i++) {
+            rowBounds.push({
+              top: physicalBounds[i].top - 0.8,
+              bot: physicalBounds[i].bot + 0.8
             });
-            const secondMax = gaps
-              .filter((_, idx) => idx !== maxIdx)
-              .reduce((acc, g) => Math.max(acc, g), -1);
+          }
+        } else {
+          // Fallback when vector borders aren't present: split between consecutive IDs at the
+          // largest vertical gap between wrapped name lines (handles top-, middle-, and bottom-aligned cells)
+          const splits = [yStart - 2];
+          for (let i = 0; i < idAnchors.length - 1; i++) {
+            const y1 = idAnchors[i].y;
+            const y2 = idAnchors[i + 1].y;
+            const between = nameLines.filter((nl) => nl.y >= y1 - 3 && nl.y <= y2 + 3);
 
-            if (maxGap - secondMax >= 1.2) {
-              splits.push((chainY[maxIdx] + chainY[maxIdx + 1]) / 2);
-            } else if (alignMode === "bottom") {
-              splits.push(a.y + 3.5);
-            } else if (alignMode === "top") {
-              splits.push(b.y - 3.5);
+            if (between.length >= 2) {
+              let bestGap = -1;
+              let bestSplit = (y1 + y2) / 2;
+              for (let k = 0; k < between.length - 1; k++) {
+                const gap = between[k + 1].y - between[k].y;
+                if (gap > bestGap) {
+                  bestGap = gap;
+                  bestSplit = (between[k].y + between[k + 1].y) / 2;
+                }
+              }
+              splits.push(bestSplit);
             } else {
-              splits.push((a.y + b.y) / 2);
+              splits.push((y1 + y2) / 2);
             }
           }
+          splits.push(yEnd + 2);
 
-          rowBounds = anchors.map((cur, i) => ({
-            top: i === 0 ? cur.y - 48 : splits[i - 1],
-            bot: i === anchors.length - 1 ? cur.y + 48 : splits[i]
-          }));
+          for (let i = 0; i < idAnchors.length; i++) {
+            rowBounds.push({ top: splits[i], bot: splits[i + 1] });
+          }
         }
 
         const results = [];
-        for (let i = 0; i < anchors.length; i++) {
-          const cur = anchors[i];
-          const clampedTop = rowBounds[i].top;
-          const clampedBot = rowBounds[i].bot;
+        for (let i = 0; i < idAnchors.length; i++) {
+          const idTok = idAnchors[i];
+          const { top, bot } = rowBounds[i];
+          const rowItems = items.filter((it) => it.y >= top && it.y <= bot);
 
-          const rowItems = dataItems
-            .filter((it) => {
-              const posY = useVisualY ? it.y - (it.h || 7) * 0.35 : it.y;
-              return posY >= clampedTop && posY < clampedBot;
-            })
-            .sort((a, b) => a.y - b.y || a.x - b.x);
-
-          const nameTokens = [];
-          const statusTokens = [];
-          let flightItem = "";
+          // Rank: pick token closest to Rank header inside Rank column
           let rank = "";
-          let wt = "";
-
+          let bestRankDist = Infinity;
           rowItems.forEach((it) => {
-            if (it === cur) return;
-            const txt = it.text;
-            const up = txt.toUpperCase();
-
-            if (it.right <= cur.x + 2) {
-              if (!flightItem && /^MH\d{2,4}$/i.test(txt) && Math.abs(it.y - cur.y) < 42) {
-                flightItem = up;
-              }
-              return;
-            }
-
-            if (it.x >= nameStartX - 2 && it.x < rankStartX) {
-              if (!/^(SIGNING|FROM HOTEL|REPORT|POWERED|INBOUND|OUTBOUND|CREW ON)/i.test(txt)) {
-                nameTokens.push(it);
-              }
-              return;
-            }
-
-            if (it.x >= rankStartX && it.x < rankEndX) {
-              if (!rank && ALL_KNOWN_RANKS.has(up) && Math.abs(it.y - cur.y) < 42) {
-                rank = up;
-              }
-              return;
-            }
-
-            if (it.x >= wtStartX && it.x < baseStartX) {
-              if (!wt && /^(OP|PS|DH|TVL|SFP|LT|DDH|POS)$/i.test(txt) && Math.abs(it.y - cur.y) < 42) {
-                wt = up;
-              }
-              return;
-            }
-
-            if (it.x >= flightStartX && Math.abs(it.y - cur.y) < 42) {
-              if (!/^\d{1,2}[A-Za-z]{3}\d{4}$/.test(txt) && !/^\d{1,2}:\d{2}$/.test(txt)) {
-                statusTokens.push(txt);
+            const clean = it.text.trim().toUpperCase();
+            if (ALL_KNOWN_RANKS.has(clean) && it.x >= rankLeft - 6 && it.x <= rankRight + 6) {
+              const dist = Math.abs(it.x - cols.rank.x) + Math.abs(it.y - idTok.y) * 0.5;
+              if (dist < bestRankDist) {
+                bestRankDist = dist;
+                rank = clean;
               }
             }
           });
 
-          if (!rank) {
-            const fallbackRank = rowItems.find(
-              (it) => it.x > cur.right && Math.abs(it.y - cur.y) < 42 && ALL_KNOWN_RANKS.has(it.text.toUpperCase())
-            );
-            if (fallbackRank) rank = fallbackRank.text.toUpperCase();
+          // Name: join all name lines inside [top, bot] top-to-bottom
+          const matchedLines = nameLines
+            .filter((nl) => nl.y >= top && nl.y <= bot)
+            .sort((a, b) => a.y - b.y);
+          const name = cleanCellText(matchedLines.map((nl) => nl.text).join(" "))
+            .replace(/\s*\|\s*/g, " ")
+            .toUpperCase();
+
+          // Flight item (e.g., MH158, MH1038)
+          let itemFlight = "";
+          if (cols.item) {
+            const fTok = rowItems
+              .filter((it) => /^MH\d{2,4}$/i.test(it.text.trim()) && it.x < nameLeft)
+              .sort((a, b) => Math.abs(a.y - idTok.y) - Math.abs(b.y - idTok.y))[0];
+            if (fTok) itemFlight = fTok.text.trim().toUpperCase();
           }
 
-          const parsedNameLines = groupItemsIntoLines(nameTokens, 3);
-          const fullName = cleanCellText(
-            parsedNameLines.map((l) => l.items.map((t) => t.text).join(" ")).join(" ")
-          ).toUpperCase();
-          const cleanedName = fullName.replace(/\s+(CAPT|FO|SO|CDT|IFM|IFS|CS|LS|FS|FA)\s*$/, "").trim();
+          // Status text from Flight / Arrives / Departs columns (e.g., SIGNING ON, SIGNING OFF, FROM HOTEL, MH873)
+          const statusLeft = cols.wt
+            ? cols.wt.x + 12
+            : cols.base
+              ? cols.base.x + 14
+              : cols.flight
+                ? cols.flight.x - 16
+                : rankRight;
+          const statusTokens = rowItems
+            .filter((it) => it.x >= statusLeft && it.x <= xMax)
+            .sort((a, b) => a.y - b.y || a.x - b.x);
+          const status = cleanCellText(statusTokens.map((it) => it.text).join(" ")).toUpperCase();
 
-          if (!cleanedName || cleanedName.length < 2) continue;
-
-          results.push({
-            id: cur.text,
-            name: cleanedName,
-            rank,
-            wt,
-            flightItem,
-            status: cleanCellText(statusTokens.join(" ")).toUpperCase(),
-            zone: zoneType
-          });
+          if (name && rank) {
+            results.push({
+              id: idTok.text.trim(),
+              name,
+              rank,
+              item: itemFlight,
+              status
+            });
+          }
         }
 
         return results;
@@ -2907,508 +2570,469 @@
 
       /**
        * Parses a complete iFlight Crew Trip Report PDF into structured form data,
-       * keeping ONLY crew traveling with you for the full trip (excluding single-leg deadhead crew).
+       * keeping only crew traveling throughout the entire trip.
        */
       function parseIFlightPages(pages) {
-        const owner = detectOwnerFromPage1(pages);
+        if (!pages || pages.length === 0) {
+          throw new Error("The selected PDF has no readable pages.");
+        }
+
+        const owner = detectOwnerFromPage1(pages[0].items);
         const tripRef = detectTripRef(pages);
-        const sectors = parseSectorsFromPages(pages);
+        const sectorInfo = parseSectorTable(pages[0].items);
         const zones = detectCrewZones(pages);
 
-        const inboundList = [];
-        const outboundList = [];
-        const pairingList = [];
+        const inboundCrew = [];
+        const outboundCrew = [];
+        const pairingCrew = [];
 
-        zones.forEach((zone) => {
-          const parsed = extractCrewFromZone(zone.items, zone.type, zone.cols, zone.hLines);
-          if (zone.type === "inbound") inboundList.push(...parsed);
-          else if (zone.type === "outbound") outboundList.push(...parsed);
-          else if (zone.type === "pairing") pairingList.push(...parsed);
+        zones.forEach((z) => {
+          const rows = extractCrewFromZone(z);
+          if (z.type === "inbound") inboundCrew.push(...rows);
+          else if (z.type === "outbound") outboundCrew.push(...rows);
+          else pairingCrew.push(...rows);
         });
 
-        const firstFlight = sectors.length ? sectors[0].flightCode : "";
-        const lastFlight = sectors.length ? sectors[sectors.length - 1].flightCode : "";
-        const isMultiSector = sectors.length > 1;
+        const firstSectorFlight = sectorInfo.sectors[0] ? sectorInfo.sectors[0].fullItem : "";
+        const lastSectorFlight =
+          sectorInfo.sectors.length > 0 ? sectorInfo.sectors[sectorInfo.sectors.length - 1].fullItem : "";
+
+        const outboundById = new Map();
+        outboundCrew.forEach((c) => outboundById.set(c.id, c));
 
         const inboundById = new Map();
-        const outboundById = new Map();
-        const pairingById = new Map();
-        inboundList.forEach((c) => { if (!inboundById.has(c.id)) inboundById.set(c.id, c); });
-        outboundList.forEach((c) => { if (!outboundById.has(c.id)) outboundById.set(c.id, c); });
-        pairingList.forEach((c) => { if (!pairingById.has(c.id)) pairingById.set(c.id, c); });
+        inboundCrew.forEach((c) => inboundById.set(c.id, c));
 
-        const allIds = new Set([...pairingById.keys(), ...inboundById.keys(), ...outboundById.keys()]);
-        const keptCrew = [];
-        let excludedCount = 0;
+        const fullTripById = new Map();
+        let filteredOutCount = 0;
 
-        allIds.forEach((id) => {
-          if (owner && id === owner.id) return;
-
-          const pairRec = pairingById.get(id);
-          const inRec = inboundById.get(id);
-          const outRec = outboundById.get(id);
-
-          let keep = false;
-          if (pairRec) {
-            keep = true;
-          } else if (inRec && outRec) {
-            const joinedFirst =
-              inRec.status.includes("SIGNING ON") ||
-              (Boolean(firstFlight) && inRec.flightItem === firstFlight);
-            const leftLast =
-              outRec.status.includes("SIGNING OFF") ||
-              (Boolean(lastFlight) && outRec.flightItem === lastFlight);
-            const joinedFromHotelMidTrip = isMultiSector && inRec.status.includes("FROM HOTEL");
-            const departsOnwardFlight = isMultiSector && /\bMH\d{2,4}\b/.test(outRec.status);
-
-            keep = joinedFirst && leftLast && !joinedFromHotelMidTrip && !departsOnwardFlight;
-          } else if (inRec && !outboundById.size) {
-            keep = !isMultiSector || inRec.status.includes("SIGNING ON") || !inRec.status.includes("FROM HOTEL");
-          } else if (outRec && !inboundById.size) {
-            keep = !isMultiSector || outRec.status.includes("SIGNING OFF") || !/\bMH\d{2,4}\b/.test(outRec.status);
-          }
-
-          if (!keep) {
-            excludedCount++;
-            return;
-          }
-
-          const ref = pairRec || inRec || outRec;
-          keptCrew.push({
-            id,
-            name: (pairRec && pairRec.name) || (inRec && inRec.name) || (outRec && outRec.name) || ref.name,
-            rank: (pairRec && pairRec.rank) || (inRec && inRec.rank) || (outRec && outRec.rank) || ref.rank,
-            notes: "ID: " + id,
-            isSelf: false
-          });
+        // 1. Everyone in "Crew On My Pairing" stays with the report owner for the entire trip
+        pairingCrew.forEach((c) => {
+          fullTripById.set(c.id, { id: c.id, name: c.name, rank: c.rank });
         });
 
+        // 2. Include the report owner if detected in the Page 1 header
+        if (owner && owner.id && owner.name && owner.rank) {
+          fullTripById.set(owner.id, {
+            id: owner.id,
+            name: owner.name,
+            rank: owner.rank,
+            isSelf: true
+          });
+        }
+
+        // 3. Filter Inbound / Outbound crew: keep only crew who start on the first sector
+        //    (SIGNING ON) and finish on the final sector (SIGNING OFF)
+        const candidateIds = new Set([...inboundById.keys(), ...outboundById.keys()]);
+        candidateIds.forEach((id) => {
+          if (fullTripById.has(id)) return;
+          const inRec = inboundById.get(id);
+          const outRec = outboundById.get(id);
+          const sample = inRec || outRec;
+          if (!sample) return;
+
+          const joinsAtStart = Boolean(
+            inRec &&
+              (/SIGNING\s*ON/i.test(inRec.status) ||
+                (firstSectorFlight && inRec.item === firstSectorFlight && !/FROM\s*HOTEL/i.test(inRec.status)))
+          );
+          const leavesAtEnd = Boolean(
+            outRec &&
+              (/SIGNING\s*OFF/i.test(outRec.status) ||
+                (lastSectorFlight && outRec.item === lastSectorFlight && !/\bMH\d{2,4}\b/i.test(outRec.status)))
+          );
+
+          // Single-sector trips may list only Inbound or only Outbound
+          const isSingleSector = sectorInfo.sectors.length <= 1;
+          const qualifies = isSingleSector ? joinsAtStart || leavesAtEnd : joinsAtStart && leavesAtEnd;
+
+          if (qualifies) {
+            fullTripById.set(id, { id: sample.id, name: sample.name, rank: sample.rank });
+          } else {
+            filteredOutCount++;
+          }
+        });
+
+        // Split qualified full-trip crew into Tech Crew and Cabin Crew
         const techCrew = [];
         const cabinCrew = [];
 
-        keptCrew.forEach((member) => {
+        fullTripById.forEach((member) => {
+          const isSelf = Boolean(
+            member.isSelf || (owner && (member.id === owner.id || member.name === owner.name))
+          );
+
           if (TECH_RANKS.has(member.rank)) {
-            techCrew.push(member);
+            techCrew.push({ rank: member.rank, name: member.name });
           } else {
-            cabinCrew.push(member);
+            cabinCrew.push({
+              pos: member.rank,
+              name: member.name,
+              stn1: "",
+              stn2: "",
+              note: member.id ? "ID: " + member.id : "",
+              isSelf
+            });
           }
         });
 
-        if (owner) {
-          if (TECH_RANKS.has(owner.rank)) {
-            techCrew.push(owner);
-          } else {
-            cabinCrew.push(owner);
-          }
-        }
-
-        const dedupeById = (list) => {
-          const seen = new Set();
-          return list.filter((item) => {
-            const key = item.id || item.name;
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-          });
-        };
-
-        const finalTech = dedupeById(techCrew).sort(
+        techCrew.sort(
           (a, b) => (TECH_RANK_ORDER[a.rank] ?? 99) - (TECH_RANK_ORDER[b.rank] ?? 99)
         );
-        const finalCabin = dedupeById(cabinCrew).sort(
-          (a, b) => (CABIN_RANK_ORDER[a.rank] ?? 99) - (CABIN_RANK_ORDER[b.rank] ?? 99)
+        cabinCrew.sort(
+          (a, b) => (CABIN_RANK_ORDER[a.pos] ?? 99) - (CABIN_RANK_ORDER[b.pos] ?? 99)
         );
 
-        const firstSec = sectors[0] || {};
-        const paxCount = sectors.filter((s) => isPaxNote(s.note)).length;
-        const opCount = sectors.length - paxCount;
+        const paxCount = sectorInfo.sectors.filter((s) => isPaxNote(s.note)).length;
 
         return {
           tripRef,
-          day: computeDayOfWeek(firstSec.date),
-          date: firstSec.date || "",
-          rep: firstSec.report || "",
+          day: sectorInfo.day,
+          date: sectorInfo.date,
+          rep: sectorInfo.rep,
           room: "",
-          stn1: firstSec.dep || "",
-          stn2: firstSec.arr || "",
-          techCrew: finalTech,
-          cabinCrew: finalCabin,
-          sectors,
-          stats: {
-            techCount: finalTech.length,
-            cabinCount: finalCabin.length,
-            excludedCount,
-            opCount,
-            paxCount
-          }
+          stn1: sectorInfo.stn1,
+          stn2: sectorInfo.stn2,
+          techCrew,
+          cabinCrew,
+          sectors: sectorInfo.sectors,
+          filteredOutCount,
+          paxCount
         };
       }
 
       /**
-       * Reads and parses an uploaded, dropped, or PWA-shared iFlight PDF File.
+       * Handles an uploaded or shared PDF File object end-to-end.
        */
-      async function handleFile(file) {
+      async function processPdfFile(file) {
         if (!file) return;
-        lastClearedSnapshot = null;
-        clearPendingShare();
-        statusText.textContent = "Reading " + file.name + "...";
-
+        statusText.textContent = "Reading " + (file.name || "PDF") + "...";
         try {
           const buffer = await file.arrayBuffer();
           const pages = await extractPdfPages(buffer);
           const parsed = parseIFlightPages(pages);
-
-          if (!parsed.tripRef && !parsed.sectors.length && !parsed.techCrew.length && !parsed.cabinCrew.length) {
-            statusText.textContent =
-              "Could not detect iFlight tables in " + file.name + ". Make sure it's a text-based iFlight Crew Trip Report PDF.";
-            return;
-          }
-
           populateForm(parsed);
 
-          const st = parsed.stats;
-          const summaryParts = [];
-          summaryParts.push("Loaded " + (parsed.tripRef || file.name));
-          summaryParts.push(st.techCount + " Tech, " + st.cabinCount + " Cabin");
-          if (st.excludedCount > 0) {
-            summaryParts.push(st.excludedCount + " single-leg crew excluded");
+          const activeChecklists = Math.max(0, parsed.sectors.length - parsed.paxCount);
+          const summary = [
+            "Loaded " + (parsed.tripRef || file.name || "PDF"),
+            parsed.techCrew.length + " Tech, " + parsed.cabinCrew.length + " Cabin"
+          ];
+          if (parsed.filteredOutCount > 0) {
+            summary.push("filtered " + parsed.filteredOutCount + " single-leg crew");
           }
-          if (parsed.sectors.length) {
-            const checklistCount = Math.min(st.opCount, SECTOR_ROWS);
-            summaryParts.push(
-              checklistCount + " checklist" + (checklistCount === 1 ? "" : "s") +
-              (st.paxCount ? ", " + st.paxCount + " PAX skipped" : "")
-            );
+          if (parsed.paxCount > 0) {
+            summary.push(parsed.paxCount + " PAX skipped");
           }
-          statusText.textContent = summaryParts.join(" \u2022 ");
+          summary.push(activeChecklists + " checklist" + (activeChecklists === 1 ? "" : "s"));
+          statusText.textContent = summary.join(" \u2022 ");
         } catch (err) {
-          statusText.textContent = "Could not parse PDF: " + (err.message || "Unexpected error");
+          console.error(err);
+          statusText.textContent =
+            "Could not parse PDF: " + (err && err.message ? err.message : "Invalid or scanned PDF.");
         }
       }
 
       // ------------------------------------------------------------------
-      // Form Flattening, Rasterization, PDF Export, Print & Share
+      // High-DPI Rasterization, PDF Generation, Native Print & Web Share
       // ------------------------------------------------------------------
 
       /**
-       * Replaces live form controls inside a cloned sheet with static elements / inline SVGs
-       * so both html2canvas and pure-HTML print output align baselines precisely.
+       * Replaces live form inputs, textareas, and checkboxes inside an offscreen clone
+       * with static HTML/SVG so html2canvas renders crisp, unclipped text.
        */
-      function flattenFormControls(root) {
-        root.querySelectorAll('input:not([type="checkbox"])').forEach((inp) => {
-          const div = document.createElement("div");
+      function flattenFormControls(cloneRoot) {
+        cloneRoot.querySelectorAll("input").forEach((inp) => {
+          const doc = cloneRoot.ownerDocument;
+          if (inp.type === "checkbox") {
+            const box = doc.createElement("span");
+            box.style.display = "inline-flex";
+            box.style.alignItems = "center";
+            box.style.justifyContent = "center";
+            box.style.width = "15px";
+            box.style.height = "15px";
+            box.style.verticalAlign = "middle";
+            box.innerHTML = inp.checked
+              ? '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                  '<rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2" fill="#6B705C" stroke="#6B705C" stroke-width="1.5"/>' +
+                  '<path d="M3.8 8.3L6.6 11.1L12.2 4.9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '</svg>'
+              : '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                  '<rect x="0.75" y="0.75" width="14.5" height="14.5" rx="2" fill="#ffffff" stroke="#6B705C" stroke-width="1.5"/>' +
+                '</svg>';
+            inp.replaceWith(box);
+            return;
+          }
+
+          const div = doc.createElement("div");
           div.className = inp.className;
           div.textContent = inp.value || "";
-
+          div.style.display = inp.classList.contains("trip-input") ? "inline-block" : "block";
+          div.style.whiteSpace = "nowrap";
+          div.style.overflow = "hidden";
+          div.style.textOverflow = "clip";
           if (inp.classList.contains("header-input")) {
             div.style.display = "inline-block";
-            div.style.width = "34px";
-            div.style.minHeight = "12px";
-            div.style.textAlign = "center";
-            div.style.lineHeight = "1.2";
+            div.style.color = "#ffffff";
             div.style.borderBottom = "1px solid rgba(255, 232, 214, 0.75)";
-          } else if (inp.classList.contains("trip-input")) {
-            div.style.display = "inline-block";
-            div.style.width = "122px";
-            div.style.minHeight = "13px";
-            div.style.lineHeight = "1.2";
-            div.style.borderBottom = "1px solid #A5A58D";
-            div.style.padding = "0 2px";
-          } else {
-            div.style.display = "block";
-            div.style.width = "100%";
-            div.style.minHeight = "13px";
-            div.style.lineHeight = "1.25";
-            div.style.whiteSpace = "nowrap";
-            div.style.overflow = "hidden";
-            div.style.textOverflow = "ellipsis";
           }
           inp.replaceWith(div);
         });
 
-        root.querySelectorAll("textarea").forEach((ta) => {
-          const div = document.createElement("div");
+        cloneRoot.querySelectorAll("textarea").forEach((ta) => {
+          const div = cloneRoot.ownerDocument.createElement("div");
           div.className = ta.className;
           div.textContent = ta.value || "";
           div.style.whiteSpace = "pre-wrap";
           div.style.wordBreak = "break-word";
-          div.style.lineHeight = "1.35";
           div.style.overflow = "hidden";
           ta.replaceWith(div);
         });
-
-        root.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
-          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          svg.setAttribute("width", "15");
-          svg.setAttribute("height", "15");
-          svg.setAttribute("viewBox", "0 0 16 16");
-          svg.style.display = "inline-block";
-          svg.style.verticalAlign = "middle";
-
-          if (chk.checked) {
-            svg.innerHTML =
-              '<rect x="1" y="1" width="14" height="14" rx="2" fill="#6B705C" stroke="#6B705C" stroke-width="1.3"></rect>' +
-              '<path d="M4 8.2L6.8 11L12 5.2" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>';
-          } else {
-            svg.innerHTML =
-              '<rect x="1" y="1" width="14" height="14" rx="2" fill="#ffffff" stroke="#6B705C" stroke-width="1.3"></rect>';
-          }
-          chk.replaceWith(svg);
-        });
       }
 
       /**
-       * Returns all printable sheets in exact order (Page 1 + Catering Checklists).
+       * Renders a single `.paper-sheet` DOM node into a high-resolution Canvas.
        */
-      function getAllFormSheets() {
-        const sheets = [paperSheet];
-        cateringContainer.querySelectorAll(".catering-sheet").forEach((el) => sheets.push(el));
-        return sheets;
-      }
-
-      /**
-       * Captures a single form sheet to a crisp offscreen canvas at fixed A5 portrait geometry.
-       */
-      async function renderSheetToCanvas(sheetEl, scale) {
-        if (typeof html2canvas !== "function") {
+      async function renderSheetToCanvas(sheetEl) {
+        if (typeof html2canvas === "undefined") {
           throw new Error("html2canvas library failed to load.");
         }
-        const captureId = "capture-" + Math.random().toString(36).slice(2, 10);
-        sheetEl.setAttribute("data-capture-id", captureId);
+
+        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a4;
+        const renderScale = cfg.fullPage ? 3.2 : 2.8;
+
+        document.body.classList.add("capturing-pdf");
+        const sandbox = document.createElement("div");
+        sandbox.style.position = "fixed";
+        sandbox.style.left = "-10000px";
+        sandbox.style.top = "0";
+        sandbox.style.width = "148mm";
+        sandbox.style.background = "#ffffff";
+        sandbox.style.zIndex = "-1";
+
+        const clone = sheetEl.cloneNode(true);
+        clone.style.width = "148mm";
+        clone.style.minHeight = "210mm";
+        clone.style.margin = "0";
+        clone.style.boxShadow = "none";
+        clone.style.borderRadius = "0";
+        clone.style.display = "flex";
+        flattenFormControls(clone);
+
+        sandbox.appendChild(clone);
+        document.body.appendChild(sandbox);
 
         try {
-          const canvas = await html2canvas(sheetEl, {
-            scale: scale || 2.8,
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+          return await html2canvas(clone, {
+            scale: renderScale,
             useCORS: true,
             backgroundColor: "#ffffff",
-            logging: false,
-            scrollX: 0,
-            scrollY: 0,
-            windowWidth: 1024,
-            windowHeight: 1400,
-            onclone: (clonedDoc) => {
-              const target = clonedDoc.querySelector('[data-capture-id="' + captureId + '"]');
-              if (!target) return;
-
-              let anc = target.parentElement;
-              while (anc && anc !== clonedDoc.documentElement) {
-                anc.style.overflow = "visible";
-                anc.style.maxWidth = "none";
-                anc = anc.parentElement;
-              }
-              target.style.boxSizing = "border-box";
-              target.style.width = "148mm";
-              target.style.height = "210mm";
-              target.style.minHeight = "210mm";
-              target.style.maxWidth = "none";
-              target.style.padding = "10mm 7.5mm 7mm";
-              target.style.margin = "0";
-              target.style.boxShadow = "none";
-              target.style.borderRadius = "0";
-              target.style.display = "flex";
-              target.style.flexDirection = "column";
-              target.style.overflow = "hidden";
-
-              flattenFormControls(target);
-            }
+            logging: false
           });
-          return canvas;
         } finally {
-          sheetEl.removeAttribute("data-capture-id");
+          sandbox.remove();
+          document.body.classList.remove("capturing-pdf");
         }
       }
 
       /**
-       * Builds a jsPDF document matching the selected paper size and booklet settings.
+       * Returns Page 1 plus all active Catering Checklist sheet elements in order.
+       */
+      function getAllFormSheets() {
+        const list = [paperSheet];
+        cateringContainer.querySelectorAll(".catering-sheet").forEach((el) => list.push(el));
+        return list;
+      }
+
+      /**
+       * Builds a jsPDF document matching the selected Canon E470-calibrated paper layout.
        */
       async function buildOutputPdf() {
-        if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
           throw new Error("jsPDF library failed to load.");
         }
-        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
-        const sheets = getAllFormSheets();
-        const useBlankFirst = shouldInsertBlankFirstPage();
-        const sequence = useBlankFirst ? [null, ...sheets] : sheets.slice();
-        const fileName = getExportFileName();
-        const baseName = fileName.replace(/\.pdf$/i, "");
-        const rasterScale = cfg.fullPage ? 3.2 : 2.8;
 
-        const pdf = new window.jspdf.jsPDF({
+        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a4;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
           orientation: cfg.orientation,
           unit: "mm",
           format: cfg.format,
           compress: true
         });
-        pdf.setProperties({ title: baseName });
 
-        const slotW = cfg.perSheet === 2 ? cfg.pageW / 2 : cfg.pageW;
-        const slotH = cfg.pageH;
-        const maxDrawW = slotW - cfg.slotPadX * 2;
-        const maxDrawH = slotH - cfg.slotPadY * 2;
+        const exportTitle = getExportFileName().replace(/\.pdf$/i, "");
+        doc.setProperties({
+          title: exportTitle,
+          subject: "Malaysia Airlines Flight & Crew Details",
+          creator: "MH Flights"
+        });
 
-        for (let i = 0; i < sequence.length; i++) {
-          const sheetIndexOnPage = i % cfg.perSheet;
-          const pdfPageIdx = Math.floor(i / cfg.perSheet);
-
-          if (i > 0 && sheetIndexOnPage === 0) {
-            pdf.addPage(cfg.format, cfg.orientation);
-          }
-
-          if (cfg.perSheet === 2 && sheetIndexOnPage === 0) {
-            pdf.setDrawColor(183, 183, 164); // #B7B7A4
-            pdf.setLineWidth(0.25);
-            if (typeof pdf.setLineDashPattern === "function") {
-              pdf.setLineDashPattern([2, 2], 0);
-            }
-            pdf.line(cfg.pageW / 2, 0, cfg.pageW / 2, cfg.pageH);
-            if (typeof pdf.setLineDashPattern === "function") {
-              pdf.setLineDashPattern([], 0);
-            }
-          }
-
-          const sheetEl = sequence[i];
-          if (!sheetEl) continue;
-
-          const canvas = await renderSheetToCanvas(sheetEl, rasterScale);
-          const imgData = canvas.toDataURL("image/png");
-          const aspect = canvas.width / canvas.height;
-
-          canvas.width = 0;
-          canvas.height = 0;
-
-          let drawW = maxDrawW;
-          let drawH = drawW / aspect;
-          if (drawH > maxDrawH) {
-            drawH = maxDrawH;
-            drawW = drawH * aspect;
-          }
-
-          const slotOriginX = cfg.perSheet === 2 ? sheetIndexOnPage * slotW : 0;
-          const x = slotOriginX + (slotW - drawW) / 2;
-          const y = (slotH - drawH) / 2;
-
-          pdf.setPage(pdfPageIdx + 1);
-          pdf.addImage(imgData, "PNG", x, y, drawW, drawH, undefined, "FAST");
+        const sheets = getAllFormSheets();
+        const canvases = [];
+        for (const sh of sheets) {
+          canvases.push(await renderSheetToCanvas(sh));
         }
 
-        return { pdf, fileName };
+        // Prepend null slot when Booklet Blank Page 1 is active
+        const slots = shouldInsertBlankFirstPage() ? [null, ...canvases] : canvases;
+        const m = cfg.margins;
+
+        if (cfg.perSheet === 2) {
+          const halfW = (cfg.pageW - m.left - m.right - cfg.halfGutter * 2) / 2;
+          const availH = cfg.pageH - m.top - m.bottom;
+
+          for (let i = 0; i < slots.length; i += 2) {
+            if (i > 0) doc.addPage(cfg.format, cfg.orientation);
+
+            // Subtle center fold guide line
+            const foldX = cfg.pageW / 2;
+            doc.setDrawColor(183, 183, 164);
+            doc.setLineWidth(0.2);
+            if (typeof doc.setLineDashPattern === "function") {
+              doc.setLineDashPattern([1.5, 1.5], 0);
+            }
+            doc.line(foldX, m.top, foldX, cfg.pageH - m.bottom);
+            if (typeof doc.setLineDashPattern === "function") {
+              doc.setLineDashPattern([], 0);
+            }
+
+            [slots[i], slots[i + 1]].forEach((canvas, sideIdx) => {
+              if (!canvas) return;
+              const aspect = canvas.width / canvas.height;
+              let drawW = halfW;
+              let drawH = drawW / aspect;
+              if (drawH > availH) {
+                drawH = availH;
+                drawW = drawH * aspect;
+              }
+              const slotLeft = sideIdx === 0 ? m.left : foldX + cfg.halfGutter;
+              const x = slotLeft + (halfW - drawW) / 2;
+              const y = m.top + (availH - drawH) / 2;
+              const imgData = canvas.toDataURL("image/jpeg", 0.94);
+              doc.addImage(imgData, "JPEG", x, y, drawW, drawH, undefined, "FAST");
+            });
+          }
+        } else {
+          const availW = cfg.pageW - m.left - m.right;
+          const availH = cfg.pageH - m.top - m.bottom;
+
+          slots.forEach((canvas, idx) => {
+            if (!canvas) return;
+            if (idx > 0) doc.addPage(cfg.format, cfg.orientation);
+            const aspect = canvas.width / canvas.height;
+            let drawW = availW;
+            let drawH = drawW / aspect;
+            if (drawH > availH) {
+              drawH = availH;
+              drawW = drawH * aspect;
+            }
+            const x = m.left + (availW - drawW) / 2;
+            const y = m.top + (availH - drawH) / 2;
+            const imgData = canvas.toDataURL("image/jpeg", 0.95);
+            doc.addImage(imgData, "JPEG", x, y, drawW, drawH, undefined, "FAST");
+          });
+        }
+
+        return doc;
       }
 
       /**
-       * Generates and downloads the formatted PDF file using the required filename.
+       * Exports and downloads the PDF directly using "MH Flight Details - <Dest> - <Trip>.pdf".
        */
       async function saveAsPdf() {
-        const originalLabel = btnSavePdf.textContent;
-        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
-        const totalPages = getAllFormSheets().length;
-        const useBlankFirst = shouldInsertBlankFirstPage();
-        const totalSheets = Math.ceil((totalPages + (useBlankFirst ? 1 : 0)) / cfg.perSheet);
-
+        const origLabel = btnSavePdf.textContent;
         btnSavePdf.disabled = true;
-        btnSavePdf.textContent = "Saving...";
-        statusText.textContent =
-          "Generating " + totalSheets + "-sheet " + cfg.label +
-          " PDF (" + totalPages + " page" + (totalPages === 1 ? "" : "s") +
-          (useBlankFirst ? " + blank p.1" : "") + ")...";
+        btnSavePdf.textContent = "...";
+        statusText.textContent = "Generating PDF...";
 
         try {
-          const { pdf, fileName } = await buildOutputPdf();
-          pdf.save(fileName);
+          const doc = await buildOutputPdf();
+          const fileName = getExportFileName();
+          doc.save(fileName);
           statusText.textContent = "Saved " + fileName;
         } catch (err) {
-          statusText.textContent = "Could not save PDF: " + (err.message || "Unexpected error");
+          console.error(err);
+          statusText.textContent = "PDF export failed: " + (err && err.message ? err.message : "Error");
         } finally {
           btnSavePdf.disabled = false;
-          btnSavePdf.textContent = originalLabel;
+          btnSavePdf.textContent = origLabel;
         }
       }
 
       /**
-       * Checks whether the browser supports native file sharing via Web Share API.
+       * Stages rasterized sheet spreads inside #printStagingContainer for crisp native printing.
        */
-      function canSharePdfFile(pdfFile) {
-        if (typeof navigator.share !== "function") return false;
-        if (typeof navigator.canShare !== "function") return true;
-        try {
-          return navigator.canShare({ files: [pdfFile] });
-        } catch (_) {
-          return false;
-        }
-      }
+      async function preparePrintView(useHighResImages) {
+        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a4;
+        if (dynamicPageStyle) dynamicPageStyle.textContent = cfg.cssPage;
 
-      /**
-       * Displays the non-blocking Share / Open with fallback bar holding the ready PDF file.
-       */
-      function showShareReadyBar(pdfFile, meta, showOpenWith, message) {
-        clearPendingShare();
-        pendingShareFile = pdfFile;
-        pendingShareUrl = URL.createObjectURL(pdfFile);
-        pendingShareMeta = meta;
-        if (btnOpenSharedTab) btnOpenSharedTab.setAttribute("href", pendingShareUrl);
-        if (btnRetryShare) btnRetryShare.classList.toggle("hidden", !showOpenWith);
-        if (shareReadyText) shareReadyText.textContent = message;
-        if (shareReadyBar) shareReadyBar.classList.remove("hidden");
-      }
-
-      /**
-       * Exports the PDF and launches the native OS Share / Open with sheet.
-       */
-      async function sharePdf() {
-        if (!btnSharePdf) return;
-        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
-        const totalPages = getAllFormSheets().length;
-        const useBlankFirst = shouldInsertBlankFirstPage();
-        const totalSheets = Math.ceil((totalPages + (useBlankFirst ? 1 : 0)) / cfg.perSheet);
-
-        clearPendingShare();
-        btnSharePdf.disabled = true;
-        btnSharePdf.innerHTML = SPINNER_ICON_SVG;
-        statusText.textContent =
-          "Preparing " + totalSheets + "-sheet " + cfg.label +
-          " PDF (" + totalPages + " page" + (totalPages === 1 ? "" : "s") +
-          (useBlankFirst ? " + blank p.1" : "") + ") for Share / Open with...";
-
-        try {
-          const { pdf, fileName } = await buildOutputPdf();
-          const baseName = fileName.replace(/\.pdf$/i, "");
-          const blob = pdf.output("blob");
-          const pdfFile = new File([blob], fileName, { type: "application/pdf" });
-          const meta = { fileName, baseName };
-
-          if (!canSharePdfFile(pdfFile)) {
-            showShareReadyBar(pdfFile, meta, false, fileName + " ready");
-            statusText.textContent =
-              "Share / Open with isn't supported in this browser. Tap Open PDF or Save above.";
-            return;
+        const sheets = getAllFormSheets();
+        const items = [];
+        for (const sh of sheets) {
+          if (useHighResImages) {
+            const canvas = await renderSheetToCanvas(sh);
+            items.push(canvas.toDataURL("image/png"));
+          } else {
+            const clone = sh.cloneNode(true);
+            flattenFormControls(clone);
+            items.push(clone);
           }
-
-          try {
-            await navigator.share({ files: [pdfFile], title: baseName });
-            statusText.textContent = "Opened Share / Open with for " + fileName + ".";
-          } catch (shareErr) {
-            if (shareErr && shareErr.name === "AbortError") {
-              statusText.textContent = "Share cancelled.";
-            } else if (shareErr && shareErr.name === "NotAllowedError") {
-              showShareReadyBar(pdfFile, meta, true, fileName + " ready \u2014 tap Open With");
-              statusText.textContent =
-                "PDF ready! Tap Open With above to launch the Share / Open with menu.";
-            } else {
-              showShareReadyBar(pdfFile, meta, false, fileName + " ready");
-              statusText.textContent =
-                "Could not open Share sheet (" + (shareErr.message || "blocked") +
-                "). Tap Open PDF or Save above.";
-            }
-          }
-        } catch (err) {
-          statusText.textContent = "Could not prepare PDF to share: " + (err.message || "Unexpected error");
-        } finally {
-          btnSharePdf.disabled = false;
-          btnSharePdf.innerHTML = SHARE_ICON_SVG;
         }
+
+        const slots = shouldInsertBlankFirstPage() ? [null, ...items] : items;
+        printStagingContainer.innerHTML = "";
+
+        const makeSlotContent = (entry) => {
+          if (!entry) return null;
+          if (typeof entry === "string") {
+            const img = document.createElement("img");
+            img.className = "print-page-img";
+            img.src = entry;
+            img.alt = "";
+            return img;
+          }
+          return entry;
+        };
+
+        if (cfg.perSheet === 2) {
+          for (let i = 0; i < slots.length; i += 2) {
+            const spread = document.createElement("div");
+            spread.className = "print-spread " + cfg.spreadClass;
+
+            const leftSlot = document.createElement("div");
+            leftSlot.className = "print-slot";
+            const leftNode = makeSlotContent(slots[i]);
+            if (leftNode) leftSlot.appendChild(leftNode);
+
+            const rightSlot = document.createElement("div");
+            rightSlot.className = "print-slot";
+            const rightNode = makeSlotContent(slots[i + 1]);
+            if (rightNode) rightSlot.appendChild(rightNode);
+
+            spread.appendChild(leftSlot);
+            spread.appendChild(rightSlot);
+            printStagingContainer.appendChild(spread);
+          }
+        } else {
+          slots.forEach((entry) => {
+            if (!entry) return;
+            const single = document.createElement("div");
+            single.className = "print-single " + cfg.singleClass;
+            const node = makeSlotContent(entry);
+            if (node) single.appendChild(node);
+            printStagingContainer.appendChild(single);
+          });
+        }
+
+        document.body.classList.add("print-staged");
       }
 
       /**
-       * Cleans up staged print DOM and restores original browser tab title.
+       * Cleans up staged print DOM and restores the original document title.
        */
       function cleanupPrintView() {
         if (printCleanupTimer) {
@@ -3417,272 +3041,138 @@
         }
         document.body.classList.remove("print-staged");
         printStagingContainer.innerHTML = "";
-        isPrintStagedByButton = false;
         document.title = ORIGINAL_DOC_TITLE;
+        isPrintStagedByButton = false;
       }
 
       /**
-       * Builds pure-HTML fallback print staging during synchronous Ctrl+P printing.
-       */
-      function preparePrintView() {
-        if (isPrintStagedByButton && printStagingContainer.children.length > 0) {
-          return;
-        }
-        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
-        const sheets = getAllFormSheets();
-        const sequence = shouldInsertBlankFirstPage() ? [null, ...sheets] : sheets.slice();
-
-        document.title = getExportFileName().replace(/\.pdf$/i, "");
-        printStagingContainer.innerHTML = "";
-
-        for (let i = 0; i < sequence.length; i += cfg.perSheet) {
-          if (cfg.perSheet === 2) {
-            const spread = document.createElement("div");
-            spread.className = "print-spread " + (cfg.spreadClass || "spread-a5");
-            for (let s = 0; s < 2; s++) {
-              const slot = document.createElement("div");
-              slot.className = "print-slot";
-              const el = sequence[i + s];
-              if (el) {
-                const clone = el.cloneNode(true);
-                clone.removeAttribute("id");
-                flattenFormControls(clone);
-                slot.appendChild(clone);
-              }
-              spread.appendChild(slot);
-            }
-            printStagingContainer.appendChild(spread);
-          } else {
-            const single = document.createElement("div");
-            single.className = "print-single " + (cfg.singleClass || "single-a5-full");
-            const el = sequence[i];
-            if (el) {
-              const clone = el.cloneNode(true);
-              clone.removeAttribute("id");
-              flattenFormControls(clone);
-              single.appendChild(clone);
-            }
-            printStagingContainer.appendChild(single);
-          }
-        }
-        document.body.classList.add("print-staged");
-      }
-
-      /**
-       * Rasterizes each sheet into an atomic <img> inside #printStagingContainer and prints cleanly.
+       * Opens the native browser / Canon Print Service dialog with Canon E470-sized spreads.
        */
       async function printForm() {
-        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
-        const sheets = getAllFormSheets();
-        const useBlankFirst = shouldInsertBlankFirstPage();
-        const sequence = useBlankFirst ? [null, ...sheets] : sheets.slice();
-        const rasterScale = cfg.fullPage ? 3.2 : 2.8;
-
         btnPrint.disabled = true;
         btnPrint.innerHTML = SPINNER_ICON_SVG;
-        statusText.textContent = "Preparing " + cfg.label + " print layout...";
+        statusText.textContent = "Preparing pages for print...";
 
         try {
-          const images = [];
-          for (let i = 0; i < sequence.length; i++) {
-            const sheetEl = sequence[i];
-            if (!sheetEl) {
-              images.push(null);
-              continue;
-            }
-            const canvas = await renderSheetToCanvas(sheetEl, rasterScale);
-            const dataUrl = canvas.toDataURL("image/png");
-            canvas.width = 0;
-            canvas.height = 0;
-            images.push(dataUrl);
-          }
-
-          printStagingContainer.innerHTML = "";
-          const decodePromises = [];
-
-          for (let i = 0; i < images.length; i += cfg.perSheet) {
-            if (cfg.perSheet === 2) {
-              const spread = document.createElement("div");
-              spread.className = "print-spread " + (cfg.spreadClass || "spread-a5");
-              for (let s = 0; s < 2; s++) {
-                const slot = document.createElement("div");
-                slot.className = "print-slot";
-                const url = images[i + s];
-                if (url) {
-                  const img = document.createElement("img");
-                  img.className = "print-page-img";
-                  img.alt = "Printable form page";
-                  img.src = url;
-                  if (typeof img.decode === "function") {
-                    decodePromises.push(img.decode().catch(() => {}));
-                  }
-                  slot.appendChild(img);
-                }
-                spread.appendChild(slot);
-              }
-              printStagingContainer.appendChild(spread);
-            } else {
-              const single = document.createElement("div");
-              single.className = "print-single " + (cfg.singleClass || "single-a5-full");
-              const url = images[i];
-              if (url) {
-                const img = document.createElement("img");
-                img.className = "print-page-img";
-                img.alt = "Printable form page";
-                img.src = url;
-                if (typeof img.decode === "function") {
-                  decodePromises.push(img.decode().catch(() => {}));
-                }
-                single.appendChild(img);
-              }
-              printStagingContainer.appendChild(single);
-            }
-          }
-
-          await Promise.all(decodePromises);
           isPrintStagedByButton = true;
+          await preparePrintView(true);
           document.title = getExportFileName().replace(/\.pdf$/i, "");
-          document.body.classList.add("print-staged");
-          statusText.textContent = "Opening print dialog (" + cfg.label + ")...";
-
           window.print();
-
           printCleanupTimer = setTimeout(cleanupPrintView, 60000);
+          statusText.textContent = "Print dialog opened.";
         } catch (err) {
+          console.error(err);
           cleanupPrintView();
-          statusText.textContent = "Could not prepare print view: " + (err.message || "Unexpected error");
+          statusText.textContent = "Print preparation failed: " + (err && err.message ? err.message : "Error");
         } finally {
           btnPrint.disabled = false;
           btnPrint.innerHTML = PRINT_ICON_SVG;
         }
       }
 
-      // ------------------------------------------------------------------
-      // PWA Service Worker & Shared PDF Loader
-      // ------------------------------------------------------------------
-
       /**
-       * Registers ./sw.js when served over HTTPS or localhost.
+       * Generates the PDF and triggers Android / iOS Share ("Open with" Canon PRINT / PDF viewer).
        */
-      function registerServiceWorker() {
-        if (!("serviceWorker" in navigator)) return;
-        const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
-        if (!isSecure) return;
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
+      async function sharePdf() {
+        btnSharePdf.disabled = true;
+        btnSharePdf.innerHTML = SPINNER_ICON_SVG;
+        statusText.textContent = "Preparing PDF to share...";
 
-      /**
-       * Checks for an incoming PDF handed off by the PWA Web Share Target (?shared=1).
-       */
-      async function loadSharedPdfFromCache() {
         try {
-          const params = new URLSearchParams(location.search);
-          if (params.get("shared") !== "1" || !("caches" in window)) return;
-          const cache = await caches.open(SHARE_CACHE_NAME);
-          const sharedUrl = new URL("./shared-trip.pdf", location.href).href;
-          const resp = await cache.match(sharedUrl);
-          if (!resp) return;
+          clearPendingShare();
+          const doc = await buildOutputPdf();
+          const fileName = getExportFileName();
+          const blob = doc.output("blob");
+          const file = new File([blob], fileName, { type: "application/pdf" });
+          const blobUrl = URL.createObjectURL(blob);
 
-          const blob = await resp.blob();
-          const encodedName = resp.headers.get("X-File-Name");
-          const fileName = encodedName ? decodeURIComponent(encodedName) : "shared-trip.pdf";
-          await cache.delete(sharedUrl);
+          pendingShareFile = file;
+          pendingShareUrl = blobUrl;
+          pendingShareMeta = { fileName };
 
-          if (window.history && typeof window.history.replaceState === "function") {
-            window.history.replaceState({}, document.title, location.pathname);
+          if (shareReadyText) shareReadyText.textContent = fileName;
+          if (btnOpenSharedTab) btnOpenSharedTab.href = blobUrl;
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: fileName.replace(/\.pdf$/i, "") });
+              clearPendingShare(true);
+              statusText.textContent = "Shared " + fileName;
+              return;
+            } catch (shareErr) {
+              if (shareErr && shareErr.name === "AbortError") {
+                clearPendingShare(true);
+                statusText.textContent = "Share canceled.";
+                return;
+              }
+              // Fall through to the one-tap Open With bar if user activation expired while rendering
+            }
           }
 
-          if (blob.size > 0) {
-            const file = new File([blob], fileName, { type: "application/pdf" });
-            await handleFile(file);
-          }
-        } catch (_) {
-          // Ignore cache read failures gracefully
+          if (shareReadyBar) shareReadyBar.classList.remove("hidden");
+          statusText.textContent = "PDF ready — tap Open With below to send to your printer or PDF app.";
+        } catch (err) {
+          console.error(err);
+          statusText.textContent = "Share failed: " + (err && err.message ? err.message : "Error");
+        } finally {
+          btnSharePdf.disabled = false;
+          btnSharePdf.innerHTML = SHARE_ICON_SVG;
         }
       }
 
       // ------------------------------------------------------------------
-      // Event Listeners & Initialization
+      // Event Listeners, PWA Share Target & Service Worker Initialization
       // ------------------------------------------------------------------
 
       pdfInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
-        if (file) handleFile(file);
+        if (file) processPdfFile(file);
         pdfInput.value = "";
       });
 
       dropZone.addEventListener("click", (e) => {
-        if (e.target && e.target.closest("#btnUndoClear")) return;
+        if (e.target && e.target.closest("button")) return;
         pdfInput.click();
       });
 
-      ["dragenter", "dragover"].forEach((evt) => {
-        dropZone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          dropZone.classList.add("border-[#6B705C]", "bg-[#FFE8D6]");
-        });
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("bg-[#FFE8D6]");
       });
-      ["dragleave", "drop"].forEach((evt) => {
-        dropZone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          dropZone.classList.remove("border-[#6B705C]");
-        });
+
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("bg-[#FFE8D6]");
       });
+
       dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("bg-[#FFE8D6]");
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) handleFile(file);
+        if (file) processPdfFile(file);
       });
 
-      pageSizeSelect.addEventListener("change", (e) => {
-        applyPageSize(e.target.value);
-      });
-
-      chkBlankFirst.addEventListener("change", (e) => {
-        includeBlankFirstPage = Boolean(e.target.checked);
-        try {
-          localStorage.setItem(STORAGE_BLANK_FIRST, includeBlankFirstPage ? "1" : "0");
-        } catch (_) {}
-        applyPageSize(selectedPageSize, { skipSave: true });
-      });
-
-      fTripRef.addEventListener("input", syncTripRefToChecklists);
-
-      let sectorSyncTimer = null;
-      sectorBody.addEventListener("input", () => {
-        clearTimeout(sectorSyncTimer);
-        sectorSyncTimer = setTimeout(() => syncCateringChecklists(), 180);
-      });
-      sectorBody.addEventListener("change", () => syncCateringChecklists());
-
-      const clearStaleShare = () => {
-        if (pendingShareFile) clearPendingShare();
-      };
-      sheetsWrapper.addEventListener("input", clearStaleShare);
-      sheetsWrapper.addEventListener("change", clearStaleShare);
-
-      if (btnClear) btnClear.addEventListener("click", clearForm);
+      btnClear.addEventListener("click", clearForm);
       btnSavePdf.addEventListener("click", saveAsPdf);
       btnPrint.addEventListener("click", printForm);
-      if (btnSharePdf) btnSharePdf.addEventListener("click", sharePdf);
+      btnSharePdf.addEventListener("click", sharePdf);
 
       if (btnRetryShare) {
         btnRetryShare.addEventListener("click", async () => {
-          if (!pendingShareFile || !pendingShareMeta) return;
-          const file = pendingShareFile;
-          const meta = pendingShareMeta;
+          if (!pendingShareFile) return;
           try {
-            await navigator.share({ files: [file], title: meta.baseName });
-            statusText.textContent = "Opened Share / Open with for " + meta.fileName + ".";
-            clearPendingShare();
+            if (navigator.canShare && navigator.canShare({ files: [pendingShareFile] })) {
+              await navigator.share({
+                files: [pendingShareFile],
+                title: (pendingShareMeta && pendingShareMeta.fileName ? pendingShareMeta.fileName : "MH Flight Details").replace(/\.pdf$/i, "")
+              });
+              clearPendingShare(true);
+              statusText.textContent = "Shared PDF.";
+            } else if (pendingShareUrl) {
+              window.open(pendingShareUrl, "_blank", "noopener");
+            }
           } catch (err) {
-            if (err && err.name === "AbortError") {
-              statusText.textContent = "Share cancelled.";
-              clearPendingShare();
-            } else {
-              btnRetryShare.classList.add("hidden");
-              statusText.textContent =
-                "Direct share unavailable (" + (err.message || "blocked") +
-                "). Tap Open PDF or Save above.";
+            if (!err || err.name !== "AbortError") {
+              statusText.textContent = "Could not open share sheet. Try Open PDF or Save.";
             }
           }
         });
@@ -3690,15 +3180,13 @@
 
       if (btnDownloadShared) {
         btnDownloadShared.addEventListener("click", () => {
-          if (!pendingShareUrl || !pendingShareMeta) return;
-          const link = document.createElement("a");
-          link.href = pendingShareUrl;
-          link.download = pendingShareMeta.fileName;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          statusText.textContent = "Saved " + pendingShareMeta.fileName + ".";
-          clearPendingShare(true);
+          if (!pendingShareUrl) return;
+          const a = document.createElement("a");
+          a.href = pendingShareUrl;
+          a.download = (pendingShareMeta && pendingShareMeta.fileName) || getExportFileName();
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
         });
       }
 
@@ -3706,27 +3194,106 @@
         btnDismissShare.addEventListener("click", () => clearPendingShare());
       }
 
-      window.addEventListener("beforeprint", preparePrintView);
+      pageSizeSelect.addEventListener("change", () => {
+        applyPageSize(pageSizeSelect.value);
+      });
+
+      chkBlankFirst.addEventListener("change", () => {
+        includeBlankFirstPage = chkBlankFirst.checked;
+        try {
+          localStorage.setItem(STORAGE_BLANK_FIRST, includeBlankFirstPage ? "1" : "0");
+        } catch (_) {}
+        applyPageSize(selectedPageSize, { skipSave: true, silent: true });
+        clearPendingShare();
+      });
+
+      fTripRef.addEventListener("input", () => {
+        syncTripRefToChecklists();
+        clearPendingShare();
+      });
+
+      sectorBody.addEventListener("input", (e) => {
+        const target = e.target;
+        if (
+          target &&
+          (target.classList.contains("sec-mh") ||
+            target.classList.contains("sec-dep") ||
+            target.classList.contains("sec-arr") ||
+            target.classList.contains("sec-tdep") ||
+            target.classList.contains("sec-ac") ||
+            target.classList.contains("sec-acreg") ||
+            target.classList.contains("sec-note-input"))
+        ) {
+          syncCateringChecklists({ reset: false });
+          clearPendingShare();
+        }
+      });
+
+      sheetsWrapper.addEventListener("input", (e) => {
+        if (e.target && e.target !== fTripRef) {
+          clearPendingShare();
+        }
+      });
+
+      // Fallback staging if user presses Ctrl+P / Cmd+P directly
+      window.addEventListener("beforeprint", () => {
+        if (!isPrintStagedByButton) {
+          preparePrintView(false).catch(() => {});
+          document.title = getExportFileName().replace(/\.pdf$/i, "");
+        }
+      });
+
       window.addEventListener("afterprint", cleanupPrintView);
 
-      function initApp() {
+      /**
+       * Loads a PDF passed into the PWA via Android's Web Share Target (?shared=1).
+       */
+      async function loadSharedPdfIfPresent() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("shared") !== "1" || !("caches" in window)) return;
+
         try {
-          const savedBlank = localStorage.getItem(STORAGE_BLANK_FIRST);
-          if (savedBlank === "0") includeBlankFirstPage = false;
-          chkBlankFirst.checked = includeBlankFirstPage;
-
-          const savedSize = localStorage.getItem(STORAGE_PAGE_SIZE);
-          applyPageSize(savedSize || "a5", { skipSave: true, silent: true });
-        } catch (_) {
-          applyPageSize("a5", { skipSave: true, silent: true });
+          const cache = await caches.open(SHARE_CACHE_NAME);
+          const sharedUrl = new URL("./shared-trip.pdf", window.location.href).href;
+          const resp = await cache.match(sharedUrl);
+          if (resp) {
+            const rawName = resp.headers.get("X-File-Name");
+            const fileName = rawName ? decodeURIComponent(rawName) : "shared-trip.pdf";
+            const blob = await resp.blob();
+            await cache.delete(sharedUrl);
+            const file = new File([blob], fileName, { type: "application/pdf" });
+            await processPdfFile(file);
+          }
+        } catch (err) {
+          console.error(err);
+        } finally {
+          if (window.history && window.history.replaceState) {
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
         }
-
-        populateForm({});
-        registerServiceWorker();
-        loadSharedPdfFromCache();
       }
 
-      initApp();
+      // Restore saved layout preferences and initialize form
+      try {
+        const savedSize = localStorage.getItem(STORAGE_PAGE_SIZE);
+        if (savedSize && PAGE_CONFIGS[savedSize]) selectedPageSize = savedSize;
+        const savedBlank = localStorage.getItem(STORAGE_BLANK_FIRST);
+        if (savedBlank === "0" || savedBlank === "1") {
+          includeBlankFirstPage = savedBlank === "1";
+        }
+      } catch (_) {}
+
+      chkBlankFirst.checked = includeBlankFirstPage;
+      populateForm({});
+      applyPageSize(selectedPageSize, { skipSave: true, silent: true });
+      loadSharedPdfIfPresent();
+
+      if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
     })();
   </script>
 </body>
