@@ -168,6 +168,15 @@
         display: block;
       }
 
+      .form-title {
+        font-size: 11pt;
+      }
+
+      .trip-input {
+        width: 112px;
+        font-size: 7.4pt;
+      }
+
       .form-footer {
         margin-top: 8px;
       }
@@ -799,9 +808,9 @@
       <!-- Page 1: Flight & Crew Details -->
       <main id="paperSheet" class="paper-sheet">
         <div class="form-header">
-          <div>
-            <h2 class="form-title">FLIGHT &amp; CREW DETAILS</h2>
-            <div class="form-subtitle">Malaysia Airlines (MH) &mdash; Crew &amp; Sector Log</div>
+          <div class="text-xs font-bold text-[#6B705C] flex items-baseline gap-1 shrink-0 whitespace-nowrap">
+            <span>TRIP:</span>
+            <input id="fTripRef" class="trip-input" type="text" value="" placeholder="156-01/27072026/C">
           </div>
           <div class="text-xs font-bold text-[#6B705C] flex items-baseline gap-1">
             <span>TRIP:</span>
@@ -855,10 +864,10 @@
               <tr>
                 <th style="width: 8%; text-align: center;">Pos</th>
                 <th style="width: 52%;">Cabin Crew Name</th>
-                <th style="width: 11%; text-align: center;">
+                <th style="width: 11%; text-align: center; white-space: nowrap;">
                   Stn 1:<br><input id="fStn1" class="header-input" type="text" value="">
                 </th>
-                <th style="width: 11%; text-align: center;">
+                <th style="width: 11%; text-align: center; white-space: nowrap;">
                   Stn 2:<br><input id="fStn2" class="header-input" type="text" value="">
                 </th>
                 <th style="width: 18%; text-align: center;">Notes</th>
@@ -1053,6 +1062,7 @@
       const fRep = document.getElementById("fRep");
       const fRoom = document.getElementById("fRoom");
       const fStn1 = document.getElementById("fStn1");
+      const fStn2 = document.getElementById("fStn2");
       const btnClear = document.getElementById("btnClear");
       const btnSavePdf = document.getElementById("btnSavePdf");
       const btnPrint = document.getElementById("btnPrint");
@@ -1083,436 +1093,554 @@
       let printCleanupTimer = null;
       let isPrintStagedByButton = false;
       let lastClearedSnapshot = null;
+
       // ------------------------------------------------------------------
       // Text & Formatting Utilities
       // ------------------------------------------------------------------
 
       /**
-       * Normalizes occasional Cyrillic/Greek lookalike glyphs emitted by PDF fonts.
-       */
-      function normalizeLookalikes(str) {
-        if (!str) return "";
-        const map = {
-          "\u0410": "A", "\u0412": "B", "\u0421": "C", "\u0415": "E",
-          "\u041D": "H", "\u0406": "I", "\u041A": "K", "\u041C": "M",
-          "\u041E": "O", "\u0420": "P", "\u0422": "T", "\u0425": "X",
-          "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0397": "H",
-          "\u0399": "I", "\u039A": "K", "\u039C": "M", "\u039D": "N",
-          "\u039F": "O", "\u03A1": "P", "\u03A4": "T", "\u03A7": "X"
-        };
-        return String(str).replace(/[\u0391-\u03A7\u0406-\u0425]/g, (ch) => map[ch] || ch);
-      }
-
-      /**
-       * Collapses repeated whitespace and trims text cleanly.
+       * Normalizes PDF/input whitespace and strips zero-width characters.
        */
       function cleanCellText(str) {
-        return normalizeLookalikes(str || "").replace(/\s+/g, " ").trim();
-      }
-
-      /**
-       * Escapes HTML special characters before template injection.
-       */
-      function escapeHtml(str) {
         return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
+          .replace(/[\u00a0\u2007\u202f]/g, " ")
+          .replace(/[\u200b-\u200d\ufeff]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
       }
 
       /**
-       * Computes uppercase day of week from dates like "26-Dec-2026" in UTC.
+       * Detects whether a sector note marks a PAX / Deadhead (non-operating) leg.
+       */
+      function isPaxNote(note) {
+        return /\b(PAX|DEADHEAD|DEAD\s*HEAD|D\/H|PS|DH|TVL|DDH)\b/i.test(String(note || ""));
+      }
+
+      /**
+       * Parses a DD-MMM-YYYY date string in UTC and returns the uppercase weekday.
        */
       function computeDayOfWeek(dateStr) {
-        if (!dateStr) return "";
-        const match = String(dateStr).trim().match(/^(\d{1,2})[-/\s]([A-Za-z]{3,9})[-/\s](\d{4})$/);
-        if (!match) return "";
+        const m = String(dateStr || "")
+          .trim()
+          .match(/^(\d{1,2})[\s\-\/]([A-Za-z]{3,9})[\s\-\/](\d{4})$/);
+        if (!m) return "";
         const months = {
           jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
           jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
         };
-        const mIdx = months[match[2].slice(0, 3).toLowerCase()];
-        if (mIdx === undefined) return "";
-        const d = new Date(Date.UTC(Number(match[3]), mIdx, Number(match[1])));
-        if (Number.isNaN(d.getTime())) return "";
-        return ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][d.getUTCDay()];
+        const mo = months[m[2].slice(0, 3).toLowerCase()];
+        if (mo === undefined) return "";
+        const dt = new Date(Date.UTC(Number(m[3]), mo, Number(m[1])));
+        if (Number.isNaN(dt.getTime())) return "";
+        const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+        return days[dt.getUTCDay()] || "";
       }
 
       /**
-       * Sanitizes a single filename segment for cross-platform safety.
+       * Returns true when a blank booklet front page should precede Page 1.
        */
-      function sanitizeFileSegment(text) {
-        return String(text || "")
-          .trim()
-          .replace(/[/\\:*?"<>|]+/g, "_")
-          .replace(/\s+/g, " ")
-          .replace(/^[\s._-]+|[\s._-]+$/g, "");
+      function shouldInsertBlankFirstPage() {
+        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
+        return cfg.perSheet === 2 && Boolean(includeBlankFirstPage);
       }
 
       /**
-       * Builds the export PDF filename in the required format:
-       * "MH Flight Details - <Destination> - <Trip No>.pdf"
+       * Cleans a filename segment so it saves safely on Android, iOS, macOS, and Windows.
+       */
+      function sanitizeFilePart(str) {
+        return cleanCellText(str)
+          .replace(/[\/\\:]+/g, "_")
+          .replace(/[*?"<>|]+/g, "")
+          .replace(/\s+/g, " ")
+          .replace(/_+/g, "_")
+          .replace(/^[\s\-_]+|[\s\-_]+$/g, "");
+      }
+
+      /**
+       * Formats the export filename as: MH Flight Details - <Destination> - <Trip No>.pdf
        */
       function getExportFileName() {
-        let destination = sanitizeFileSegment(fStn2.value);
-        if (!destination) {
-          // Fallback to first outbound sector arrival station
-          const firstArr = sectorBody.querySelector('input[data-field="arr"]');
-          if (firstArr) destination = sanitizeFileSegment(firstArr.value);
+        let dest = cleanCellText(fStn2 ? fStn2.value : "");
+        if (!dest) {
+          const firstArr = sectorBody.querySelector(".sec-arr");
+          dest = firstArr ? cleanCellText(firstArr.value) : "";
         }
-        const tripNo = sanitizeFileSegment(fTripRef.value);
+        const tripRef = cleanCellText(fTripRef ? fTripRef.value : "");
         const parts = ["MH Flight Details"];
-        if (destination) parts.push(destination);
-        if (tripNo) parts.push(tripNo);
+        const cleanDest = sanitizeFilePart(dest.toUpperCase());
+        const cleanTrip = sanitizeFilePart(tripRef);
+        if (cleanDest) parts.push(cleanDest);
+        if (cleanTrip) parts.push(cleanTrip);
         return parts.join(" - ") + ".pdf";
       }
 
       /**
-       * Returns true when a sector remark marks a PAX / Deadhead (PS) leg.
-       */
-      function isPaxNote(text) {
-        return /\b(PAX|PS|DH|DEADHEAD|TVL)\b/i.test(String(text || ""));
-      }
-
-      /**
-       * Returns true when blank front page should be inserted for Booklet printing.
-       */
-      function shouldInsertBlankFirstPage() {
-        const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
-        return cfg.perSheet === 2 && includeBlankFirstPage;
-      }
-
-      /**
-       * Clears any cached PDF waiting in the Share / Open with bar.
+       * Clears any staged PDF file prepared for the Share / Open with fallback bar.
        */
       function clearPendingShare(delayRevoke) {
         if (pendingShareUrl) {
-          const urlToRevoke = pendingShareUrl;
-          pendingShareUrl = null;
+          const oldUrl = pendingShareUrl;
           if (delayRevoke) {
-            setTimeout(() => URL.revokeObjectURL(urlToRevoke), 10000);
+            setTimeout(() => {
+              try { URL.revokeObjectURL(oldUrl); } catch (_) {}
+            }, 10000);
           } else {
-            URL.revokeObjectURL(urlToRevoke);
+            try { URL.revokeObjectURL(oldUrl); } catch (_) {}
           }
         }
         pendingShareFile = null;
+        pendingShareUrl = null;
         pendingShareMeta = null;
-        if (btnOpenSharedTab) btnOpenSharedTab.setAttribute("href", "#");
         if (shareReadyBar) shareReadyBar.classList.add("hidden");
+        if (btnOpenSharedTab) btnOpenSharedTab.setAttribute("href", "#");
+      }
+
+      /**
+       * Applies the selected paper size / booklet layout to @page rules and preview UI.
+       */
+      function applyPageSize(sizeKey, opts) {
+        const options = opts || {};
+        const resolved = PAGE_CONFIGS[sizeKey] ? sizeKey : "a5";
+        const changed = selectedPageSize !== resolved;
+        selectedPageSize = resolved;
+        const cfg = PAGE_CONFIGS[selectedPageSize];
+
+        if (pageSizeSelect && pageSizeSelect.value !== selectedPageSize) {
+          pageSizeSelect.value = selectedPageSize;
+        }
+        if (!options.skipSave) {
+          try {
+            localStorage.setItem(STORAGE_PAGE_SIZE, selectedPageSize);
+          } catch (_) {}
+        }
+        if (dynamicPageStyle) {
+          dynamicPageStyle.textContent = cfg.cssPage;
+        }
+
+        const is2Up = cfg.perSheet === 2;
+        const useBlank = shouldInsertBlankFirstPage();
+        if (sheetsWrapper) {
+          sheetsWrapper.classList.toggle("layout-2up", is2Up);
+          sheetsWrapper.classList.toggle("has-blank-first", is2Up && useBlank);
+        }
+        if (blankFirstToggleWrap) {
+          blankFirstToggleWrap.classList.toggle("hidden", !is2Up);
+        }
+
+        if (changed && pendingShareFile) {
+          clearPendingShare();
+        }
+        if (!options.silent && statusText) {
+          statusText.textContent =
+            "Layout set to " + cfg.label + (useBlank ? " (with blank cover page p.1)." : ".");
+        }
       }
 
       // ------------------------------------------------------------------
-      // Form DOM Construction & State Synchronization
+      // Form Row Builder, Population & Catering Checklist Synchronization
       // ------------------------------------------------------------------
 
       /**
-       * Builds empty editable rows for Tech Crew (4), Cabin Crew (11),
-       * and Sector & Duty Log (4 paired sector rows).
+       * Creates a styled editable cell input element.
+       */
+      function makeCellInput(extraClass, value, placeholder) {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "cell-input" + (extraClass ? " " + extraClass : "");
+        inp.value = value || "";
+        if (placeholder) inp.placeholder = placeholder;
+        return inp;
+      }
+
+      /**
+       * Builds empty Tech Crew, Cabin Crew, and Sector & Duty Log table rows.
        */
       function buildEmptyRows() {
-        // Tech Crew rows
+        // Tech Crew (4 rows)
         techBody.innerHTML = "";
         for (let i = 0; i < TECH_ROWS; i++) {
           const tr = document.createElement("tr");
-          tr.innerHTML =
-            '<td><input class="cell-input center" data-group="tech" data-row="' + i + '" data-field="rank" type="text"></td>' +
-            '<td><input class="cell-input tech-name-input" data-group="tech" data-row="' + i + '" data-field="name" type="text"></td>';
+          const tdRank = document.createElement("td");
+          const tdName = document.createElement("td");
+          tdRank.appendChild(makeCellInput("center tech-rank", ""));
+          tdName.appendChild(makeCellInput("tech-name tech-name-input", ""));
+          tr.appendChild(tdRank);
+          tr.appendChild(tdName);
           techBody.appendChild(tr);
         }
 
-        // Cabin Crew rows
+        // Cabin Crew (11 rows)
         cabinBody.innerHTML = "";
         for (let i = 0; i < CABIN_ROWS; i++) {
           const tr = document.createElement("tr");
           tr.className = "cabin-row";
-          tr.dataset.row = String(i);
-          tr.innerHTML =
-            '<td><input class="cell-input center" data-group="cabin" data-row="' + i + '" data-field="rank" type="text"></td>' +
-            '<td><input class="cell-input cabin-name-input" data-group="cabin" data-row="' + i + '" data-field="name" type="text"></td>' +
-            '<td><input class="cell-input center" data-group="cabin" data-row="' + i + '" data-field="stn1" type="text"></td>' +
-            '<td><input class="cell-input center" data-group="cabin" data-row="' + i + '" data-field="stn2" type="text"></td>' +
-            '<td><input class="cell-input center note" data-group="cabin" data-row="' + i + '" data-field="notes" type="text"></td>';
+          const classes = ["center cabin-pos", "cabin-name cabin-name-input", "center cabin-stn1", "center cabin-stn2", "note cabin-note"];
+          classes.forEach((cls) => {
+            const td = document.createElement("td");
+            td.appendChild(makeCellInput(cls, ""));
+            tr.appendChild(td);
+          });
           cabinBody.appendChild(tr);
         }
 
-        // Sector & Duty Log rows (4 sectors × 2 rows each)
+        // Sector & Duty Log (4 sector pairs = 8 rows)
         sectorBody.innerHTML = "";
         for (let i = 0; i < SECTOR_ROWS; i++) {
           const altClass = i % 2 === 1 ? " sector-alt" : "";
-          const trTop = document.createElement("tr");
-          trTop.className = "sector-row-top" + altClass;
-          trTop.dataset.sectorIdx = String(i);
-          trTop.innerHTML =
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="mh" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="dep" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="arr" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="tDep" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="tArr" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="fdp" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="rest" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="ac" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="bayTop" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="loadTop" type="text"></td>';
 
-          const trBot = document.createElement("tr");
-          trBot.className = "sector-row-bot" + altClass;
-          trBot.dataset.sectorIdx = String(i);
-          trBot.innerHTML =
-            '<td colspan="7"><input class="cell-input note sec-note-input" data-sector="' + i + '" data-field="note" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="acReg" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="bayBot" type="text"></td>' +
-            '<td><input class="cell-input center" data-sector="' + i + '" data-field="loadBot" type="text"></td>';
+          const topTr = document.createElement("tr");
+          topTr.className = "sector-row-top" + altClass;
+          topTr.setAttribute("data-sector-idx", String(i));
+          const topFields = [
+            "center sec-mh", "center sec-dep", "center sec-arr",
+            "center sec-tdep", "center sec-tarr", "center sec-fdp",
+            "center sec-rest", "center sec-ac", "center sec-bay", "center sec-load"
+          ];
+          topFields.forEach((cls) => {
+            const td = document.createElement("td");
+            td.appendChild(makeCellInput(cls, ""));
+            topTr.appendChild(td);
+          });
 
-          sectorBody.appendChild(trTop);
-          sectorBody.appendChild(trBot);
+          const botTr = document.createElement("tr");
+          botTr.className = "sector-row-bot" + altClass;
+          botTr.setAttribute("data-sector-idx", String(i));
+
+          const tdBlank = document.createElement("td");
+          botTr.appendChild(tdBlank);
+
+          const tdNote = document.createElement("td");
+          tdNote.colSpan = 6;
+          tdNote.appendChild(makeCellInput("note sec-note-input", ""));
+          botTr.appendChild(tdNote);
+
+          const tdReg = document.createElement("td");
+          tdReg.appendChild(makeCellInput("center sec-ac-reg", ""));
+          botTr.appendChild(tdReg);
+
+          const tdBay2 = document.createElement("td");
+          tdBay2.appendChild(makeCellInput("center sec-bay2", ""));
+          botTr.appendChild(tdBay2);
+
+          const tdLoad2 = document.createElement("td");
+          tdLoad2.appendChild(makeCellInput("center sec-load2", ""));
+          botTr.appendChild(tdLoad2);
+
+          sectorBody.appendChild(topTr);
+          sectorBody.appendChild(botTr);
         }
       }
 
       /**
-       * Helper to read a single input value inside a sector slot.
-       */
-      function getSectorField(idx, field) {
-        const el = sectorBody.querySelector('input[data-sector="' + idx + '"][data-field="' + field + '"]');
-        return el ? el.value.trim() : "";
-      }
-
-      /**
-       * Helper to set a single input value inside a sector slot.
-       */
-      function setSectorField(idx, field, val) {
-        const el = sectorBody.querySelector('input[data-sector="' + idx + '"][data-field="' + field + '"]');
-        if (el) el.value = val || "";
-      }
-
-      /**
-       * Updates PAX/Deadhead visual highlight tint on sector rows based on remarks.
-       */
-      function updateSectorPaxStyling() {
-        for (let i = 0; i < SECTOR_ROWS; i++) {
-          const isPax = isPaxNote(getSectorField(i, "note"));
-          const rows = sectorBody.querySelectorAll('tr[data-sector-idx="' + i + '"]');
-          rows.forEach((tr) => tr.classList.toggle("sector-pax", isPax));
-        }
-      }
-
-      /**
-       * Returns operating (non-PAX) populated sectors eligible for Catering Checklists.
+       * Reads sector rows, updates PAX/Deadhead visual highlights, and returns
+       * active operating sectors that require Catering Checklists.
        */
       function getActiveSectors() {
-        const list = [];
+        const active = [];
+        let populatedCount = 0;
+
         for (let i = 0; i < SECTOR_ROWS; i++) {
-          const mh = getSectorField(i, "mh");
-          const dep = getSectorField(i, "dep");
-          const arr = getSectorField(i, "arr");
-          const tDep = getSectorField(i, "tDep");
-          const ac = getSectorField(i, "ac");
-          const acReg = getSectorField(i, "acReg");
-          const note = getSectorField(i, "note");
-          const hasData = Boolean(mh || dep || arr || tDep || ac || acReg);
-          if (!hasData || isPaxNote(note)) continue;
-          list.push({ slotIdx: i, mh, dep, arr, tDep, ac, acReg });
-        }
-        return list;
-      }
+          const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + i + '"]');
+          const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + i + '"]');
+          if (!topTr || !botTr) continue;
 
-      /**
-       * Reads all checkbox/input/remark values from a single Catering Checklist sheet.
-       */
-      function readCateringSheetState(sheetEl) {
-        const state = { items: {}, remarks: "" };
-        sheetEl.querySelectorAll("input[data-cat-key]").forEach((inp) => {
-          const key = inp.dataset.catKey;
-          state.items[key] = inp.type === "checkbox" ? inp.checked : inp.value;
-        });
-        const notes = sheetEl.querySelector("textarea.catering-notes");
-        if (notes) state.remarks = notes.value;
-        return state;
-      }
+          const mh = cleanCellText(topTr.querySelector(".sec-mh").value);
+          const dep = cleanCellText(topTr.querySelector(".sec-dep").value).toUpperCase();
+          const arr = cleanCellText(topTr.querySelector(".sec-arr").value).toUpperCase();
+          const tDep = cleanCellText(topTr.querySelector(".sec-tdep").value);
+          const ac = cleanCellText(topTr.querySelector(".sec-ac").value).toUpperCase();
+          const acReg = cleanCellText(botTr.querySelector(".sec-ac-reg").value).toUpperCase();
+          const note = cleanCellText(botTr.querySelector(".sec-note-input").value);
+          const hasRoute = Boolean(mh || dep || arr);
+          const isPax = isPaxNote(note);
 
-      /**
-       * Saves current checklist values keyed by sector slot before rebuilding sheets.
-       */
-      function saveAllCateringStates() {
-        cateringContainer.querySelectorAll(".catering-sheet").forEach((sheetEl) => {
-          const slotKey = sheetEl.dataset.slotIdx;
-          if (slotKey !== undefined) {
-            cateringState[slotKey] = readCateringSheetState(sheetEl);
+          topTr.classList.toggle("sector-pax", isPax);
+          botTr.classList.toggle("sector-pax", isPax);
+
+          if (hasRoute) {
+            populatedCount++;
+            if (!isPax) {
+              active.push({
+                key: "sec-" + i,
+                isDefault: false,
+                sectorNum: populatedCount,
+                mh,
+                dep,
+                arr,
+                tDep,
+                ac,
+                acReg
+              });
+            }
           }
-        });
-      }
-
-      /**
-       * Updates page numbering footers across Page 1 and every Catering Checklist.
-       */
-      function updateFooterCounts() {
-        const sheets = cateringContainer.querySelectorAll(".catering-sheet");
-        const total = 1 + sheets.length;
-        if (p1FooterCount) {
-          p1FooterCount.textContent = "Page 1 of " + total + " \u2022 24-Hour Time Format";
         }
-        sheets.forEach((sheetEl, i) => {
-          const counter = sheetEl.querySelector(".cat-page-count");
-          if (counter) {
-            counter.textContent = "Page " + (i + 2) + " of " + total;
-          }
-        });
+
+        // Keep one blank checklist sheet ready when the form has no sectors filled yet
+        if (!active.length) {
+          return [{
+            key: "default",
+            isDefault: true,
+            sectorNum: 1,
+            mh: "",
+            dep: "",
+            arr: "",
+            tDep: "",
+            ac: "",
+            acReg: ""
+          }];
+        }
+        return active;
       }
 
       /**
-       * Mirrors Page 1 Trip Ref onto all Catering Checklist headers.
+       * Mirrors the TRIP reference input into every generated Catering Checklist header.
        */
       function syncTripRefToChecklists() {
-        const trip = fTripRef.value.trim();
-        cateringContainer.querySelectorAll(".cat-trip-mirror").forEach((el) => {
-          el.value = trip;
+        const val = cleanCellText(fTripRef ? fTripRef.value : "") || "\u2014";
+        cateringContainer.querySelectorAll(".cat-trip-ref").forEach((el) => {
+          el.textContent = val;
         });
       }
 
       /**
-       * Builds one Catering Checklist page element for a given sector descriptor.
+       * Builds one printable Catering Checklist sheet for a single active sector.
        */
-      function createCateringSheet(sectorInfo, displayIndex, savedState) {
-        const section = document.createElement("section");
-        section.className = "paper-sheet catering-sheet";
-        section.dataset.slotIdx = String(sectorInfo.slotIdx);
+      function createCateringSheet(sector, pageNum, totalPages, tripRef) {
+        if (!cateringState[sector.key]) {
+          cateringState[sector.key] = { items: {}, notes: "" };
+        }
+        const saved = cateringState[sector.key];
 
-        const flightLabel = sectorInfo.mh
-          ? (/^MH/i.test(sectorInfo.mh) ? sectorInfo.mh.toUpperCase() : "MH" + sectorInfo.mh)
+        const sheet = document.createElement("section");
+        sheet.className = "paper-sheet catering-sheet";
+        sheet.setAttribute("data-sector-key", sector.key);
+
+        // Header
+        const header = document.createElement("div");
+        header.className = "form-header";
+
+        const titleWrap = document.createElement("div");
+        const h2 = document.createElement("h2");
+        h2.className = "form-title";
+        h2.textContent = "CATERING CHECKLIST";
+        const sub = document.createElement("div");
+        sub.className = "form-subtitle";
+        sub.textContent = "Malaysia Airlines (MH) \u2014 Galley & Uplift Check";
+        titleWrap.appendChild(h2);
+        titleWrap.appendChild(sub);
+
+        const tripWrap = document.createElement("div");
+        tripWrap.className = "text-xs font-bold text-[#6B705C] flex items-baseline gap-1 shrink-0 whitespace-nowrap";
+        const tripLbl = document.createElement("span");
+        tripLbl.textContent = "TRIP:";
+        const tripSpan = document.createElement("span");
+        tripSpan.className = "cat-trip-ref text-[#2b2e26]";
+        tripSpan.textContent = cleanCellText(tripRef) || "\u2014";
+        tripWrap.appendChild(tripLbl);
+        tripWrap.appendChild(tripSpan);
+
+        header.appendChild(titleWrap);
+        header.appendChild(tripWrap);
+        sheet.appendChild(header);
+
+        // Sector info strip
+        const bar = document.createElement("div");
+        bar.className = "catering-sector-bar";
+
+        const pill = document.createElement("span");
+        pill.className = "catering-sector-pill";
+        pill.textContent = sector.isDefault ? "Sector" : "Sector " + sector.sectorNum;
+
+        const route = document.createElement("span");
+        route.className = "catering-sector-route";
+        const flightLabel = sector.mh
+          ? (/^MH/i.test(sector.mh) ? sector.mh.toUpperCase() : "MH" + sector.mh)
           : "";
-        const routeParts = [];
-        if (flightLabel) routeParts.push(flightLabel);
-        if (sectorInfo.dep || sectorInfo.arr) {
-          routeParts.push((sectorInfo.dep || "___") + " \u2192 " + (sectorInfo.arr || "___"));
+        if (sector.isDefault) {
+          route.textContent = "Flight \u2022 Dep \u2192 Arr";
+        } else {
+          const routeText = (sector.dep || "\u2014") + " \u2192 " + (sector.arr || "\u2014");
+          route.textContent = flightLabel ? flightLabel + " \u2022 " + routeText : routeText;
         }
-        const routeText = routeParts.length ? routeParts.join(" \u2022 ") : "Flight / Sector Details";
 
+        const meta = document.createElement("span");
+        meta.className = "catering-sector-meta";
         const metaParts = [];
-        if (sectorInfo.tDep) metaParts.push("STD " + sectorInfo.tDep);
-        if (sectorInfo.ac || sectorInfo.acReg) {
-          const acStr = sectorInfo.ac && sectorInfo.acReg
-            ? sectorInfo.ac + "/" + sectorInfo.acReg
-            : (sectorInfo.ac || sectorInfo.acReg);
-          metaParts.push("A/C " + acStr);
+        if (sector.tDep) metaParts.push("STD " + sector.tDep);
+        if (sector.ac || sector.acReg) {
+          metaParts.push("A/C " + [sector.ac, sector.acReg].filter(Boolean).join("/"));
         }
-        const metaText = metaParts.join(" \u2022 ");
+        meta.textContent = metaParts.join(" \u2022 ");
 
+        bar.appendChild(pill);
+        bar.appendChild(route);
+        if (metaParts.length) bar.appendChild(meta);
+        sheet.appendChild(bar);
+
+        // Catering item checklist table (wider 36% Item column to accommodate CONDIMENTS)
+        const table = document.createElement("table");
+        table.className = "form-table catering-table";
+        table.style.marginBottom = "6px";
+
+        const thead = document.createElement("thead");
+        const headTr = document.createElement("tr");
+        [
+          { label: "Item", width: "36%", align: "left" },
+          { label: "First", width: "27%", align: "center" },
+          { label: "Second", width: "27%", align: "center" },
+          { label: "\u2713", width: "10%", align: "center" }
+        ].forEach((col) => {
+          const th = document.createElement("th");
+          th.style.width = col.width;
+          th.style.textAlign = col.align;
+          th.textContent = col.label;
+          headTr.appendChild(th);
+        });
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
         let currentParent = "";
-        let itemRowsHtml = "";
+
         CATERING_ITEMS.forEach((item, idx) => {
           if (item.isSpacer) {
-            itemRowsHtml += '<tr class="catering-spacer-row"><td colspan="4">&nbsp;</td></tr>';
+            const spTr = document.createElement("tr");
+            spTr.className = "catering-spacer-row";
+            const spTd = document.createElement("td");
+            spTd.colSpan = 4;
+            spTd.innerHTML = "&nbsp;";
+            spTr.appendChild(spTd);
+            tbody.appendChild(spTr);
             return;
           }
+
           const nextItem = CATERING_ITEMS[idx + 1];
-          const isParent = !item.isSub && nextItem && nextItem.isSub;
+          const isParent = Boolean(nextItem && nextItem.isSub);
           if (!item.isSub) currentParent = item.label;
+          const itemKey = item.isSub ? currentParent + " - " + item.label : item.label;
 
-          const rowClass = item.isSub
-            ? "catering-sub-row"
-            : (isParent ? "catering-parent-row" : "");
-          const labelHtml = item.isSub
-            ? '<td class="catering-sub-label"><span class="catering-sub-inner"><span class="catering-sub-branch" aria-hidden="true"></span>' + escapeHtml(item.label) + '</span></td>'
-            : '<td class="catering-item-label">' + escapeHtml(item.label) + '</td>';
+          if (!saved.items[itemKey]) {
+            saved.items[itemKey] = { first: "", second: "", checked: false };
+          }
+          const itemState = saved.items[itemKey];
 
-          const accessibleLabel = item.isSub
-            ? currentParent + " - " + item.label + " checked"
-            : item.label + " checked";
+          const tr = document.createElement("tr");
+          if (isParent) tr.classList.add("catering-parent-row");
+          if (item.isSub) tr.classList.add("catering-sub-row");
 
-          const stateKey = "item_" + idx;
-          const firstVal = savedState && savedState.items ? (savedState.items[stateKey + "_1"] || "") : "";
-          const secondVal = savedState && savedState.items ? (savedState.items[stateKey + "_2"] || "") : "";
-          const isChecked = savedState && savedState.items ? Boolean(savedState.items[stateKey + "_chk"]) : false;
+          // Item label cell (with aligned branch arrow for sub-rows)
+          const tdLabel = document.createElement("td");
+          if (item.isSub) {
+            tdLabel.className = "catering-sub-label";
+            const inner = document.createElement("span");
+            inner.className = "catering-sub-inner";
+            const branch = document.createElement("span");
+            branch.className = "catering-sub-branch";
+            branch.setAttribute("aria-hidden", "true");
+            inner.appendChild(branch);
+            inner.appendChild(document.createTextNode(item.label));
+            tdLabel.appendChild(inner);
+          } else {
+            tdLabel.className = "catering-item-label";
+            tdLabel.textContent = item.label;
+          }
+          tr.appendChild(tdLabel);
 
-          itemRowsHtml +=
-            '<tr class="' + rowClass + '">' +
-              labelHtml +
-              '<td><input class="cell-input center" data-cat-key="' + stateKey + '_1" type="text" value="' + escapeHtml(firstVal) + '"></td>' +
-              '<td><input class="cell-input center" data-cat-key="' + stateKey + '_2" type="text" value="' + escapeHtml(secondVal) + '"></td>' +
-              '<td style="text-align: center;"><input class="catering-check" data-cat-key="' + stateKey + '_chk" type="checkbox" aria-label="' + escapeHtml(accessibleLabel) + '"' + (isChecked ? " checked" : "") + '></td>' +
-            '</tr>';
+          // First & Second count inputs
+          const tdFirst = document.createElement("td");
+          const inpFirst = makeCellInput("center", itemState.first);
+          inpFirst.addEventListener("input", () => { itemState.first = inpFirst.value; });
+          tdFirst.appendChild(inpFirst);
+          tr.appendChild(tdFirst);
+
+          const tdSecond = document.createElement("td");
+          const inpSecond = makeCellInput("center", itemState.second);
+          inpSecond.addEventListener("input", () => { itemState.second = inpSecond.value; });
+          tdSecond.appendChild(inpSecond);
+          tr.appendChild(tdSecond);
+
+          // Checkmark column
+          const tdChk = document.createElement("td");
+          tdChk.style.textAlign = "center";
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.className = "catering-check";
+          chk.checked = Boolean(itemState.checked);
+          chk.setAttribute("aria-label", itemKey + " checked");
+          chk.addEventListener("change", () => { itemState.checked = chk.checked; });
+          tdChk.appendChild(chk);
+          tr.appendChild(tdChk);
+
+          tbody.appendChild(tr);
         });
 
-        const remarksVal = savedState && savedState.remarks ? savedState.remarks : "";
+        table.appendChild(tbody);
+        sheet.appendChild(table);
 
-        section.innerHTML =
-          '<div class="form-header">' +
-            '<div>' +
-              '<h2 class="form-title">CATERING CHECKLIST</h2>' +
-              '<div class="form-subtitle">Malaysia Airlines (MH) &mdash; Galley &amp; Uplift Check</div>' +
-            '</div>' +
-            '<div class="text-xs font-bold text-[#6B705C] flex items-baseline gap-1">' +
-              '<span>TRIP:</span>' +
-              '<input class="trip-input cat-trip-mirror" type="text" value="' + escapeHtml(fTripRef.value.trim()) + '" readonly tabindex="-1">' +
-            '</div>' +
-          '</div>' +
+        // Catering remarks / discrepancies box
+        const remarksTable = document.createElement("table");
+        remarksTable.className = "form-table";
+        const rThead = document.createElement("thead");
+        const rHeadTr = document.createElement("tr");
+        const rTh = document.createElement("th");
+        rTh.textContent = "Catering Remarks / Discrepancies";
+        rHeadTr.appendChild(rTh);
+        rThead.appendChild(rHeadTr);
+        remarksTable.appendChild(rThead);
+        sheet.appendChild(remarksTable);
 
-          '<div class="catering-sector-bar">' +
-            '<span class="catering-sector-pill">Sector ' + displayIndex + '</span>' +
-            '<span class="catering-sector-route">' + escapeHtml(routeText) + '</span>' +
-            (metaText ? '<span class="catering-sector-meta">' + escapeHtml(metaText) + '</span>' : '') +
-          '</div>' +
+        const ta = document.createElement("textarea");
+        ta.className = "catering-notes";
+        ta.style.borderTop = "none";
+        ta.value = saved.notes || "";
+        ta.addEventListener("input", () => { saved.notes = ta.value; });
+        sheet.appendChild(ta);
 
-          '<table class="form-table catering-table">' +
-            '<thead>' +
-              '<tr>' +
-                '<th style="width: 36%;">Item</th>' +
-                '<th style="width: 27%; text-align: center;">First</th>' +
-                '<th style="width: 27%; text-align: center;">Second</th>' +
-                '<th style="width: 10%; text-align: center;">&#10003;</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' + itemRowsHtml + '</tbody>' +
-          '</table>' +
+        // Footer
+        const footer = document.createElement("div");
+        footer.className = "form-footer";
+        const fLeft = document.createElement("span");
+        fLeft.textContent = "Catering Checklist \u2022 2357971";
+        const fRight = document.createElement("span");
+        fRight.textContent = "Page " + pageNum + " of " + totalPages;
+        footer.appendChild(fLeft);
+        footer.appendChild(fRight);
+        sheet.appendChild(footer);
 
-          '<div style="margin-top: 8px;">' +
-            '<table class="form-table">' +
-              '<thead><tr><th>Catering Remarks / Discrepancies</th></tr></thead>' +
-            '</table>' +
-            '<textarea class="catering-notes" placeholder="Notes, shortages, or seal numbers...">' + escapeHtml(remarksVal) + '</textarea>' +
-          '</div>' +
-
-          '<div class="form-footer">' +
-            '<span>Catering Checklist &bull; 2357971</span>' +
-            '<span class="cat-page-count">Page 2 of 2</span>' +
-          '</div>';
-
-        return section;
+        return sheet;
       }
 
       /**
-       * Rebuilds or updates Catering Checklist pages to match active non-PAX sectors.
+       * Rebuilds Catering Checklist sheets cleanly to match active non-PAX sectors.
        */
-      function syncCateringChecklists(options) {
-        const shouldReset = Boolean(options && options.reset);
-        if (shouldReset) {
+      function syncCateringChecklists(opts) {
+        if (opts && opts.resetState) {
           cateringState = {};
-        } else {
-          saveAllCateringStates();
+        }
+        const activeSectors = getActiveSectors();
+        const totalPages = 1 + activeSectors.length;
+        const tripRef = fTripRef ? fTripRef.value : "";
+
+        if (p1FooterCount) {
+          p1FooterCount.textContent = "Page 1 of " + totalPages + " \u2022 24-Hour Time Format";
         }
 
-        updateSectorPaxStyling();
-        const activeSectors = getActiveSectors();
-        const sectorsToRender = activeSectors.length
-          ? activeSectors
-          : [{ slotIdx: 0, mh: "", dep: "", arr: "", tDep: "", ac: "", acReg: "" }];
-
         cateringContainer.innerHTML = "";
-        sectorsToRender.forEach((sec, idx) => {
-          const saved = shouldReset ? null : (cateringState[String(sec.slotIdx)] || null);
-          cateringContainer.appendChild(createCateringSheet(sec, idx + 1, saved));
+        activeSectors.forEach((sector, idx) => {
+          const sheet = createCateringSheet(sector, idx + 2, totalPages, tripRef);
+          cateringContainer.appendChild(sheet);
         });
-
-        updateFooterCounts();
       }
 
       /**
-       * Populates all editable fields on Page 1 and rebuilds Catering Checklists.
+       * Populates every form field, crew row, sector row, and Catering Checklist sheet.
        */
-      function populateForm(data) {
-        buildEmptyRows();
+      function populateForm(data, opts) {
         const d = data || {};
+        const options = opts || {};
+
+        buildEmptyRows();
+
         fTripRef.value = d.tripRef || "";
         fDay.value = d.day || "";
         fDate.value = d.date || "";
@@ -1521,100 +1649,100 @@
         fStn1.value = d.stn1 || "";
         fStn2.value = d.stn2 || "";
 
-        // Fill Tech Crew rows
-        const techList = Array.isArray(d.techCrew) ? d.techCrew : [];
-        techList.slice(0, TECH_ROWS).forEach((member, i) => {
-          const rankEl = techBody.querySelector('input[data-row="' + i + '"][data-field="rank"]');
-          const nameEl = techBody.querySelector('input[data-row="' + i + '"][data-field="name"]');
-          if (rankEl) rankEl.value = member.rank || "";
-          if (nameEl) nameEl.value = member.name || "";
+        // Populate Tech Crew rows
+        const techRows = techBody.querySelectorAll("tr");
+        (d.techCrew || []).slice(0, TECH_ROWS).forEach((member, idx) => {
+          const tr = techRows[idx];
+          if (!tr) return;
+          tr.querySelector(".tech-rank").value = member.rank || "";
+          tr.querySelector(".tech-name").value = member.name || "";
+          tr.classList.toggle("self-row", Boolean(member.isSelf));
         });
 
-        // Fill Cabin Crew rows (highlighting report owner)
-        const cabinList = Array.isArray(d.cabinCrew) ? d.cabinCrew : [];
-        cabinList.slice(0, CABIN_ROWS).forEach((member, i) => {
-          const tr = cabinBody.querySelector('tr[data-row="' + i + '"]');
-          if (tr) tr.classList.toggle("self-row", Boolean(member.isSelf));
-          const rankEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="rank"]');
-          const nameEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="name"]');
-          const noteEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="notes"]');
-          if (rankEl) rankEl.value = member.rank || "";
-          if (nameEl) nameEl.value = member.name || "";
-          if (noteEl) noteEl.value = member.notes || (member.id ? "ID: " + member.id : "");
+        // Populate Cabin Crew rows
+        const cabinRows = cabinBody.querySelectorAll("tr");
+        (d.cabinCrew || []).slice(0, CABIN_ROWS).forEach((member, idx) => {
+          const tr = cabinRows[idx];
+          if (!tr) return;
+          tr.querySelector(".cabin-pos").value = member.rank || "";
+          tr.querySelector(".cabin-name").value = member.name || "";
+          tr.querySelector(".cabin-stn1").value = member.stn1 || "";
+          tr.querySelector(".cabin-stn2").value = member.stn2 || "";
+          tr.querySelector(".cabin-note").value = member.notes || "";
+          tr.classList.toggle("self-row", Boolean(member.isSelf));
         });
 
-        // Fill Sector & Duty Log rows
-        const secList = Array.isArray(d.sectors) ? d.sectors : [];
-        secList.slice(0, SECTOR_ROWS).forEach((sec, i) => {
-          setSectorField(i, "mh", sec.mh);
-          setSectorField(i, "dep", sec.dep);
-          setSectorField(i, "arr", sec.arr);
-          setSectorField(i, "tDep", sec.tDep);
-          setSectorField(i, "tArr", sec.tArr);
-          setSectorField(i, "fdp", sec.fdp);
-          setSectorField(i, "rest", sec.rest);
-          setSectorField(i, "ac", sec.ac);
-          setSectorField(i, "acReg", sec.acReg);
-          setSectorField(i, "note", sec.note);
+        // Populate Sector & Duty Log pairs
+        (d.sectors || []).slice(0, SECTOR_ROWS).forEach((sec, idx) => {
+          const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + idx + '"]');
+          const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + idx + '"]');
+          if (!topTr || !botTr) return;
+
+          topTr.querySelector(".sec-mh").value = sec.mh || "";
+          topTr.querySelector(".sec-dep").value = sec.dep || "";
+          topTr.querySelector(".sec-arr").value = sec.arr || "";
+          topTr.querySelector(".sec-tdep").value = sec.tDep || "";
+          topTr.querySelector(".sec-tarr").value = sec.tArr || "";
+          topTr.querySelector(".sec-fdp").value = sec.fdp || "";
+          topTr.querySelector(".sec-rest").value = sec.rest || "";
+          topTr.querySelector(".sec-ac").value = sec.ac || "";
+          topTr.querySelector(".sec-bay").value = sec.bay || "";
+          topTr.querySelector(".sec-load").value = sec.load || "";
+
+          botTr.querySelector(".sec-note-input").value = sec.note || "";
+          botTr.querySelector(".sec-ac-reg").value = sec.acReg || "";
+          botTr.querySelector(".sec-bay2").value = sec.bay2 || "";
+          botTr.querySelector(".sec-load2").value = sec.load2 || "";
         });
 
-        syncCateringChecklists({ reset: true });
+        if (options.cateringState) {
+          cateringState = JSON.parse(JSON.stringify(options.cateringState));
+          syncCateringChecklists({ resetState: false });
+        } else {
+          syncCateringChecklists({ resetState: !options.preserveCatering });
+        }
+        syncTripRefToChecklists();
       }
 
       /**
-       * Captures all current form inputs, sector rows, and Catering Checklist values
-       * so Clear can be undone cleanly without a modal prompt.
+       * Captures the current form state so Clear offers a safe one-tap Undo.
        */
       function captureFormSnapshot() {
-        saveAllCateringStates();
-        const techCrew = [];
-        for (let i = 0; i < TECH_ROWS; i++) {
-          const rankEl = techBody.querySelector('input[data-row="' + i + '"][data-field="rank"]');
-          const nameEl = techBody.querySelector('input[data-row="' + i + '"][data-field="name"]');
-          techCrew.push({
-            rank: rankEl ? rankEl.value : "",
-            name: nameEl ? nameEl.value : ""
-          });
-        }
-
-        const cabinCrew = [];
-        for (let i = 0; i < CABIN_ROWS; i++) {
-          const tr = cabinBody.querySelector('tr[data-row="' + i + '"]');
-          const rankEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="rank"]');
-          const nameEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="name"]');
-          const stn1El = cabinBody.querySelector('input[data-row="' + i + '"][data-field="stn1"]');
-          const stn2El = cabinBody.querySelector('input[data-row="' + i + '"][data-field="stn2"]');
-          const notesEl = cabinBody.querySelector('input[data-row="' + i + '"][data-field="notes"]');
-          cabinCrew.push({
-            rank: rankEl ? rankEl.value : "",
-            name: nameEl ? nameEl.value : "",
-            stn1: stn1El ? stn1El.value : "",
-            stn2: stn2El ? stn2El.value : "",
-            notes: notesEl ? notesEl.value : "",
-            isSelf: Boolean(tr && tr.classList.contains("self-row"))
-          });
-        }
-
+        const techCrew = Array.from(techBody.querySelectorAll("tr")).map((tr) => ({
+          rank: tr.querySelector(".tech-rank").value,
+          name: tr.querySelector(".tech-name").value,
+          isSelf: tr.classList.contains("self-row")
+        }));
+        const cabinCrew = Array.from(cabinBody.querySelectorAll("tr")).map((tr) => ({
+          rank: tr.querySelector(".cabin-pos").value,
+          name: tr.querySelector(".cabin-name").value,
+          stn1: tr.querySelector(".cabin-stn1").value,
+          stn2: tr.querySelector(".cabin-stn2").value,
+          notes: tr.querySelector(".cabin-note").value,
+          isSelf: tr.classList.contains("self-row")
+        }));
         const sectors = [];
         for (let i = 0; i < SECTOR_ROWS; i++) {
+          const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + i + '"]');
+          const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + i + '"]');
+          if (!topTr || !botTr) continue;
           sectors.push({
-            mh: getSectorField(i, "mh"),
-            dep: getSectorField(i, "dep"),
-            arr: getSectorField(i, "arr"),
-            tDep: getSectorField(i, "tDep"),
-            tArr: getSectorField(i, "tArr"),
-            fdp: getSectorField(i, "fdp"),
-            rest: getSectorField(i, "rest"),
-            ac: getSectorField(i, "ac"),
-            acReg: getSectorField(i, "acReg"),
-            note: getSectorField(i, "note"),
-            bayTop: getSectorField(i, "bayTop"),
-            loadTop: getSectorField(i, "loadTop"),
-            bayBot: getSectorField(i, "bayBot"),
-            loadBot: getSectorField(i, "loadBot")
+            mh: topTr.querySelector(".sec-mh").value,
+            dep: topTr.querySelector(".sec-dep").value,
+            arr: topTr.querySelector(".sec-arr").value,
+            tDep: topTr.querySelector(".sec-tdep").value,
+            tArr: topTr.querySelector(".sec-tarr").value,
+            fdp: topTr.querySelector(".sec-fdp").value,
+            rest: topTr.querySelector(".sec-rest").value,
+            ac: topTr.querySelector(".sec-ac").value,
+            bay: topTr.querySelector(".sec-bay").value,
+            load: topTr.querySelector(".sec-load").value,
+            note: botTr.querySelector(".sec-note-input").value,
+            acReg: botTr.querySelector(".sec-ac-reg").value,
+            bay2: botTr.querySelector(".sec-bay2").value,
+            load2: botTr.querySelector(".sec-load2").value
           });
         }
-
         return {
           tripRef: fTripRef.value,
           day: fDay.value,
@@ -1631,273 +1759,225 @@
       }
 
       /**
-       * Checks whether a form snapshot contains any user or parsed data.
-       */
-      function hasSnapshotContent(snap) {
-        if (!snap) return false;
-        if (snap.tripRef || snap.day || snap.date || snap.rep || snap.room || snap.stn1 || snap.stn2) return true;
-        if (snap.techCrew.some((r) => r.rank || r.name)) return true;
-        if (snap.cabinCrew.some((r) => r.rank || r.name || r.stn1 || r.stn2 || r.notes)) return true;
-        if (snap.sectors.some((s) => Object.values(s).some((v) => String(v || "").trim()))) return true;
-        return Object.values(snap.cateringState || {}).some((st) => {
-          if (st.remarks && st.remarks.trim()) return true;
-          return Object.values(st.items || {}).some((v) => v === true || (typeof v === "string" && v.trim()));
-        });
-      }
-
-      /**
-       * Restores a previously captured form snapshot, including manual station, bay, load, and checklist fields.
-       */
-      function restoreFormSnapshot(snap) {
-        if (!snap) return;
-        populateForm(snap);
-
-        snap.cabinCrew.forEach((m, i) => {
-          const stn1El = cabinBody.querySelector('input[data-row="' + i + '"][data-field="stn1"]');
-          const stn2El = cabinBody.querySelector('input[data-row="' + i + '"][data-field="stn2"]');
-          if (stn1El) stn1El.value = m.stn1 || "";
-          if (stn2El) stn2El.value = m.stn2 || "";
-        });
-
-        snap.sectors.forEach((s, i) => {
-          setSectorField(i, "bayTop", s.bayTop);
-          setSectorField(i, "loadTop", s.loadTop);
-          setSectorField(i, "bayBot", s.bayBot);
-          setSectorField(i, "loadBot", s.loadBot);
-        });
-
-        cateringState = JSON.parse(JSON.stringify(snap.cateringState || {}));
-        updateSectorPaxStyling();
-        const activeSectors = getActiveSectors();
-        const sectorsToRender = activeSectors.length
-          ? activeSectors
-          : [{ slotIdx: 0, mh: "", dep: "", arr: "", tDep: "", ac: "", acReg: "" }];
-
-        cateringContainer.innerHTML = "";
-        sectorsToRender.forEach((sec, idx) => {
-          cateringContainer.appendChild(createCateringSheet(sec, idx + 1, cateringState[String(sec.slotIdx)] || null));
-        });
-        updateFooterCounts();
-      }
-
-      /**
-       * Clears all trip fields and Catering Checklists while offering a one-tap inline Undo link.
+       * Clears all form fields (retaining paper layout settings) with an inline Undo link.
        */
       function clearForm() {
-        const snap = captureFormSnapshot();
-        if (!hasSnapshotContent(snap)) {
-          statusText.textContent = "Form is already empty.";
-          return;
-        }
-
-        lastClearedSnapshot = snap;
+        lastClearedSnapshot = captureFormSnapshot();
         clearPendingShare();
-        pdfInput.value = "";
         populateForm({});
 
         statusText.textContent = "Form cleared.";
         const undoBtn = document.createElement("button");
         undoBtn.type = "button";
+        undoBtn.className = "ml-1.5 underline font-bold text-[#6B705C] hover:text-[#2b2e26] cursor-pointer";
         undoBtn.textContent = "Undo";
-        undoBtn.className = "ml-1.5 px-1.5 py-0.5 rounded underline font-bold text-[#6B705C] hover:text-[#2b2e26] cursor-pointer";
         undoBtn.addEventListener("click", (e) => {
-          // Stop click from bubbling to #dropZone and opening the file picker
           e.stopPropagation();
           if (!lastClearedSnapshot) return;
-          const toRestore = lastClearedSnapshot;
+          const snap = lastClearedSnapshot;
           lastClearedSnapshot = null;
-          restoreFormSnapshot(toRestore);
-          statusText.textContent = "Form restored.";
+          populateForm(snap, { cateringState: snap.cateringState });
+          statusText.textContent = "Restored cleared form.";
         });
         statusText.appendChild(undoBtn);
       }
 
       // ------------------------------------------------------------------
-      // Paper Layout & Booklet Controls
+      // PDF Text Extraction & Geometry Helpers
       // ------------------------------------------------------------------
 
       /**
-       * Applies chosen paper size/layout, updates @page CSS, toggles booklet blank p.1,
-       * and persists user selection in localStorage.
+       * Groups PDF text tokens sitting on the same horizontal row within yTolerance.
        */
-      function applyPageSize(size, options) {
-        const key = PAGE_CONFIGS[size] ? size : "a5";
-        selectedPageSize = key;
-        const cfg = PAGE_CONFIGS[key];
-        clearPendingShare();
-
-        if (pageSizeSelect && pageSizeSelect.value !== key) {
-          pageSizeSelect.value = key;
-        }
-        if (dynamicPageStyle) {
-          dynamicPageStyle.textContent = cfg.cssPage;
-        }
-
-        const is2up = cfg.perSheet === 2;
-        if (blankFirstToggleWrap) {
-          blankFirstToggleWrap.classList.toggle("hidden", !is2up);
-        }
-        sheetsWrapper.classList.toggle("layout-2up", is2up);
-        sheetsWrapper.classList.toggle("has-blank-first", is2up && includeBlankFirstPage);
-
-        if (!options || !options.skipSave) {
-          try {
-            localStorage.setItem(STORAGE_PAGE_SIZE, key);
-          } catch (_) {
-            // Ignore storage errors in private mode
-          }
-        }
-        if (!options || !options.silent) {
-          statusText.textContent =
-            "Paper layout set to " + cfg.label +
-            (is2up && includeBlankFirstPage ? " (blank p.1 enabled)." : ".");
-        }
-      }
-
-      // ------------------------------------------------------------------
-      // iFlight PDF Extraction & Smart Full-Trip Crew Parser
-      // ------------------------------------------------------------------
-
-      /**
-       * Extracts text items with top-down coordinates and widths from every PDF page.
-       */
-      async function extractPdfPages(arrayBuffer) {
-        if (typeof pdfjsLib === "undefined") {
-          throw new Error("PDF.js library failed to load. Check your internet connection once to cache it.");
-        }
-        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
-        const pdfDoc = await loadingTask.promise;
-        const pages = [];
-
-        for (let p = 1; p <= pdfDoc.numPages; p++) {
-          const page = await pdfDoc.getPage(p);
-          const viewport = page.getViewport({ scale: 1 });
-          const textContent = await page.getTextContent();
-          const items = [];
-
-          textContent.items.forEach((raw) => {
-            const text = cleanCellText(raw.str);
-            if (!text) return;
-            const tx = raw.transform || [1, 0, 0, 1, 0, 0];
-            const x = tx[4];
-            const y = viewport.height - tx[5]; // Convert bottom-up PDF coords to top-down
-            const w = Math.abs(raw.width || 0);
-            const h = Math.abs(raw.height || tx[3] || 9);
-            items.push({ text, x, y, w, h, right: x + w });
-          });
-
-          pages.push({ pageNum: p, width: viewport.width, height: viewport.height, items });
-        }
-        return pages;
-      }
-
-      /**
-       * Groups positioned PDF text items into horizontal lines sorted top-to-bottom,
-       * with tokens inside each line sorted left-to-right.
-       */
-      function groupItemsIntoLines(items, yTol) {
-        const tol = yTol || 3.5;
-        const sorted = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+      function groupItemsIntoLines(items, yTolerance) {
+        const tol = typeof yTolerance === "number" ? yTolerance : 3.5;
+        const sorted = (items || []).slice().sort((a, b) => a.y - b.y || a.x - b.x);
         const lines = [];
 
-        sorted.forEach((item) => {
+        sorted.forEach((it) => {
           let target = null;
-          let bestDiff = Infinity;
-          for (let i = lines.length - 1; i >= Math.max(0, lines.length - 4); i--) {
-            const diff = Math.abs(lines[i].y - item.y);
-            if (diff <= tol && diff < bestDiff) {
-              bestDiff = diff;
+          let bestDist = Infinity;
+          for (let i = lines.length - 1; i >= 0; i--) {
+            const dist = Math.abs(lines[i].y - it.y);
+            if (dist <= tol && dist < bestDist) {
               target = lines[i];
+              bestDist = dist;
             }
+            if (it.y - lines[i].y > tol * 2) break;
           }
-          if (target) {
-            target.items.push(item);
-            target.y = (target.y * (target.items.length - 1) + item.y) / target.items.length;
+          if (!target) {
+            lines.push({ y: it.y, items: [it] });
           } else {
-            lines.push({ y: item.y, items: [item] });
+            const n = target.items.length;
+            target.y = (target.y * n + it.y) / (n + 1);
+            target.items.push(it);
           }
         });
 
+        lines.sort((a, b) => a.y - b.y);
         lines.forEach((line) => {
           line.items.sort((a, b) => a.x - b.x);
-          line.text = line.items.map((it) => it.text).join(" ");
+          line.text = cleanCellText(line.items.map((it) => it.text).join(" "));
         });
         return lines;
       }
 
       /**
-       * Merges split flight-number tokens like "MH" + "158" into "MH158".
+       * Merges split flight-code tokens such as "MH" followed closely by "158".
        */
-      function mergeFlightTokens(tokens) {
-        const out = [];
-        for (let i = 0; i < tokens.length; i++) {
-          const cur = tokens[i];
-          const next = tokens[i + 1];
-          if (
-            cur.text.toUpperCase() === "MH" &&
-            next &&
-            /^\d{2,4}$/.test(next.text) &&
-            next.x - cur.right < 16
-          ) {
-            out.push({
-              text: "MH" + next.text,
-              x: cur.x,
-              y: cur.y,
-              w: next.right - cur.x,
-              h: cur.h,
-              right: next.right
-            });
-            i++;
-          } else {
-            out.push(cur);
+      function mergeFlightTokens(items) {
+        const lines = groupItemsIntoLines(items, 3.0);
+        const merged = [];
+        lines.forEach((line) => {
+          const arr = line.items;
+          for (let i = 0; i < arr.length; i++) {
+            const cur = arr[i];
+            const next = arr[i + 1];
+            if (
+              next &&
+              /^MH$/i.test(cur.text) &&
+              /^\d{2,4}$/.test(next.text) &&
+              next.x - cur.right < 18
+            ) {
+              const right = Math.max(cur.right, next.right);
+              merged.push({
+                text: "MH" + next.text,
+                x: cur.x,
+                y: cur.y,
+                w: right - cur.x,
+                h: Math.max(cur.h || 0, next.h || 0),
+                right
+              });
+              i++;
+            } else {
+              merged.push(cur);
+            }
           }
-        }
-        return out;
+        });
+        return merged.sort((a, b) => a.y - b.y || a.x - b.x);
       }
 
       /**
-       * Extracts report owner metadata (name, ID, base, rank) from top lines of Page 1.
+       * Extracts positioned text tokens for every page of a PDF using PDF.js.
+       */
+      async function extractPdfPages(arrayBuffer) {
+        if (typeof pdfjsLib === "undefined" || typeof pdfjsLib.getDocument !== "function") {
+          throw new Error("PDF.js library failed to load. Please check your connection and retry.");
+        }
+        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
+        const pdf = await loadingTask.promise;
+        const pages = [];
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const viewport = page.getViewport({ scale: 1.0 });
+          const content = await page.getTextContent();
+          const items = [];
+
+          content.items.forEach((raw) => {
+            const text = cleanCellText(raw.str);
+            if (!text) return;
+            let x = raw.transform ? raw.transform[4] : 0;
+            let y = raw.transform ? viewport.height - raw.transform[5] : 0;
+            let h = raw.height || (raw.transform ? Math.abs(raw.transform[3]) : 8) || 8;
+            if (pdfjsLib.Util && typeof pdfjsLib.Util.transform === "function" && raw.transform) {
+              const tx = pdfjsLib.Util.transform(viewport.transform, raw.transform);
+              x = tx[4];
+              y = tx[5];
+              h = Math.hypot(tx[2], tx[3]) || h;
+            }
+            const w = Math.max(0, (raw.width || 0) * (viewport.scale || 1));
+            items.push({ text, x, y, w, h, right: x + w });
+          });
+
+          pages.push({
+            pageNum: p,
+            width: viewport.width,
+            height: viewport.height,
+            items
+          });
+        }
+
+        return pages;
+      }
+
+      /**
+       * Detects the report owner from the Page 1 header line (e.g. NAME | ID | FLEET | BASE | RANK).
        */
       function detectOwnerFromPage1(pages) {
         if (!pages.length) return null;
         const lines = groupItemsIntoLines(pages[0].items, 4);
+
         for (let i = 0; i < Math.min(12, lines.length); i++) {
           const lineText = lines[i].text;
-          if (/^iflight/i.test(lineText) || /Crew Trip Report/i.test(lineText)) continue;
-          const idMatch = lineText.match(/\b(\d{5,8})\b/);
-          if (!idMatch) continue;
-          // Ensure it's the header owner strip (above Date/Report table)
-          if (/\d{1,2}-[A-Za-z]{3}-\d{4}/.test(lineText)) break;
+          const pipeMatch = lineText.match(
+            /^([A-Z][A-Z\s'./\-@]+?)\s*\|\s*(\d{5,8})\s*\|\s*[A-Z0-9]{2,6}\s*\|\s*[A-Z]{3}\s*\|\s*([A-Z]{2,4})\b/i
+          );
+          if (pipeMatch) {
+            const name = cleanCellText(pipeMatch[1]).toUpperCase();
+            const id = pipeMatch[2];
+            const rank = pipeMatch[3].toUpperCase();
+            return { id, name, rank, notes: "ID: " + id, isSelf: true };
+          }
 
-          const id = idMatch[1];
-          const beforeId = lineText.slice(0, idMatch.index).replace(/\|/g, " ").trim();
-          const afterId = lineText.slice(idMatch.index + id.length).replace(/\|/g, " ").trim();
-          const tokensAfter = afterId.split(/\s+/).filter(Boolean);
-          const rankTok = tokensAfter.find((t) => ALL_KNOWN_RANKS.has(t.toUpperCase())) || "";
-          const name = cleanCellText(beforeId).toUpperCase();
-          if (name.length >= 3 && rankTok) {
-            return {
-              id,
-              name,
-              rank: rankTok.toUpperCase(),
-              isSelf: true,
-              notes: "ID: " + id
-            };
+          const spaceMatch = lineText.match(
+            /^([A-Z][A-Z\s'./\-@]{3,}?)\s+(\d{5,8})\s+[A-Z0-9]{2,6}\s+[A-Z]{3}\s+([A-Z]{2,4})\b/i
+          );
+          if (spaceMatch && ALL_KNOWN_RANKS.has(spaceMatch[3].toUpperCase())) {
+            const name = cleanCellText(spaceMatch[1]).toUpperCase();
+            const id = spaceMatch[2];
+            const rank = spaceMatch[3].toUpperCase();
+            return { id, name, rank, notes: "ID: " + id, isSelf: true };
           }
         }
         return null;
       }
 
       /**
-       * Extracts trip reference code like "158-01/26122026/C".
+       * Finds the iFlight trip reference (e.g. 158-01/26122026/C) in the PDF.
        */
       function detectTripRef(pages) {
+        const tripRx = /\b(\d{2,4}-\d{2}\/\d{8}\/[A-Z0-9]+)\b/i;
         for (let p = 0; p < pages.length; p++) {
-          const joined = pages[p].items.map((it) => it.text).join(" ");
-          const m = joined.match(/\b\d{2,4}-\d{2}\/\d{8}\/[A-Z0-9]+\b/i);
-          if (m) return m[0].toUpperCase();
+          const lines = groupItemsIntoLines(pages[p].items, 4);
+          for (let i = 0; i < lines.length; i++) {
+            const m = lines[i].text.match(tripRx);
+            if (m) return m[1].toUpperCase();
+          }
+          for (let j = 0; j < pages[p].items.length; j++) {
+            const m = pages[p].items[j].text.match(tripRx);
+            if (m) return m[1].toUpperCase();
+          }
         }
         return "";
+      }
+
+      /**
+       * Splits composite PDF tokens containing internal whitespace (e.g. "KUL 15:35")
+       * while proportionally interpolating horizontal coordinates, and strips pipe chars.
+       */
+      function splitCompositeTokens(items) {
+        const out = [];
+        items.forEach((it) => {
+          const cleaned = cleanCellText(it.text).replace(/^\|+|\|+$/g, "").trim();
+          if (!cleaned) return;
+          if (!/\s/.test(cleaned)) {
+            out.push({ text: cleaned, x: it.x, y: it.y, w: it.w, h: it.h, right: it.right });
+            return;
+          }
+          const parts = cleaned.split(/\s+/).filter(Boolean);
+          const totalW = it.w || parts.length * 10;
+          const totalChars = cleaned.length || 1;
+          let cursor = 0;
+          parts.forEach((part) => {
+            const startRatio = cursor / totalChars;
+            const partW = (part.length / totalChars) * totalW;
+            const partX = it.x + startRatio * totalW;
+            out.push({ text: part, x: partX, y: it.y, w: partW, h: it.h, right: partX + partW });
+            cursor += part.length + 1;
+          });
+        });
+        return out;
       }
 
       /**
@@ -1906,7 +1986,7 @@
       function parseSectorsFromPages(pages) {
         if (!pages.length) return [];
         const p1 = pages[0];
-        const lines = groupItemsIntoLines(p1.items, 4);
+        const lines = groupItemsIntoLines(splitCompositeTokens(p1.items), 4);
 
         // Locate sector header & ending boundary (Inbound / Outbound / Pairing / footer)
         let headerIdx = -1;
@@ -1918,15 +1998,25 @@
           if (headerIdx === -1 && /\bdate\b/.test(low) && /\bdep\b/.test(low) && /\barr\b/.test(low)) {
             headerIdx = i;
             lines[i].items.forEach((it) => {
-              const t = it.text.toLowerCase();
-              if (t === "gt" || t === "rest") colBounds.gtX = it.x;
-              else if (t === "debrief") colBounds.debriefX = it.x;
-              else if (t === "fh") colBounds.fhX = it.x;
-              else if (t === "dh") colBounds.dhX = it.x;
+              const t = it.text.toLowerCase().replace(/[^a-z/]/g, "");
+              const cx = it.x + it.w / 2;
+              if (t === "gt" || t === "rest") colBounds.gtX = cx;
+              else if (t === "debrief") colBounds.debriefX = cx;
+              else if (t === "fh") colBounds.fhX = cx;
+              else if (t === "dh") colBounds.dhX = cx;
               else if (t === "acs" || t === "a/c") colBounds.acsX = it.x;
-              else if (t === "rego") colBounds.regoX = it.x;
-              else if (t === "hotel") colBounds.hotelX = it.x;
+              else if (t === "rego") {
+                colBounds.regoX = it.x;
+                colBounds.regoRight = it.right;
+              } else if (t === "hotel") {
+                colBounds.hotelX = it.x;
+              }
             });
+            if (colBounds.hotelX !== undefined) {
+              colBounds.hotelStartX = colBounds.regoRight !== undefined
+                ? Math.min(colBounds.hotelX - 8, (colBounds.regoRight + colBounds.hotelX) / 2)
+                : colBounds.hotelX - 30;
+            }
             continue;
           }
           if (headerIdx !== -1 && (/\binbound\b/.test(low) || /\boutbound\b/.test(low) || /crew on my pairing/.test(low) || /report generated/.test(low))) {
@@ -1938,6 +2028,8 @@
         const startLine = headerIdx !== -1 ? headerIdx + 1 : 0;
         const dateRx = /^\d{1,2}-[A-Za-z]{3}-\d{4}$/;
         const timeRx = /^\d{1,2}:\d{2}(?:\(\+\d+\))?$/;
+        const dayOffsetRx = /^\(\+\d+\)$/;
+        const tripRefRx = /^\d{2,4}-\d{2}\/\d{8}\/[A-Z0-9]+$/i;
         const acsRx = /^(?:33[02389]|35[09]|38[08]|73[789HMN]|78[789]|77[23W]|AT[47]|DH[48]|E[179]\d)$/i;
         const sectors = [];
 
@@ -1948,11 +2040,12 @@
           const firstTok = merged[0] ? merged[0].text : "";
 
           if (!dateRx.test(firstTok)) {
-            // Append wrapped hotel text to previous sector if present
+            // Append wrapped hotel text to previous sector without absorbing trip refs
             if (sectors.length && line.items.length) {
               const lastSec = sectors[sectors.length - 1];
               const maybeHotel = merged
-                .filter((it) => !colBounds.hotelX || it.x >= colBounds.hotelX - 18)
+                .filter((it) => !tripRefRx.test(it.text))
+                .filter((it) => colBounds.hotelStartX === undefined || it.x >= colBounds.hotelStartX - 6)
                 .map((it) => it.text)
                 .join(" ");
               if (maybeHotel && /[A-Za-z]{3,}/.test(maybeHotel) && !/^(item|id|name)$/i.test(maybeHotel)) {
@@ -1997,13 +2090,17 @@
               wt = txt.toUpperCase();
               continue;
             }
-            // Capture Dep / Arr airport codes + scheduled times
-            if (!dep && /^[A-Z]{3}$/.test(txt) && !acsRx.test(txt)) {
+            // Capture Dep / Arr airport codes + scheduled times (joining split "(+1)" tokens)
+            if (!dep && /^[A-Z]{3}$/.test(txt) && !acsRx.test(txt) && !ALL_KNOWN_RANKS.has(txt.toUpperCase())) {
               dep = txt;
               continue;
             }
             if (dep && !tDep && timeRx.test(txt)) {
               tDep = txt;
+              if (merged[j + 1] && dayOffsetRx.test(merged[j + 1].text)) {
+                tDep += merged[j + 1].text;
+                j++;
+              }
               continue;
             }
             if (dep && tDep && !arr && /^[A-Z]{3}$/.test(txt)) {
@@ -2012,27 +2109,37 @@
             }
             if (arr && !tArr && timeRx.test(txt)) {
               tArr = txt;
+              if (merged[j + 1] && dayOffsetRx.test(merged[j + 1].text)) {
+                tArr += merged[j + 1].text;
+                j++;
+              }
               foundArrTime = true;
               continue;
             }
 
             if (!foundArrTime) continue;
 
-            // Assign tail fields using X-position header anchors when present
+            // Assign tail time fields using header center X anchors when present
             if (timeRx.test(txt)) {
+              let fullTime = txt;
+              if (merged[j + 1] && dayOffsetRx.test(merged[j + 1].text)) {
+                fullTime += merged[j + 1].text;
+                j++;
+              }
               if (colBounds.gtX && colBounds.debriefX && colBounds.fhX && colBounds.dhX) {
+                const tokCenter = tok.x + tok.w / 2;
                 const dist = [
-                  { k: "gt", d: Math.abs(tok.x - colBounds.gtX) },
-                  { k: "debrief", d: Math.abs(tok.x - colBounds.debriefX) },
-                  { k: "fh", d: Math.abs(tok.x - colBounds.fhX) },
-                  { k: "dh", d: Math.abs(tok.x - colBounds.dhX) }
+                  { k: "gt", d: Math.abs(tokCenter - colBounds.gtX) },
+                  { k: "debrief", d: Math.abs(tokCenter - colBounds.debriefX) },
+                  { k: "fh", d: Math.abs(tokCenter - colBounds.fhX) },
+                  { k: "dh", d: Math.abs(tokCenter - colBounds.dhX) }
                 ].sort((a, b) => a.d - b.d)[0].k;
-                if (dist === "gt") gt = txt;
-                else if (dist === "debrief") debrief = txt;
-                else if (dist === "fh") fh = txt;
-                else if (dist === "dh") dh = txt;
+                if (dist === "gt") gt = fullTime;
+                else if (dist === "debrief") debrief = fullTime;
+                else if (dist === "fh") fh = fullTime;
+                else if (dist === "dh") dh = fullTime;
               } else {
-                postArrTimes.push(txt);
+                postArrTimes.push(fullTime);
               }
               continue;
             }
@@ -2044,18 +2151,18 @@
             }
 
             if (foundAcs && !acReg) {
-              // Require at least one letter so placeholder numbers like "001"/"002"/"003" are skipped
-              if (/^(?:9M-[A-Z]{3}|(?=.*[A-Z])[A-Z0-9]{2,4})$/i.test(txt) && (!colBounds.hotelX || tok.x < colBounds.hotelX - 10)) {
+              const beforeHotel = colBounds.hotelStartX === undefined || tok.x < colBounds.hotelStartX;
+              // Require at least one letter so numeric placeholders like "002"/"003" are skipped
+              if (/^(?:9M-[A-Z]{3}|(?=.*[A-Z])[A-Z0-9]{2,4})$/i.test(txt) && beforeHotel) {
                 acReg = txt.toUpperCase();
                 continue;
               }
-              if (/^\d{2,4}$/.test(txt) && (!colBounds.hotelX || tok.x < colBounds.hotelX - 10)) {
-                // Skip purely numeric placeholder tail registration without dropping hotel text beside it
+              if (/^\d{2,4}$/.test(txt) && beforeHotel) {
                 continue;
               }
             }
 
-            if (foundAcs) {
+            if (foundAcs && !tripRefRx.test(txt)) {
               hotelTokens.push(txt);
             }
           }
@@ -2120,8 +2227,131 @@
       }
 
       /**
+       * Reads column header X anchors inside a single crew zone table.
+       */
+      function detectColumnsFromHeader(lines) {
+        for (let i = 0; i < Math.min(8, lines.length); i++) {
+          const tokens = splitCompositeTokens(lines[i].items);
+          const low = tokens.map((it) => it.text.toLowerCase()).join(" ");
+          if (!/\bid\b/.test(low) || !/\bname\b/.test(low)) continue;
+          const cols = { headerY: lines[i].y };
+          tokens.forEach((it) => {
+            const t = it.text.toLowerCase().replace(/[^a-z/]/g, "");
+            if (t === "item") cols.itemX = it.x;
+            else if (t === "id") cols.idX = it.x;
+            else if (t === "name") cols.nameX = it.x;
+            else if (t === "rank") cols.rankX = it.x;
+            else if (t === "wt") cols.wtX = it.x;
+            else if (t === "base") {
+              cols.baseX = it.x;
+              cols.baseRight = it.right;
+            } else if (t === "flight") {
+              cols.flightX = it.x;
+              cols.flightRight = it.right;
+            } else if (t === "arrives" || t === "departs") {
+              cols.timeX = it.x;
+            }
+          });
+          return cols;
+        }
+        return null;
+      }
+
+      /**
+       * Locates actual crew table header bands using ID/Name/Rank/Arrives/Departs tokens
+       * so stacked layouts are never sliced in half when "Inbound" & "Outbound" labels share a band.
+       */
+      function findCrewTableHeaders(page, lines, markers) {
+        const headerBands = [];
+
+        lines.forEach((line) => {
+          const lineTokens = splitCompositeTokens(line.items);
+          const low = lineTokens.map((it) => it.text.toLowerCase()).join(" ");
+          if (!/\bid\b/.test(low) || !/\bname\b/.test(low)) return;
+          if (headerBands.some((b) => Math.abs(b.y - line.y) <= 9)) return;
+
+          const idToks = lineTokens
+            .filter((it) => /^id$/i.test(it.text.replace(/[^a-z]/gi, "")))
+            .sort((a, b) => a.x - b.x);
+          if (!idToks.length) return;
+
+          const bandItems = splitCompositeTokens(
+            page.items.filter((it) => Math.abs(it.y - line.y) <= 7)
+          ).sort((a, b) => a.x - b.x);
+
+          const starts = idToks.map((idTok, idx) => {
+            const prevIdRight = idx > 0 ? idToks[idx - 1].right : -Infinity;
+            const itemTok = bandItems
+              .filter((it) => /^item$/i.test(it.text.replace(/[^a-z]/gi, "")) && it.x > prevIdRight && it.x < idTok.x)
+              .sort((a, b) => b.x - a.x)[0];
+            return {
+              idTok,
+              startX: itemTok ? itemTok.x : idTok.x
+            };
+          });
+
+          const tables = [];
+          let prevSplitRight = 0;
+
+          for (let i = 0; i < starts.length; i++) {
+            const curStart = starts[i];
+            const nextStart = starts[i + 1];
+            const xMin = i === 0 ? 0 : prevSplitRight;
+            let bandSplitRight = page.width;
+
+            if (nextStart) {
+              const leftEndTok = bandItems
+                .filter((it) => it.right <= nextStart.startX + 1 && it.x >= curStart.startX - 4)
+                .sort((a, b) => b.right - a.right)[0];
+              bandSplitRight = leftEndTok
+                ? (leftEndTok.right + nextStart.startX) / 2
+                : nextStart.startX - 4;
+            }
+
+            const sliceItems = bandItems.filter(
+              (it) => it.x >= (i === 0 ? -Infinity : xMin - 2) && it.x < (nextStart ? bandSplitRight + 2 : Infinity)
+            );
+            const cols = detectColumnsFromHeader(groupItemsIntoLines(sliceItems, 8));
+            prevSplitRight = bandSplitRight;
+
+            if (!cols || cols.idX === undefined || cols.nameX === undefined || cols.rankX === undefined) {
+              continue;
+            }
+            cols.headerY = line.y;
+
+            const sliceText = sliceItems.map((t) => t.text.toLowerCase().replace(/[^a-z/]/g, "")).join(" ");
+            let type = null;
+            if (/\barrives\b/.test(sliceText)) type = "inbound";
+            else if (/\bdeparts\b/.test(sliceText)) type = "outbound";
+            else if (!/\bitem\b/.test(sliceText) && !/\bwt\b/.test(sliceText) && !/\bflight\b/.test(sliceText)) {
+              type = "pairing";
+            } else {
+              const above = markers
+                .filter((m) => m.type !== "footer" && m.y <= line.y + 2)
+                .sort((a, b) => b.y - a.y)[0];
+              type = above ? above.type : "inbound";
+            }
+
+            tables.push({
+              type,
+              cols,
+              headerY: line.y,
+              startX: curStart.startX,
+              bandSplitRight
+            });
+          }
+
+          if (tables.length) {
+            headerBands.push({ y: line.y, tables });
+          }
+        });
+
+        return headerBands.sort((a, b) => a.y - b.y);
+      }
+
+      /**
        * Detects Inbound, Outbound, and Crew On My Pairing zones across all pages,
-       * supporting both side-by-side and vertically stacked layouts plus continuation pages.
+       * anchoring strictly on table header geometry for both stacked and side-by-side layouts.
        */
       function detectCrewZones(pages) {
         const zones = [];
@@ -2153,13 +2383,17 @@
           const footerMarker = markers.find((m) => m.type === "footer");
           const contentBottom = footerMarker ? footerMarker.y - 2 : page.height;
           const nonFooter = markers.filter((m) => m.type !== "footer").sort((a, b) => a.y - b.y || a.x - b.x);
+          const headerBands = findCrewTableHeaders(page, lines, markers);
 
-          // Check continuation rows before first marker on subsequent pages
+          // Check continuation rows appearing above the first header/marker on page 2+
           if (page.pageNum > 1 && carryZoneType && carryBounds) {
-            const firstMarkerY = nonFooter.length ? nonFooter[0].y : contentBottom;
-            if (firstMarkerY > 36) {
+            const firstAnchorY = Math.min(
+              headerBands.length ? headerBands[0].y - 2 : contentBottom,
+              nonFooter.length ? nonFooter[0].y : contentBottom
+            );
+            if (firstAnchorY > 36) {
               const contItems = page.items.filter(
-                (it) => it.y >= 16 && it.y < firstMarkerY && it.x >= carryBounds.xMin && it.x < carryBounds.xMax
+                (it) => it.y >= 16 && it.y < firstAnchorY && it.x >= carryBounds.xMin && it.x < carryBounds.xMax
               );
               if (contItems.some((it) => /^\d{5,8}$/.test(it.text))) {
                 zones.push({
@@ -2171,68 +2405,92 @@
             }
           }
 
-          if (!nonFooter.length) return;
+          // Primary path: slice directly from detected table header bands
+          if (headerBands.length) {
+            for (let b = 0; b < headerBands.length; b++) {
+              const band = headerBands[b];
+              const nextBand = headerBands[b + 1];
+              let yEnd = nextBand ? nextBand.y - 2 : contentBottom;
 
-          // Detect side-by-side Inbound + Outbound headers (within 22pt vertically)
-          const inM = nonFooter.find((m) => m.type === "inbound");
-          const outM = nonFooter.find((m) => m.type === "outbound");
-          const pairM = nonFooter.find((m) => m.type === "pairing");
+              // Stop before a section title sitting between this band and the next
+              const midMarker = nonFooter.find((m) => m.y > band.y + 12 && m.y < yEnd);
+              if (midMarker) yEnd = midMarker.y - 2;
 
-          if (inM && outM && Math.abs(inM.y - outM.y) <= 22) {
-            const topY = Math.min(inM.y, outM.y) + 4;
-            const splitBottom = pairM && pairM.y > topY ? pairM.y - 2 : contentBottom;
+              if (band.tables.length >= 2) {
+                const leftTbl = band.tables[0];
+                const rightTbl = band.tables[1];
 
-            // Locate column header row right under Inbound/Outbound to compute exact splitX
-            let splitX = outM.x > page.width * 0.35 ? outM.x - 10 : page.width * 0.5;
-            const hdrCandidates = lines.filter((l) => l.y >= topY && l.y <= topY + 34 && /\bitem\b/i.test(l.text) && /\bid\b/i.test(l.text));
-            if (hdrCandidates.length) {
-              const hItems = hdrCandidates[0].items;
-              const secondItem = hItems.find((it) => /^item$/i.test(it.text) && it.x > page.width * 0.35);
-              const leftEndTok = hItems
-                .filter((it) => secondItem && it.right < secondItem.x + 2)
-                .sort((a, b) => b.right - a.right)[0];
-              if (secondItem && leftEndTok) {
-                splitX = (leftEndTok.right + secondItem.x) / 2;
-              } else if (secondItem) {
-                splitX = secondItem.x - 4;
+                // Refine splitX against actual flight codes in the right table's Item column
+                const rightItemFlights = page.items.filter(
+                  (it) =>
+                    it.y > band.y + 4 &&
+                    it.y < yEnd &&
+                    /^MH\d{2,4}$/i.test(it.text) &&
+                    it.x >= rightTbl.startX - 18 &&
+                    it.x < rightTbl.cols.idX
+                );
+                let splitX = leftTbl.bandSplitRight;
+                if (rightItemFlights.length) {
+                  splitX = Math.min(splitX, Math.min(...rightItemFlights.map((it) => it.x)) - 2);
+                }
+
+                const leftItems = page.items.filter((it) => it.y >= band.y - 2 && it.y < yEnd && it.x < splitX);
+                const rightItems = page.items.filter((it) => it.y >= band.y - 2 && it.y < yEnd && it.x >= splitX);
+                lastActiveCols[leftTbl.type] = leftTbl.cols;
+                lastActiveCols[rightTbl.type] = rightTbl.cols;
+
+                zones.push({ type: leftTbl.type, items: leftItems, cols: leftTbl.cols });
+                zones.push({ type: rightTbl.type, items: rightItems, cols: rightTbl.cols });
+
+                if (b === headerBands.length - 1) {
+                  carryZoneType = null;
+                  carryBounds = null;
+                }
+              } else {
+                const tbl = band.tables[0];
+                const zItems = page.items.filter((it) => it.y >= band.y - 2 && it.y < yEnd);
+                lastActiveCols[tbl.type] = tbl.cols;
+                zones.push({ type: tbl.type, items: zItems, cols: tbl.cols });
+
+                if (b === headerBands.length - 1) {
+                  carryZoneType = tbl.type;
+                  carryBounds = { xMin: 0, xMax: page.width };
+                }
               }
-            }
-
-            const leftItems = page.items.filter((it) => it.y >= topY && it.y < splitBottom && it.x < splitX);
-            const rightItems = page.items.filter((it) => it.y >= topY && it.y < splitBottom && it.x >= splitX);
-            const leftCols = detectColumnsFromHeader(groupItemsIntoLines(leftItems, 3.5));
-            const rightCols = detectColumnsFromHeader(groupItemsIntoLines(rightItems, 3.5));
-            if (leftCols) lastActiveCols.inbound = leftCols;
-            if (rightCols) lastActiveCols.outbound = rightCols;
-
-            zones.push({ type: "inbound", items: leftItems, cols: leftCols || lastActiveCols.inbound || null });
-            zones.push({ type: "outbound", items: rightItems, cols: rightCols || lastActiveCols.outbound || null });
-
-            if (pairM) {
-              const pairItems = page.items.filter((it) => it.y >= pairM.y + 4 && it.y < contentBottom);
-              const pairCols = detectColumnsFromHeader(groupItemsIntoLines(pairItems, 3.5));
-              if (pairCols) lastActiveCols.pairing = pairCols;
-              zones.push({ type: "pairing", items: pairItems, cols: pairCols || lastActiveCols.pairing || null });
-              carryZoneType = "pairing";
-              carryBounds = { xMin: 0, xMax: page.width };
-            } else {
-              carryZoneType = null;
-              carryBounds = null;
             }
             return;
           }
 
-          // Vertically stacked layout (Inbound above Outbound above Pairing)
+          // Fallback when table headers lack standard ID/Name/Rank text
+          if (!nonFooter.length) return;
+          const inM = nonFooter.find((m) => m.type === "inbound");
+          const outM = nonFooter.find((m) => m.type === "outbound");
+          const pairM = nonFooter.find((m) => m.type === "pairing");
+
+          if (inM && outM && Math.abs(inM.y - outM.y) <= 18 && Math.abs(inM.x - outM.x) > page.width * 0.25) {
+            const topY = Math.min(inM.y, outM.y) + 4;
+            const splitBottom = pairM && pairM.y > topY ? pairM.y - 2 : contentBottom;
+            const splitX = page.width * 0.5;
+            const leftItems = page.items.filter((it) => it.y >= topY && it.y < splitBottom && it.x < splitX);
+            const rightItems = page.items.filter((it) => it.y >= topY && it.y < splitBottom && it.x >= splitX);
+            zones.push({ type: "inbound", items: leftItems, cols: lastActiveCols.inbound || null });
+            zones.push({ type: "outbound", items: rightItems, cols: lastActiveCols.outbound || null });
+            if (pairM) {
+              const pairItems = page.items.filter((it) => it.y >= pairM.y + 4 && it.y < contentBottom);
+              zones.push({ type: "pairing", items: pairItems, cols: lastActiveCols.pairing || null });
+              carryZoneType = "pairing";
+              carryBounds = { xMin: 0, xMax: page.width };
+            }
+            return;
+          }
+
           for (let i = 0; i < nonFooter.length; i++) {
             const cur = nonFooter[i];
             const next = nonFooter[i + 1];
             const yStart = cur.y + 4;
             const yEnd = next ? next.y - 2 : contentBottom;
             const zItems = page.items.filter((it) => it.y >= yStart && it.y < yEnd);
-            const cols = detectColumnsFromHeader(groupItemsIntoLines(zItems, 3.5));
-            if (cols) lastActiveCols[cur.type] = cols;
-            zones.push({ type: cur.type, items: zItems, cols: cols || lastActiveCols[cur.type] || null });
-
+            zones.push({ type: cur.type, items: zItems, cols: lastActiveCols[cur.type] || null });
             if (i === nonFooter.length - 1) {
               carryZoneType = cur.type;
               carryBounds = { xMin: 0, xMax: page.width };
@@ -2244,33 +2502,9 @@
       }
 
       /**
-       * Reads column header X anchors inside a single crew zone table.
-       */
-      function detectColumnsFromHeader(lines) {
-        for (let i = 0; i < Math.min(6, lines.length); i++) {
-          const low = lines[i].text.toLowerCase();
-          if (!/\bid\b/.test(low) || !/\bname\b/.test(low)) continue;
-          const cols = { headerY: lines[i].y };
-          lines[i].items.forEach((it) => {
-            const t = it.text.toLowerCase();
-            if (t === "item") cols.itemX = it.x;
-            else if (t === "id") cols.idX = it.x;
-            else if (t === "name") cols.nameX = it.x;
-            else if (t === "rank") cols.rankX = it.x;
-            else if (t === "wt") cols.wtX = it.x;
-            else if (t === "base") cols.baseX = it.x;
-            else if (t === "flight") cols.flightX = it.x;
-            else if (t === "arrives" || t === "departs") cols.timeX = it.x;
-          });
-          return cols;
-        }
-        return null;
-      }
-
-      /**
        * Extracts crew records from one zone anchored strictly on every 5–8 digit staff ID.
-       * Clusters actual Rank column X coordinates so centered Name headers never clip names,
-       * and partitions vertical ownership bands cleanly across multi-line wrapped names.
+       * Auto-detects top/middle/bottom vertical alignment so multi-line wrapped names
+       * never bleed into adjacent crew rows.
        */
       function extractCrewFromZone(rawItems, zoneType, savedCols) {
         if (!rawItems || !rawItems.length) return [];
@@ -2301,34 +2535,77 @@
         // Cluster actual Rank token X positions for robust Name/Rank column splitting
         const rankTokenXs = dataItems
           .filter((it) => ALL_KNOWN_RANKS.has(it.text.toUpperCase()))
-          .filter((it) => (cols.rankX === undefined ? it.x > anchors[0].x + 25 : Math.abs(it.x - cols.rankX) < 34))
+          .filter((it) => (cols.rankX === undefined ? it.x > anchors[0].x + 25 : Math.abs(it.x - cols.rankX) < 32))
           .map((it) => it.x)
           .sort((a, b) => a - b);
 
-        const rankStartX = rankTokenXs.length
-          ? rankTokenXs[Math.floor(rankTokenXs.length / 2)] - 10
+        const rankMedianX = rankTokenXs.length ? rankTokenXs[Math.floor(rankTokenXs.length / 2)] : null;
+        const rankCluster = rankMedianX !== null
+          ? rankTokenXs.filter((x) => Math.abs(x - rankMedianX) <= 12)
+          : [];
+        const rankStartX = rankCluster.length
+          ? rankCluster[0] - 4
           : (cols.rankX !== undefined ? cols.rankX - 10 : Infinity);
 
         const idRightEdge = Math.max(...anchors.map((a) => a.right));
         const nameStartX = idRightEdge + 2;
         const wtStartX = cols.wtX !== undefined ? cols.wtX - 8 : Infinity;
         const baseStartX = cols.baseX !== undefined ? cols.baseX - 8 : Infinity;
-        const flightStartX = cols.flightX !== undefined ? cols.flightX - 8 : Infinity;
+        const rankEndX = Math.min(wtStartX, baseStartX);
+        const baseHeaderRight = cols.baseRight !== undefined
+          ? cols.baseRight
+          : (cols.baseX !== undefined ? cols.baseX + 22 : Infinity);
+        const flightStartX = cols.flightX !== undefined
+          ? (cols.baseX !== undefined
+              ? Math.min(cols.flightX - 18, (baseHeaderRight + cols.flightX) / 2)
+              : cols.flightX - 24)
+          : Infinity;
 
-        // Partition vertical ownership bands strictly between adjacent ID anchors
+        // Detect vertical cell alignment (top vs middle vs bottom) using Name column lines
+        const allNameItems = dataItems.filter(
+          (it) =>
+            it.x >= nameStartX - 2 &&
+            it.x < rankStartX &&
+            !/^(SIGNING|FROM HOTEL|REPORT|POWERED|INBOUND|OUTBOUND|CREW ON)/i.test(it.text)
+        );
+        const nameLines = groupItemsIntoLines(allNameItems, 3);
+        const hasLineAboveFirst = nameLines.some(
+          (l) => l.y < anchors[0].y - 3.5 && l.y >= anchors[0].y - 36
+        );
+        const hasLineBelowLast = nameLines.some(
+          (l) => l.y > anchors[anchors.length - 1].y + 3.5 && l.y <= anchors[anchors.length - 1].y + 42
+        );
+        const alignedCount = anchors.filter((a) =>
+          nameLines.some((l) => Math.abs(l.y - a.y) <= 3.0)
+        ).length;
+
+        let alignMode = "middle";
+        if (!hasLineAboveFirst && (hasLineBelowLast || alignedCount >= anchors.length * 0.8)) {
+          alignMode = "top";
+        } else if (hasLineAboveFirst && !hasLineBelowLast) {
+          alignMode = "bottom";
+        }
+
         const results = [];
         for (let i = 0; i < anchors.length; i++) {
           const cur = anchors[i];
           const prev = anchors[i - 1];
           const next = anchors[i + 1];
 
-          // Use midpoints so multi-line wrapped names stay attached to the right crew row
-          const bandTop = prev ? (prev.y + cur.y) / 2 : -Infinity;
-          const bandBot = next ? (cur.y + next.y) / 2 : Infinity;
-
-          // Keep row tokens tightly scoped (prevent distant trailing lines from leaking in)
-          const clampedTop = prev ? Math.max(bandTop, cur.y - 26) : cur.y - 16;
-          const clampedBot = next ? Math.min(bandBot, cur.y + 38) : cur.y + 38;
+          let clampedTop;
+          let clampedBot;
+          if (alignMode === "top") {
+            clampedTop = cur.y - 3.5;
+            clampedBot = next ? next.y - 3.5 : cur.y + 48;
+          } else if (alignMode === "bottom") {
+            clampedTop = prev ? prev.y + 3.5 : cur.y - 48;
+            clampedBot = cur.y + 3.5;
+          } else {
+            const bandTop = prev ? (prev.y + cur.y) / 2 : cur.y - 24;
+            const bandBot = next ? (cur.y + next.y) / 2 : cur.y + 42;
+            clampedTop = prev ? Math.max(bandTop, cur.y - 28) : cur.y - 24;
+            clampedBot = next ? Math.min(bandBot, cur.y + 42) : cur.y + 42;
+          }
 
           const rowItems = dataItems
             .filter((it) => it.y >= clampedTop && it.y < clampedBot)
@@ -2347,7 +2624,7 @@
 
             // Left of ID column -> Flight Item (e.g. MH158, MH1038)
             if (it.right <= cur.x + 2) {
-              if (!flightItem && /^MH\d{2,4}$/i.test(txt) && Math.abs(it.y - cur.y) < 10) {
+              if (!flightItem && /^MH\d{2,4}$/i.test(txt) && Math.abs(it.y - cur.y) < 28) {
                 flightItem = up;
               }
               return;
@@ -2355,16 +2632,15 @@
 
             // Between ID and Rank -> Crew Name (preserves wrapped multi-line order)
             if (it.x >= nameStartX - 2 && it.x < rankStartX) {
-              // Exclude accidental pure-status/timestamp lines
-              if (!/^(SIGNING|FROM HOTEL|REPORT|POWERED)/i.test(txt)) {
+              if (!/^(SIGNING|FROM HOTEL|REPORT|POWERED|INBOUND|OUTBOUND|CREW ON)/i.test(txt)) {
                 nameTokens.push(it);
               }
               return;
             }
 
-            // Rank column
-            if (it.x >= rankStartX && it.x < wtStartX) {
-              if (!rank && ALL_KNOWN_RANKS.has(up) && Math.abs(it.y - cur.y) < 12) {
+            // Rank column (bounded before WT or Base so Pairing tables never overlap)
+            if (it.x >= rankStartX && it.x < rankEndX) {
+              if (!rank && ALL_KNOWN_RANKS.has(up) && Math.abs(it.y - cur.y) < 28) {
                 rank = up;
               }
               return;
@@ -2372,22 +2648,24 @@
 
             // WT column
             if (it.x >= wtStartX && it.x < baseStartX) {
-              if (!wt && /^(OP|PS|DH|TVL|SFP|LT|DDH|POS)$/i.test(txt) && Math.abs(it.y - cur.y) < 12) {
+              if (!wt && /^(OP|PS|DH|TVL|SFP|LT|DDH|POS)$/i.test(txt) && Math.abs(it.y - cur.y) < 28) {
                 wt = up;
               }
               return;
             }
 
             // Flight / Status column (SIGNING ON, SIGNING OFF, FROM HOTEL, MH873)
-            if (it.x >= flightStartX && Math.abs(it.y - cur.y) < 12) {
-              statusTokens.push(txt);
+            if (it.x >= flightStartX && Math.abs(it.y - cur.y) < 28) {
+              if (!/^\d{1,2}[A-Za-z]{3}\d{4}$/.test(txt) && !/^\d{1,2}:\d{2}$/.test(txt)) {
+                statusTokens.push(txt);
+              }
             }
           });
 
           // Fallback rank scan if column headers were unavailable
           if (!rank) {
             const fallbackRank = rowItems.find(
-              (it) => it.x > cur.right && Math.abs(it.y - cur.y) < 10 && ALL_KNOWN_RANKS.has(it.text.toUpperCase())
+              (it) => it.x > cur.right && Math.abs(it.y - cur.y) < 20 && ALL_KNOWN_RANKS.has(it.text.toUpperCase())
             );
             if (fallbackRank) rank = fallbackRank.text.toUpperCase();
           }
