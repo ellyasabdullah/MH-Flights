@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -159,29 +160,6 @@
       white-space: nowrap;
     }
 
-    /* Mobile responsive preview scaling */
-    @media screen and (max-width: 640px) {
-      .paper-sheet {
-        width: 100%;
-        min-height: auto;
-        padding: 12px;
-        display: block;
-      }
-
-      .form-title {
-        font-size: 11pt;
-      }
-
-      .trip-input {
-        width: 112px;
-        font-size: 7.4pt;
-      }
-
-      .form-footer {
-        margin-top: 8px;
-      }
-    }
-
     /* Booklet blank first page preview (screen only, active for 2-up layouts) */
     .blank-first-sheet {
       display: none;
@@ -193,6 +171,7 @@
 
     .sheets-wrapper.layout-2up.has-blank-first .blank-first-sheet {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
@@ -326,6 +305,7 @@
       outline: none;
       display: block;
       background: #ffffff;
+      box-sizing: border-box;
     }
 
     .catering-notes:focus {
@@ -359,6 +339,47 @@
       letter-spacing: 0.05em;
       text-transform: uppercase;
       margin-top: 2px;
+    }
+
+    .trip-input {
+      width: 122px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      font-family: inherit;
+      font-size: 8pt;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0 2px;
+      outline: none;
+      line-height: 1.25;
+    }
+
+    .trip-input:focus {
+      background: rgba(255, 232, 214, 0.72);
+      border-bottom-color: var(--primary);
+    }
+
+    .header-input {
+      width: 34px;
+      border: none;
+      border-bottom: 1px solid rgba(255, 232, 214, 0.75);
+      background: transparent;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 7.4pt;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      padding: 0;
+      margin-top: 1px;
+      outline: none;
+      line-height: 1.2;
+    }
+
+    .header-input:focus {
+      background: rgba(255, 232, 214, 0.2);
+      border-bottom-color: #ffffff;
     }
 
     .top-grid {
@@ -407,10 +428,10 @@
       background: var(--surface);
       color: var(--primary);
       font-weight: 700;
-      font-size: 7.3pt !important;
+      font-size: 7.2pt !important;
       letter-spacing: 0.03em;
       text-transform: uppercase;
-      width: 34%;
+      width: 31%;
     }
 
     .cabin-row:nth-child(even) td { background: var(--surface-alt); }
@@ -442,8 +463,8 @@
 
     /* Slightly tighter text for long crew names and sector remarks so nothing clips */
     .tech-name-input { font-size: 7.6pt; letter-spacing: -0.01em; }
-    .cabin-name-input { font-size: 7.3pt; letter-spacing: -0.01em; }
-
+    .cabin-name-input { font-size: 7.0pt; letter-spacing: -0.015em; }
+    .sec-tdep, .sec-tarr { font-size: 7.1pt; letter-spacing: -0.02em; }
     .cell-input:focus {
       background: rgba(255, 232, 214, 0.72);
       border-radius: 2px;
@@ -453,463 +474,420 @@
     .cell-input.note { font-weight: 400; color: var(--muted); font-size: 7.2pt; }
     .cell-input.sec-note-input { font-size: 6.6pt; letter-spacing: -0.01em; }
 
-    .header-input {
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid rgba(255, 232, 214, 0.75);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 7.4pt;
-      text-align: center;
-      width: 34px;
-      text-transform: uppercase;
-      outline: none;
-    }
-
-    .trip-input {
-      border: none;
-      border-bottom: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 8.3pt;
-      color: var(--text);
-      width: 122px;
-      padding: 0 2px;
-      outline: none;
-      background: transparent;
-    }
-
     .form-footer {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-light);
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 6px;
       font-size: 7pt;
       color: var(--muted);
-      margin-top: auto;
-      padding-top: 4px;
     }
 
-    /* Native Print & Atomic Rasterized Sheet Rules */
+    /* Mobile responsive preview scaling */
+    @media screen and (max-width: 640px) {
+      .paper-sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 10px 9px;
+        display: block;
+      }
+
+      .form-title {
+        font-size: 10.5pt;
+      }
+
+      .form-subtitle {
+        font-size: 6.5pt;
+        letter-spacing: 0.03em;
+      }
+
+      .trip-input {
+        width: 112px;
+        font-size: 7.2pt;
+      }
+
+      .form-footer {
+        margin-top: 8px;
+        font-size: 6.6pt;
+      }
+
+      #fDate { font-size: 7.1pt; letter-spacing: -0.025em; }
+      .sec-tdep, .sec-tarr { font-size: 6.5pt; letter-spacing: -0.035em; }
+      .cabin-name-input { font-size: 6.7pt; letter-spacing: -0.02em; }
+    }
+
+    /* Native Print Layout */
     @media print {
-      html,
-      body {
-        height: auto !important;
-        min-height: 0 !important;
+      html, body {
+        background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
-        background: #ffffff !important;
-        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
 
-      .no-print { display: none !important; }
-
-      /* Prevent Chromium from duplicating table headers mid-page or splitting rows */
-      thead,
-      tfoot {
-        display: table-row-group !important;
+      .no-print {
+        display: none !important;
       }
 
-      table,
-      tr,
-      td,
-      th,
-      .form-table {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-
-      .paper-sheet {
-        box-shadow: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-        min-height: auto !important;
-        border-radius: 0 !important;
-      }
-
-      .paper-sheet + .paper-sheet,
-      .catering-sheet {
-        margin-top: 0 !important;
-        page-break-before: always;
-        break-before: page;
-      }
-
-      body.print-staged .print-outer-wrap,
-      body.print-staged #sheetsWrapper {
+      body.print-staged #appContainer {
         display: none !important;
       }
 
       body.print-staged #printStagingContainer {
         display: block !important;
-        margin: 0 !important;
-        padding: 0 !important;
       }
 
-      /* 98.5vh cap stops printer-added margins from pushing a trailing blank page */
-      .print-spread {
-        box-sizing: border-box;
-        display: grid !important;
-        grid-template-columns: 1fr 1fr;
-        align-items: stretch;
-        justify-items: stretch;
-        background: #ffffff;
-        width: 100%;
-        height: 98.5vh;
-        margin: 0 auto;
-        padding: 0;
-        overflow: hidden;
-        break-inside: avoid;
-        page-break-inside: avoid;
-        break-after: page;
-        page-break-after: always;
-      }
-
-      .print-spread.spread-a4 {
-        max-width: 296mm;
-        max-height: 208mm;
-      }
-
-      .print-spread.spread-a5 {
-        max-width: 209mm;
-        max-height: 146mm;
-      }
-
-      .print-single {
-        box-sizing: border-box;
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        background: #ffffff;
-        width: 100%;
-        height: 98.5vh;
-        margin: 0 auto;
-        padding: 3.5mm 3mm;
-        overflow: hidden;
-        break-inside: avoid;
-        page-break-inside: avoid;
-        break-after: page;
-        page-break-after: always;
-      }
-
-      .print-single.single-a6 {
-        max-width: 104mm;
-        max-height: 146mm;
-      }
-
-      .print-single.single-a5-full {
-        max-width: 147mm;
-        max-height: 208mm;
-        padding: 4mm 3.5mm;
-      }
-
-      .print-single.single-a4-full {
-        max-width: 209mm;
-        max-height: 295mm;
-        padding: 6mm 5mm;
-      }
-
-      .print-spread:last-child,
-      .print-single:last-child {
-        break-after: auto !important;
-        page-break-after: auto !important;
-      }
-
-      .print-slot {
+      #printStagingContainer .print-spread,
+      #printStagingContainer .print-single {
         box-sizing: border-box;
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
         background: #ffffff;
-        padding: 3.5mm 3mm;
-        min-width: 0;
-        min-height: 0;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
 
-      .print-spread.spread-a4 .print-slot {
-        padding: 4mm 3.5mm;
+      #printStagingContainer .print-spread:last-child,
+      #printStagingContainer .print-single:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .print-spread.spread-a4 { width: 297mm; height: 209.5mm; }
+      .print-spread.spread-a5 { width: 210mm; height: 147.5mm; }
+      .print-single.single-a4-full { width: 210mm; height: 296.5mm; padding: 6mm 5mm; }
+      .print-single.single-a5-full { width: 148mm; height: 209.5mm; padding: 4mm 3.5mm; }
+      .print-single.single-a6 { width: 105mm; height: 147.5mm; padding: 3.4mm 3mm; }
+
+      .print-slot {
+        box-sizing: border-box;
+        width: 50%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3.4mm 3mm;
+        position: relative;
       }
 
       .print-slot:first-child {
         border-right: 0.25mm dashed #B7B7A4;
       }
 
-      /* Atomic rasterized page image used by the Print button — cannot split or shift */
       .print-page-img {
-        max-width: 100% !important;
-        max-height: 100% !important;
-        width: auto !important;
-        height: auto !important;
-        object-fit: contain !important;
-        display: block !important;
-        margin: 0 auto !important;
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
       }
 
-      /* Pure-HTML fallback styling used only for synchronous Ctrl+P printing */
-      .print-slot .paper-sheet,
-      .print-slot .catering-sheet,
-      .print-single .paper-sheet,
-      .print-single .catering-sheet {
-        box-sizing: border-box !important;
-        flex: 0 0 auto !important;
-        width: 148mm !important;
-        height: 210mm !important;
-        min-height: 210mm !important;
-        padding: 10mm 7.5mm 7mm !important;
-        margin: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
+      /* Fallback scaling when pure-HTML Ctrl+P staging is used */
+      #printStagingContainer .paper-sheet {
         box-shadow: none !important;
         border-radius: 0 !important;
-        overflow: hidden !important;
-        page-break-before: auto !important;
-        break-before: auto !important;
-        transform-origin: center center !important;
+        margin: 0 !important;
+        width: 148mm;
+        height: 210mm;
+        min-height: 210mm;
+        flex-shrink: 0;
       }
 
-      .print-spread.spread-a4 .print-slot .paper-sheet,
-      .print-spread.spread-a4 .print-slot .catering-sheet {
+      .print-spread.spread-a4 .paper-sheet {
         transform: scale(0.95);
+        transform-origin: center center;
       }
 
-      .print-spread.spread-a5 .print-slot .paper-sheet,
-      .print-spread.spread-a5 .print-slot .catering-sheet {
-        transform: scale(0.66);
+      .print-spread.spread-a5 .paper-sheet {
+        transform: scale(0.67);
+        transform-origin: center center;
       }
 
-      .print-single.single-a6 .paper-sheet,
-      .print-single.single-a6 .catering-sheet {
-        transform: scale(0.66);
+      .print-single.single-a4-full .paper-sheet {
+        transform: scale(1.36);
+        transform-origin: center center;
       }
 
-      .print-single.single-a5-full .paper-sheet,
-      .print-single.single-a5-full .catering-sheet {
-        transform: scale(0.94);
+      .print-single.single-a5-full .paper-sheet {
+        transform: scale(0.95);
+        transform-origin: center center;
       }
 
-      .print-single.single-a4-full .paper-sheet,
-      .print-single.single-a4-full .catering-sheet {
-        transform: scale(1.34);
-      }
-
-      .cell-input:focus,
-      .catering-notes:focus {
-        background: transparent !important;
+      .print-single.single-a6 .paper-sheet {
+        transform: scale(0.67);
+        transform-origin: center center;
       }
     }
   </style>
 </head>
-<body class="min-h-screen pb-10">
-
-  <!-- Control Toolbar (hidden when printing) -->
-  <header class="no-print bg-[#6B705C] text-[#FFE8D6] shadow-md sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-2.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="hidden sm:flex w-8 h-8 rounded-md bg-[#FFE8D6]/15 border border-[#FFE8D6]/25 items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-[#FFE8D6]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-          </svg>
+<body class="min-h-screen antialiased">
+  <div id="appContainer">
+    <!-- Sticky Header Toolbar -->
+    <header class="no-print sticky top-0 z-30 bg-[#6B705C] text-[#FFE8D6] shadow-md">
+      <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="hidden sm:flex w-8 h-8 rounded-lg bg-[#FFE8D6]/15 border border-[#DDBEA9]/40 items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-[#FFE8D6]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+            </svg>
+          </div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate text-[#FFE8D6]">Flight Details</h1>
         </div>
-        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-[#FFE8D6] truncate">Flight Details</h1>
+
+        <!-- Action Controls: Upload, Clear, PDF, Print icon, Share icon -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <label
+            for="pdfInput"
+            class="h-[30px] sm:h-[34px] px-2.5 sm:px-3 rounded-lg bg-[#CB997E] hover:bg-[#be8b70] text-[#2b2e26] text-[11px] sm:text-xs font-bold inline-flex items-center justify-center cursor-pointer shadow-sm transition active:scale-[0.98] select-none whitespace-nowrap"
+          >Upload</label>
+          <input id="pdfInput" type="file" accept="application/pdf,.pdf" class="hidden">
+
+          <button
+            id="btnClear"
+            type="button"
+            class="h-[30px] sm:h-[34px] px-2.5 sm:px-3 rounded-lg bg-[#595e4c] hover:bg-[#4c5041] border border-[#B7B7A4]/45 text-[#FFE8D6] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center shadow-sm transition active:scale-[0.98] whitespace-nowrap"
+          >Clear</button>
+
+          <button
+            id="btnSavePdf"
+            type="button"
+            class="h-[30px] sm:h-[34px] px-2.5 sm:px-3 rounded-lg bg-[#B7B7A4] hover:bg-[#a9a994] text-[#2b2e26] text-[11px] sm:text-xs font-bold inline-flex items-center justify-center shadow-sm transition active:scale-[0.98] whitespace-nowrap disabled:opacity-60"
+          >PDF</button>
+
+          <button
+            id="btnPrint"
+            type="button"
+            title="Print"
+            aria-label="Print"
+            class="h-[30px] w-[30px] sm:h-[34px] sm:w-[34px] rounded-lg bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#DDBEA9]/45 text-[#FFE8D6] inline-flex items-center justify-center shadow-sm transition active:scale-[0.98] disabled:opacity-60"
+          >
+            <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+
+          <button
+            id="btnSharePdf"
+            type="button"
+            title="Share / Open with"
+            aria-label="Share / Open with"
+            class="h-[30px] w-[30px] sm:h-[34px] sm:w-[34px] rounded-lg bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#DDBEA9]/45 text-[#FFE8D6] inline-flex items-center justify-center shadow-sm transition active:scale-[0.98] disabled:opacity-60"
+          >
+            <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-3 sm:py-4">
+      <!-- Upload Drop Zone & Status Banner -->
+      <div
+        id="dropZone"
+        class="no-print mb-3 rounded-xl border-2 border-dashed border-[#A5A58D] bg-[#FFE8D6]/65 hover:bg-[#FFE8D6]/90 px-4 py-2.5 text-center cursor-pointer transition select-none"
+      >
+        <p class="text-xs sm:text-sm font-semibold text-[#2b2e26]">
+          Drop your <span class="text-[#6B705C] font-bold">iFlight Trip PDF</span> here, or tap any cell to edit.
+        </p>
+        <p id="statusText" class="text-[11px] sm:text-xs text-[#5b604e] mt-0.5">
+          Ready. Upload an iFlight PDF or type directly into the form.
+        </p>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-        <label class="inline-flex items-center justify-center h-[30px] sm:h-[34px] bg-[#CB997E] hover:bg-[#bc886c] text-[#2b2e26] font-semibold text-xs sm:text-sm px-2 sm:px-3 rounded-md cursor-pointer transition whitespace-nowrap">
-          <span>Upload</span>
-          <input id="pdfInput" type="file" accept="application/pdf,.pdf" class="hidden">
+      <!-- Fallback Share / Open With Bar (shown only if gesture expires or share is unavailable) -->
+      <div
+        id="shareReadyBar"
+        class="no-print hidden mb-3 rounded-xl border border-[#A5A58D] bg-[#FFE8D6] px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2"
+      >
+        <span id="shareReadyText" class="text-xs font-semibold text-[#2b2e26] truncate min-w-0 flex-1">
+          PDF ready to share
+        </span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="btnRetryShare"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-[#6B705C] hover:bg-[#575b4b] text-[#FFE8D6] text-xs font-bold shadow-sm transition"
+          >Open With</button>
+          <a
+            id="btnOpenSharedTab"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            class="px-2.5 py-1.5 rounded-lg bg-[#CB997E] hover:bg-[#bc886c] text-[#2b2e26] text-xs font-bold shadow-sm transition"
+          >Open PDF</a>
+          <button
+            id="btnDownloadShared"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-[#B7B7A4] hover:bg-[#a9a994] text-[#2b2e26] text-xs font-bold shadow-sm transition"
+          >Save</button>
+          <button
+            id="btnDismissShare"
+            type="button"
+            aria-label="Dismiss"
+            class="w-7 h-7 rounded-lg text-[#5b604e] hover:bg-[#DDBEA9]/60 inline-flex items-center justify-center font-bold text-sm transition"
+          >&times;</button>
+        </div>
+      </div>
+
+      <!-- Simplified Paper Layout Controls -->
+      <div class="no-print mb-4 flex flex-wrap items-center justify-center gap-2.5">
+        <label class="inline-flex items-center gap-2 rounded-full bg-[#FFE8D6]/85 border border-[#A5A58D] px-3.5 py-1.5 text-xs font-semibold text-[#5b604e] shadow-sm">
+          <span>Paper</span>
+          <select
+            id="pageSizeSelect"
+            class="bg-transparent font-bold text-[#2b2e26] outline-none cursor-pointer pr-1"
+          >
+            <option value="a4">A4 &mdash; Booklet</option>
+            <option value="a4-full">A4 &mdash; Full Page</option>
+            <option value="a5">A5 &mdash; Booklet</option>
+            <option value="a5-full">A5 &mdash; Full Page</option>
+            <option value="a6">A6 &mdash; Full Page</option>
+          </select>
         </label>
 
-        <button id="btnClear" type="button" class="inline-flex items-center justify-center h-[30px] sm:h-[34px] bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#FFE8D6]/25 text-[#FFE8D6] font-medium text-xs sm:text-sm px-2 sm:px-3 rounded-md transition whitespace-nowrap">Clear</button>
-
-        <button id="btnSavePdf" type="button" class="inline-flex items-center justify-center h-[30px] sm:h-[34px] bg-[#B7B7A4] hover:bg-[#A5A58D] text-[#2b2e26] font-semibold text-xs sm:text-sm px-2 sm:px-3 rounded-md transition whitespace-nowrap disabled:opacity-60">PDF</button>
-
-        <button id="btnPrint" type="button" aria-label="Print" title="Print" class="inline-flex items-center justify-center min-w-[30px] h-[30px] sm:min-w-[34px] sm:h-[34px] bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#FFE8D6]/25 text-[#FFE8D6] p-1.5 rounded-md transition shrink-0 disabled:opacity-60">
-          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 6 2 18 2 18 9"></polyline>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-            <rect x="6" y="14" width="12" height="8"></rect>
-          </svg>
-        </button>
-
-        <button id="btnSharePdf" type="button" aria-label="Share or Open with" title="Share / Open with" class="inline-flex items-center justify-center min-w-[30px] h-[30px] sm:min-w-[34px] sm:h-[34px] bg-[#FFE8D6]/15 hover:bg-[#FFE8D6]/25 border border-[#FFE8D6]/25 text-[#FFE8D6] p-1.5 rounded-md transition shrink-0 disabled:opacity-60">
-          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Status & Drop Zone -->
-  <div class="no-print max-w-5xl mx-auto px-4 mt-3 mb-2">
-    <div id="dropZone" class="border-2 border-dashed border-[#A5A58D] bg-[#FFE8D6]/80 hover:bg-[#FFE8D6] rounded-lg px-3 py-2.5 text-center transition cursor-pointer">
-      <p class="text-xs sm:text-sm text-[#3c4034] font-medium">
-        Drop your <span class="font-bold text-[#6B705C]">iFlight Trip PDF</span> here, or tap any cell to edit.
-      </p>
-      <p id="statusText" class="text-xs text-[#5b604e] mt-0.5">Ready. Upload an iFlight PDF or type directly into the form.</p>
-    </div>
-  </div>
-
-  <!-- Simplified Print Layout Options -->
-  <div class="no-print max-w-5xl mx-auto px-4 mb-3 flex flex-wrap items-center justify-center gap-2.5">
-    <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#5b604e] bg-[#FFE8D6]/90 border border-[#A5A58D] rounded-full pl-3 pr-1.5 py-1 shadow-sm">
-      <span>Paper</span>
-      <select id="pageSizeSelect" aria-label="Paper size and layout" class="text-xs font-bold text-[#2b2e26] bg-[#DDBEA9]/65 hover:bg-[#DDBEA9] rounded-full px-2.5 py-1 outline-none cursor-pointer transition">
-        <option value="a4">A4 &mdash; Booklet</option>
-        <option value="a4-full">A4 &mdash; Full Page</option>
-        <option value="a5">A5 &mdash; Booklet</option>
-        <option value="a5-full">A5 &mdash; Full Page</option>
-        <option value="a6">A6 &mdash; Full Page</option>
-      </select>
-    </label>
-
-    <label id="blankFirstToggleWrap" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2b2e26] bg-[#FFE8D6]/90 hover:bg-[#FFE8D6] border border-[#A5A58D] rounded-full px-3 py-1.5 shadow-sm cursor-pointer transition select-none" title="Adds a blank page before Page 1 for Booklet printing">
-      <input id="chkBlankFirst" type="checkbox" class="w-3.5 h-3.5 accent-[#6B705C] cursor-pointer" checked>
-      <span>Blank p.1 (booklet)</span>
-    </label>
-  </div>
-
-  <!-- Non-blocking fallback bar when Share / Open with needs a fresh tap gesture or is unsupported -->
-  <div id="shareReadyBar" class="no-print hidden max-w-5xl mx-auto px-4 mb-3">
-    <div class="bg-[#FFE8D6] border border-[#6B705C] rounded-lg px-3 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2">
-      <p id="shareReadyText" class="text-xs font-semibold text-[#2b2e26] min-w-0 truncate"></p>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnRetryShare" type="button" class="bg-[#6B705C] hover:bg-[#575b4b] text-[#FFE8D6] text-xs font-semibold px-3 py-1.5 rounded-md transition whitespace-nowrap">
-          Open With
-        </button>
-        <a id="btnOpenSharedTab" href="#" target="_blank" rel="noopener" class="bg-[#CB997E] hover:bg-[#bc886c] text-[#2b2e26] text-xs font-semibold px-3 py-1.5 rounded-md transition whitespace-nowrap">
-          Open PDF
-        </a>
-        <button id="btnDownloadShared" type="button" class="bg-[#B7B7A4] hover:bg-[#A5A58D] text-[#2b2e26] text-xs font-semibold px-3 py-1.5 rounded-md transition whitespace-nowrap">
-          Save
-        </button>
-        <button id="btnDismissShare" type="button" aria-label="Dismiss share bar" class="text-[#5b604e] hover:text-[#2b2e26] text-sm font-bold px-1.5 py-1 leading-none rounded">
-          &times;
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Printable Form Sheets Wrapper -->
-  <div class="px-2 sm:px-4 print-outer-wrap">
-    <div id="sheetsWrapper" class="sheets-wrapper">
-      <!-- On-screen placeholder for the blank booklet cover page (real blank slot added during 2-up print/PDF export) -->
-      <div id="blankFirstSheet" class="paper-sheet blank-first-sheet no-print" aria-hidden="true">
-        <div>
-          <div class="blank-first-title">Blank Page</div>
-          <div class="blank-first-sub">Booklet front / left half of Sheet 1<br>(prints completely blank)</div>
-        </div>
+        <label
+          id="blankFirstToggleWrap"
+          class="inline-flex items-center gap-2 rounded-full bg-[#FFE8D6]/85 border border-[#A5A58D] px-3.5 py-1.5 text-xs font-semibold text-[#2b2e26] shadow-sm cursor-pointer select-none"
+        >
+          <input id="chkBlankFirst" type="checkbox" class="w-4 h-4 accent-[#6B705C] cursor-pointer" checked>
+          <span>Blank p.1 (booklet)</span>
+        </label>
       </div>
 
-      <!-- Page 1: Flight & Crew Details -->
-      <main id="paperSheet" class="paper-sheet">
-        <div class="form-header">
-          <div class="text-xs font-bold text-[#6B705C] flex items-baseline gap-1 shrink-0 whitespace-nowrap">
-            <span>TRIP:</span>
-            <input id="fTripRef" class="trip-input" type="text" value="" placeholder="156-01/27072026/C">
-          </div>
-          <div class="text-xs font-bold text-[#6B705C] flex items-baseline gap-1">
-            <span>TRIP:</span>
-            <input id="fTripRef" class="trip-input" type="text" value="" placeholder="e.g. 156-01/27072026/C">
+      <!-- Form Pages Wrapper -->
+      <div id="sheetsWrapper" class="sheets-wrapper pb-8">
+        <!-- Booklet Blank Cover Preview (shown on screen when 2-up Booklet + Blank p.1 are active) -->
+        <div class="paper-sheet blank-first-sheet no-print" aria-hidden="true">
+          <div class="blank-first-title">Blank Cover Page</div>
+          <div class="blank-first-sub">
+            Left half of Sheet 1 is left intentionally blank<br>
+            for double-sided Booklet printing.
           </div>
         </div>
 
-        <!-- Top Grid: Tech Crew (4 rows) & Briefing Details (4 rows) -->
-        <div class="top-grid">
-          <table class="form-table">
-            <thead>
-              <tr>
-                <th style="width: 19%; text-align: center;">Rank</th>
-                <th style="width: 81%;">Tech Crew Name</th>
-              </tr>
-            </thead>
-            <tbody id="techCrewBody"></tbody>
-          </table>
+        <!-- Page 1: Flight & Crew Details -->
+        <main id="paperSheet" class="paper-sheet">
+          <div class="form-header">
+            <div class="min-w-0">
+              <h2 class="form-title">FLIGHT &amp; CREW DETAILS</h2>
+              <div class="form-subtitle">Malaysia Airlines (MH) &mdash; Crew &amp; Sector Log</div>
+            </div>
+            <div class="text-xs font-bold text-[#6B705C] flex items-baseline gap-1 shrink-0 whitespace-nowrap">
+              <span>TRIP:</span>
+              <input id="fTripRef" class="trip-input" type="text" value="" placeholder="156-01/27072026/C">
+            </div>
+          </div>
 
-          <table class="form-table">
-            <thead>
-              <tr>
-                <th colspan="2">Briefing Details</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="details-label">Day</td>
-                <td><input id="fDay" class="cell-input" type="text"></td>
-              </tr>
-              <tr>
-                <td class="details-label">Date</td>
-                <td><input id="fDate" class="cell-input" type="text"></td>
-              </tr>
-              <tr>
-                <td class="details-label">Rep</td>
-                <td><input id="fRep" class="cell-input" type="text"></td>
-              </tr>
-              <tr>
-                <td class="details-label">Room</td>
-                <td><input id="fRoom" class="cell-input" type="text"></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <!-- Top Grid: Tech Crew (4 rows) & Briefing Details (4 rows) -->
+          <div class="top-grid">
+            <table class="form-table">
+              <thead>
+                <tr>
+                  <th style="width: 19%; text-align: center;">Rank</th>
+                  <th style="width: 81%;">Tech Crew Name</th>
+                </tr>
+              </thead>
+              <tbody id="techCrewBody"></tbody>
+            </table>
 
-        <!-- Cabin Crew Table (11 rows) -->
-        <div style="margin-bottom: 6px;">
-          <table class="form-table">
-            <thead>
-              <tr>
-                <th style="width: 8%; text-align: center;">Pos</th>
-                <th style="width: 52%;">Cabin Crew Name</th>
-                <th style="width: 11%; text-align: center; white-space: nowrap;">
-                  Stn 1:<br><input id="fStn1" class="header-input" type="text" value="">
-                </th>
-                <th style="width: 11%; text-align: center; white-space: nowrap;">
-                  Stn 2:<br><input id="fStn2" class="header-input" type="text" value="">
-                </th>
-                <th style="width: 18%; text-align: center;">Notes</th>
-              </tr>
-            </thead>
-            <tbody id="cabinCrewBody"></tbody>
-          </table>
-        </div>
+            <table class="form-table">
+              <thead>
+                <tr>
+                  <th colspan="2">Briefing Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="details-label">Day</td>
+                  <td><input id="fDay" class="cell-input" type="text"></td>
+                </tr>
+                <tr>
+                  <td class="details-label">Date</td>
+                  <td><input id="fDate" class="cell-input" type="text"></td>
+                </tr>
+                <tr>
+                  <td class="details-label">Rep</td>
+                  <td><input id="fRep" class="cell-input" type="text"></td>
+                </tr>
+                <tr>
+                  <td class="details-label">Room</td>
+                  <td><input id="fRoom" class="cell-input" type="text"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-        <!-- Sector & Duty Log (4 sector pairs = 8 rows) -->
-        <div>
-          <table class="form-table">
-            <thead>
-              <tr>
-                <th rowspan="2" style="width: 8%; text-align: center;">MH</th>
-                <th colspan="2" style="width: 16%; text-align: center;">Sector</th>
-                <th colspan="2" style="width: 25%; text-align: center;">Time (S/A)</th>
-                <th rowspan="2" style="width: 11%; text-align: center;">FDP</th>
-                <th rowspan="2" style="width: 10%; text-align: center;">Rest</th>
-                <th rowspan="2" style="width: 10%; text-align: center;">A/C</th>
-                <th rowspan="2" style="width: 9%; text-align: center;">Bay</th>
-                <th rowspan="2" style="width: 11%; text-align: center;">Load</th>
-              </tr>
-              <tr>
-                <th class="sub-th">Dep</th>
-                <th class="sub-th">Arr</th>
-                <th class="sub-th">Dep</th>
-                <th class="sub-th">Arr</th>
-              </tr>
-            </thead>
-            <tbody id="sectorBody"></tbody>
-          </table>
-        </div>
+          <!-- Cabin Crew Table (11 rows) -->
+          <div style="margin-bottom: 6px;">
+            <table class="form-table">
+              <thead>
+                <tr>
+                  <th style="width: 8%; text-align: center;">Pos</th>
+                  <th style="width: 52%;">Cabin Crew Name</th>
+                  <th style="width: 11%; text-align: center; white-space: nowrap;">
+                    Stn 1:<br><input id="fStn1" class="header-input" type="text" value="">
+                  </th>
+                  <th style="width: 11%; text-align: center; white-space: nowrap;">
+                    Stn 2:<br><input id="fStn2" class="header-input" type="text" value="">
+                  </th>
+                  <th style="width: 18%; text-align: center;">Notes</th>
+                </tr>
+              </thead>
+              <tbody id="cabinCrewBody"></tbody>
+            </table>
+          </div>
 
-        <div class="form-footer">
-          <span>Auto-filled from iFlight Report &bull; 2357971</span>
-          <span id="p1FooterCount">Page 1 of 2 &bull; 24-Hour Time Format</span>
-        </div>
-      </main>
+          <!-- Sector & Duty Log (4 sector pairs = 8 rows) -->
+          <div>
+            <table class="form-table">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="width: 8%; text-align: center;">MH</th>
+                  <th colspan="2" style="width: 16%; text-align: center;">Sector</th>
+                  <th colspan="2" style="width: 26%; text-align: center;">Time (S/A)</th>
+                  <th rowspan="2" style="width: 10%; text-align: center;">FDP</th>
+                  <th rowspan="2" style="width: 10%; text-align: center;">Rest</th>
+                  <th rowspan="2" style="width: 10%; text-align: center;">A/C</th>
+                  <th rowspan="2" style="width: 9%; text-align: center;">Bay</th>
+                  <th rowspan="2" style="width: 11%; text-align: center;">Load</th>
+                </tr>
+                <tr>
+                  <th class="sub-th">Dep</th>
+                  <th class="sub-th">Arr</th>
+                  <th class="sub-th">Dep</th>
+                  <th class="sub-th">Arr</th>
+                </tr>
+              </thead>
+              <tbody id="sectorBody"></tbody>
+            </table>
+          </div>
 
-      <!-- Dynamically generated Catering Checklist pages (one per active non-PAX sector) -->
-      <div id="cateringPagesContainer"></div>
+          <div class="form-footer">
+            <span>Auto-filled from iFlight Report &bull; 2357971</span>
+            <span id="p1FooterCount">Page 1 of 2 &bull; 24-Hour Time Format</span>
+          </div>
+        </main>
+
+        <!-- Dynamically generated Catering Checklist pages (one per active non-PAX sector) -->
+        <div id="cateringPagesContainer"></div>
+      </div>
     </div>
   </div>
 
@@ -959,7 +937,7 @@
       // Print & PDF export layout configurations
       const PAGE_CONFIGS = {
         a4: {
-          label: "A4 — Booklet",
+          label: "A4 \u2014 Booklet",
           orientation: "landscape",
           format: "a4",
           pageW: 297,
@@ -973,7 +951,7 @@
           cssPage: "@page { size: A4 landscape; margin: 0mm; }"
         },
         "a4-full": {
-          label: "A4 — Full Page",
+          label: "A4 \u2014 Full Page",
           orientation: "portrait",
           format: "a4",
           pageW: 210,
@@ -987,7 +965,7 @@
           cssPage: "@page { size: A4 portrait; margin: 0mm; }"
         },
         a5: {
-          label: "A5 — Booklet",
+          label: "A5 \u2014 Booklet",
           orientation: "landscape",
           format: "a5",
           pageW: 210,
@@ -1001,7 +979,7 @@
           cssPage: "@page { size: A5 landscape; margin: 0mm; }"
         },
         "a5-full": {
-          label: "A5 — Full Page",
+          label: "A5 \u2014 Full Page",
           orientation: "portrait",
           format: "a5",
           pageW: 148,
@@ -1015,7 +993,7 @@
           cssPage: "@page { size: A5 portrait; margin: 0mm; }"
         },
         a6: {
-          label: "A6 — Full Page",
+          label: "A6 \u2014 Full Page",
           orientation: "portrait",
           format: "a6",
           pageW: 105,
@@ -1039,6 +1017,11 @@
       const ALL_KNOWN_RANKS = new Set([...TECH_RANKS, ...CABIN_RANKS]);
       const TECH_RANK_ORDER = { CAPT: 0, CPT: 0, TRI: 0, TRE: 0, INS: 1, SFO: 2, FO: 3, SO: 4, FE: 5, CDT: 6, TR: 7 };
       const CABIN_RANK_ORDER = { IFM: 0, IFS: 1, CS: 2, CSS: 2, LS: 3, SS: 4, SP: 4, FS: 5, FA: 6, CC: 7 };
+      const MONTH_MAP = {
+        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+      };
+      const WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
       // DOM References
       const pdfInput = document.getElementById("pdfInput");
@@ -1095,236 +1078,237 @@
       let lastClearedSnapshot = null;
 
       // ------------------------------------------------------------------
-      // Text & Formatting Utilities
+      // Text, Date, Layout & Export Utilities
       // ------------------------------------------------------------------
 
       /**
-       * Normalizes PDF/input whitespace and strips zero-width characters.
+       * Normalizes whitespace inside PDF text tokens and form inputs.
        */
       function cleanCellText(str) {
-        return String(str || "")
-          .replace(/[\u00a0\u2007\u202f]/g, " ")
-          .replace(/[\u200b-\u200d\ufeff]/g, "")
+        return String(str == null ? "" : str)
+          .replace(/[\u00A0\u2007\u202F]+/g, " ")
           .replace(/\s+/g, " ")
           .trim();
       }
 
       /**
-       * Detects whether a sector note marks a PAX / Deadhead (non-operating) leg.
+       * Returns true when a sector remark indicates a PAX / deadhead / positioning leg.
        */
       function isPaxNote(note) {
-        return /\b(PAX|DEADHEAD|DEAD\s*HEAD|D\/H|PS|DH|TVL|DDH)\b/i.test(String(note || ""));
+        return /\b(pax|ps|deadhead|dh|tvl|ddh)\b/i.test(String(note || ""));
       }
 
       /**
-       * Parses a DD-MMM-YYYY date string in UTC and returns the uppercase weekday.
+       * Parses a DD-MMM-YYYY date string in UTC and returns its uppercase weekday name.
        */
       function computeDayOfWeek(dateStr) {
-        const m = String(dateStr || "")
-          .trim()
-          .match(/^(\d{1,2})[\s\-\/]([A-Za-z]{3,9})[\s\-\/](\d{4})$/);
+        const m = String(dateStr || "").trim().match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
         if (!m) return "";
-        const months = {
-          jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-          jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
-        };
-        const mo = months[m[2].slice(0, 3).toLowerCase()];
-        if (mo === undefined) return "";
-        const dt = new Date(Date.UTC(Number(m[3]), mo, Number(m[1])));
-        if (Number.isNaN(dt.getTime())) return "";
-        const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-        return days[dt.getUTCDay()] || "";
+        const day = parseInt(m[1], 10);
+        const mon = MONTH_MAP[m[2].toLowerCase()];
+        const year = parseInt(m[3], 10);
+        if (mon === undefined || isNaN(day) || isNaN(year)) return "";
+        const dt = new Date(Date.UTC(year, mon, day));
+        return isNaN(dt.getTime()) ? "" : WEEKDAYS[dt.getUTCDay()];
       }
 
       /**
-       * Returns true when a blank booklet front page should precede Page 1.
+       * Clusters positioned PDF tokens into horizontal lines ordered top-to-bottom, left-to-right.
+       */
+      function groupItemsIntoLines(items, yTolerance) {
+        const tol = typeof yTolerance === "number" ? yTolerance : 3.5;
+        const sorted = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+        const lines = [];
+
+        sorted.forEach((it) => {
+          const last = lines[lines.length - 1];
+          if (last && Math.abs(it.y - last.y) <= tol) {
+            const count = last.items.length;
+            last.y = (last.y * count + it.y) / (count + 1);
+            last.items.push(it);
+          } else {
+            lines.push({ y: it.y, items: [it] });
+          }
+        });
+
+        lines.forEach((line) => {
+          line.items.sort((a, b) => a.x - b.x);
+          line.text = line.items.map((it) => it.text).join(" ");
+        });
+
+        return lines;
+      }
+
+      /**
+       * Combines adjacent split flight prefix/number tokens (e.g. "MH" + "158" -> "MH158").
+       */
+      function mergeFlightTokens(tokens) {
+        const out = [];
+        for (let i = 0; i < tokens.length; i++) {
+          const cur = tokens[i];
+          const nxt = tokens[i + 1];
+          if (
+            cur &&
+            nxt &&
+            /^MH$/i.test(cur.text) &&
+            /^\d{2,4}$/.test(nxt.text) &&
+            Math.abs(cur.y - nxt.y) <= 4 &&
+            nxt.x - cur.right <= 24
+          ) {
+            const right = Math.max(cur.right, nxt.right);
+            out.push({
+              text: "MH" + nxt.text,
+              x: cur.x,
+              y: (cur.y + nxt.y) / 2,
+              w: Math.max(0, right - cur.x),
+              h: Math.max(cur.h || 7, nxt.h || 7),
+              right
+            });
+            i++;
+          } else {
+            out.push(cur);
+          }
+        }
+        return out;
+      }
+
+      /**
+       * Returns true when a blank cover page should be prepended for 2-up Booklet output.
        */
       function shouldInsertBlankFirstPage() {
         const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
-        return cfg.perSheet === 2 && Boolean(includeBlankFirstPage);
+        return Boolean(includeBlankFirstPage && cfg.perSheet === 2);
       }
 
       /**
-       * Cleans a filename segment so it saves safely on Android, iOS, macOS, and Windows.
-       */
-      function sanitizeFilePart(str) {
-        return cleanCellText(str)
-          .replace(/[\/\\:]+/g, "_")
-          .replace(/[*?"<>|]+/g, "")
-          .replace(/\s+/g, " ")
-          .replace(/_+/g, "_")
-          .replace(/^[\s\-_]+|[\s\-_]+$/g, "");
-      }
-
-      /**
-       * Formats the export filename as: MH Flight Details - <Destination> - <Trip No>.pdf
+       * Formats the export filename as "MH Flight Details - <Destination> - <Trip No>.pdf".
        */
       function getExportFileName() {
-        let dest = cleanCellText(fStn2 ? fStn2.value : "");
-        if (!dest) {
+        const sanitize = (val) =>
+          String(val || "")
+            .trim()
+            .replace(/[\\/:*?"<>|]+/g, "_")
+            .replace(/\s+/g, " ")
+            .replace(/^[_.\s-]+|[_.\s-]+$/g, "");
+
+        let dest = sanitize(fStn2 ? fStn2.value : "");
+        if (!dest && sectorBody) {
           const firstArr = sectorBody.querySelector(".sec-arr");
-          dest = firstArr ? cleanCellText(firstArr.value) : "";
+          if (firstArr) dest = sanitize(firstArr.value);
         }
-        const tripRef = cleanCellText(fTripRef ? fTripRef.value : "");
+        const trip = sanitize(fTripRef ? fTripRef.value : "");
         const parts = ["MH Flight Details"];
-        const cleanDest = sanitizeFilePart(dest.toUpperCase());
-        const cleanTrip = sanitizeFilePart(tripRef);
-        if (cleanDest) parts.push(cleanDest);
-        if (cleanTrip) parts.push(cleanTrip);
+        if (dest) parts.push(dest.toUpperCase());
+        if (trip) parts.push(trip);
         return parts.join(" - ") + ".pdf";
       }
 
       /**
-       * Clears any staged PDF file prepared for the Share / Open with fallback bar.
+       * Releases any staged PDF share file and hides the Share fallback bar.
        */
-      function clearPendingShare(delayRevoke) {
-        if (pendingShareUrl) {
-          const oldUrl = pendingShareUrl;
-          if (delayRevoke) {
-            setTimeout(() => {
-              try { URL.revokeObjectURL(oldUrl); } catch (_) {}
-            }, 10000);
-          } else {
-            try { URL.revokeObjectURL(oldUrl); } catch (_) {}
-          }
-        }
+      function clearPendingShare(deferRevoke) {
+        const oldUrl = pendingShareUrl;
         pendingShareFile = null;
         pendingShareUrl = null;
         pendingShareMeta = null;
         if (shareReadyBar) shareReadyBar.classList.add("hidden");
-        if (btnOpenSharedTab) btnOpenSharedTab.setAttribute("href", "#");
+        if (oldUrl) {
+          if (deferRevoke) {
+            setTimeout(() => URL.revokeObjectURL(oldUrl), 10000);
+          } else {
+            URL.revokeObjectURL(oldUrl);
+          }
+        }
       }
 
       /**
-       * Applies the selected paper size / booklet layout to @page rules and preview UI.
+       * Applies the selected paper size / Booklet mode to CSS, preview grid, and localStorage.
        */
       function applyPageSize(sizeKey, opts) {
-        const options = opts || {};
-        const resolved = PAGE_CONFIGS[sizeKey] ? sizeKey : "a5";
-        const changed = selectedPageSize !== resolved;
-        selectedPageSize = resolved;
-        const cfg = PAGE_CONFIGS[selectedPageSize];
+        const key = PAGE_CONFIGS[sizeKey] ? sizeKey : "a5";
+        const cfg = PAGE_CONFIGS[key];
+        const changed = key !== selectedPageSize;
+        selectedPageSize = key;
 
-        if (pageSizeSelect && pageSizeSelect.value !== selectedPageSize) {
-          pageSizeSelect.value = selectedPageSize;
-        }
-        if (!options.skipSave) {
-          try {
-            localStorage.setItem(STORAGE_PAGE_SIZE, selectedPageSize);
-          } catch (_) {}
-        }
-        if (dynamicPageStyle) {
-          dynamicPageStyle.textContent = cfg.cssPage;
-        }
+        if (pageSizeSelect) pageSizeSelect.value = key;
+        if (dynamicPageStyle) dynamicPageStyle.textContent = cfg.cssPage;
 
-        const is2Up = cfg.perSheet === 2;
-        const useBlank = shouldInsertBlankFirstPage();
+        const isTwoUp = cfg.perSheet === 2;
         if (sheetsWrapper) {
-          sheetsWrapper.classList.toggle("layout-2up", is2Up);
-          sheetsWrapper.classList.toggle("has-blank-first", is2Up && useBlank);
+          sheetsWrapper.classList.toggle("layout-2up", isTwoUp);
+          sheetsWrapper.classList.toggle("has-blank-first", isTwoUp && includeBlankFirstPage);
         }
         if (blankFirstToggleWrap) {
-          blankFirstToggleWrap.classList.toggle("hidden", !is2Up);
+          blankFirstToggleWrap.classList.toggle("hidden", !isTwoUp);
         }
 
-        if (changed && pendingShareFile) {
+        if (!(opts && opts.skipSave)) {
+          try {
+            localStorage.setItem(STORAGE_PAGE_SIZE, key);
+          } catch (_) {}
+        }
+        if (changed && !(opts && opts.silent)) {
           clearPendingShare();
-        }
-        if (!options.silent && statusText) {
-          statusText.textContent =
-            "Layout set to " + cfg.label + (useBlank ? " (with blank cover page p.1)." : ".");
+          statusText.textContent = "Layout set to " + cfg.label + ".";
         }
       }
 
       // ------------------------------------------------------------------
-      // Form Row Builder, Population & Catering Checklist Synchronization
+      // Form DOM Builders & Catering Checklist State
       // ------------------------------------------------------------------
 
       /**
-       * Creates a styled editable cell input element.
-       */
-      function makeCellInput(extraClass, value, placeholder) {
-        const inp = document.createElement("input");
-        inp.type = "text";
-        inp.className = "cell-input" + (extraClass ? " " + extraClass : "");
-        inp.value = value || "";
-        if (placeholder) inp.placeholder = placeholder;
-        return inp;
-      }
-
-      /**
-       * Builds empty Tech Crew, Cabin Crew, and Sector & Duty Log table rows.
+       * Builds empty editable rows for Tech Crew (4), Cabin Crew (11), and Sector Log (4 pairs).
        */
       function buildEmptyRows() {
-        // Tech Crew (4 rows)
         techBody.innerHTML = "";
         for (let i = 0; i < TECH_ROWS; i++) {
           const tr = document.createElement("tr");
-          const tdRank = document.createElement("td");
-          const tdName = document.createElement("td");
-          tdRank.appendChild(makeCellInput("center tech-rank", ""));
-          tdName.appendChild(makeCellInput("tech-name tech-name-input", ""));
-          tr.appendChild(tdRank);
-          tr.appendChild(tdName);
+          tr.innerHTML =
+            '<td><input class="cell-input center tech-rank" type="text"></td>' +
+            '<td><input class="cell-input tech-name tech-name-input" type="text"></td>';
           techBody.appendChild(tr);
         }
 
-        // Cabin Crew (11 rows)
         cabinBody.innerHTML = "";
         for (let i = 0; i < CABIN_ROWS; i++) {
           const tr = document.createElement("tr");
           tr.className = "cabin-row";
-          const classes = ["center cabin-pos", "cabin-name cabin-name-input", "center cabin-stn1", "center cabin-stn2", "note cabin-note"];
-          classes.forEach((cls) => {
-            const td = document.createElement("td");
-            td.appendChild(makeCellInput(cls, ""));
-            tr.appendChild(td);
-          });
+          tr.innerHTML =
+            '<td><input class="cell-input center cabin-pos" type="text"></td>' +
+            '<td><input class="cell-input cabin-name cabin-name-input" type="text"></td>' +
+            '<td><input class="cell-input center cabin-stn1" type="text"></td>' +
+            '<td><input class="cell-input center cabin-stn2" type="text"></td>' +
+            '<td><input class="cell-input note cabin-note" type="text"></td>';
           cabinBody.appendChild(tr);
         }
 
-        // Sector & Duty Log (4 sector pairs = 8 rows)
         sectorBody.innerHTML = "";
         for (let i = 0; i < SECTOR_ROWS; i++) {
           const altClass = i % 2 === 1 ? " sector-alt" : "";
-
           const topTr = document.createElement("tr");
           topTr.className = "sector-row-top" + altClass;
-          topTr.setAttribute("data-sector-idx", String(i));
-          const topFields = [
-            "center sec-mh", "center sec-dep", "center sec-arr",
-            "center sec-tdep", "center sec-tarr", "center sec-fdp",
-            "center sec-rest", "center sec-ac", "center sec-bay", "center sec-load"
-          ];
-          topFields.forEach((cls) => {
-            const td = document.createElement("td");
-            td.appendChild(makeCellInput(cls, ""));
-            topTr.appendChild(td);
-          });
+          topTr.dataset.sectorIdx = String(i);
+          topTr.innerHTML =
+            '<td><input class="cell-input center sec-mh" type="text"></td>' +
+            '<td><input class="cell-input center sec-dep" type="text"></td>' +
+            '<td><input class="cell-input center sec-arr" type="text"></td>' +
+            '<td><input class="cell-input center sec-tdep" type="text"></td>' +
+            '<td><input class="cell-input center sec-tarr" type="text"></td>' +
+            '<td><input class="cell-input center sec-fdp" type="text"></td>' +
+            '<td><input class="cell-input center sec-rest" type="text"></td>' +
+            '<td><input class="cell-input center sec-ac" type="text"></td>' +
+            '<td><input class="cell-input center sec-bay" type="text"></td>' +
+            '<td><input class="cell-input center sec-load" type="text"></td>';
 
           const botTr = document.createElement("tr");
           botTr.className = "sector-row-bot" + altClass;
-          botTr.setAttribute("data-sector-idx", String(i));
-
-          const tdBlank = document.createElement("td");
-          botTr.appendChild(tdBlank);
-
-          const tdNote = document.createElement("td");
-          tdNote.colSpan = 6;
-          tdNote.appendChild(makeCellInput("note sec-note-input", ""));
-          botTr.appendChild(tdNote);
-
-          const tdReg = document.createElement("td");
-          tdReg.appendChild(makeCellInput("center sec-ac-reg", ""));
-          botTr.appendChild(tdReg);
-
-          const tdBay2 = document.createElement("td");
-          tdBay2.appendChild(makeCellInput("center sec-bay2", ""));
-          botTr.appendChild(tdBay2);
-
-          const tdLoad2 = document.createElement("td");
-          tdLoad2.appendChild(makeCellInput("center sec-load2", ""));
-          botTr.appendChild(tdLoad2);
+          botTr.dataset.sectorIdx = String(i);
+          botTr.innerHTML =
+            '<td colspan="7"><input class="cell-input note sec-note-input" type="text" placeholder=""></td>' +
+            '<td><input class="cell-input center sec-acreg" type="text"></td>' +
+            '<td><input class="cell-input center sec-bay2" type="text"></td>' +
+            '<td><input class="cell-input center sec-load2" type="text"></td>';
 
           sectorBody.appendChild(topTr);
           sectorBody.appendChild(botTr);
@@ -1332,203 +1316,165 @@
       }
 
       /**
-       * Reads sector rows, updates PAX/Deadhead visual highlights, and returns
-       * active operating sectors that require Catering Checklists.
+       * Copies the Trip Reference value onto every generated Catering Checklist header.
+       */
+      function syncTripRefToChecklists() {
+        const val = fTripRef ? fTripRef.value : "";
+        cateringContainer.querySelectorAll(".catering-trip-val").forEach((el) => {
+          el.textContent = val;
+        });
+      }
+
+      /**
+       * Reads all 4 sector rows, toggles PAX styling dynamically, and returns active checklists.
        */
       function getActiveSectors() {
+        const allPopulated = [];
         const active = [];
-        let populatedCount = 0;
 
         for (let i = 0; i < SECTOR_ROWS; i++) {
           const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + i + '"]');
           const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + i + '"]');
           if (!topTr || !botTr) continue;
 
-          const mh = cleanCellText(topTr.querySelector(".sec-mh").value);
-          const dep = cleanCellText(topTr.querySelector(".sec-dep").value).toUpperCase();
-          const arr = cleanCellText(topTr.querySelector(".sec-arr").value).toUpperCase();
-          const tDep = cleanCellText(topTr.querySelector(".sec-tdep").value);
-          const ac = cleanCellText(topTr.querySelector(".sec-ac").value).toUpperCase();
-          const acReg = cleanCellText(botTr.querySelector(".sec-ac-reg").value).toUpperCase();
-          const note = cleanCellText(botTr.querySelector(".sec-note-input").value);
-          const hasRoute = Boolean(mh || dep || arr);
-          const isPax = isPaxNote(note);
+          const mh = topTr.querySelector(".sec-mh").value.trim();
+          const dep = topTr.querySelector(".sec-dep").value.trim().toUpperCase();
+          const arr = topTr.querySelector(".sec-arr").value.trim().toUpperCase();
+          const tDep = topTr.querySelector(".sec-tdep").value.trim();
+          const tArr = topTr.querySelector(".sec-tarr").value.trim();
+          const ac = topTr.querySelector(".sec-ac").value.trim().toUpperCase();
+          const acReg = botTr.querySelector(".sec-acreg").value.trim().toUpperCase();
+          const note = botTr.querySelector(".sec-note-input").value.trim();
 
-          topTr.classList.toggle("sector-pax", isPax);
-          botTr.classList.toggle("sector-pax", isPax);
+          const pax = isPaxNote(note);
+          topTr.classList.toggle("sector-pax", pax);
+          botTr.classList.toggle("sector-pax", pax);
 
-          if (hasRoute) {
-            populatedCount++;
-            if (!isPax) {
-              active.push({
-                key: "sec-" + i,
-                isDefault: false,
-                sectorNum: populatedCount,
-                mh,
-                dep,
-                arr,
-                tDep,
-                ac,
-                acReg
-              });
-            }
-          }
+          const hasData = Boolean(mh || dep || arr);
+          if (!hasData) continue;
+
+          const sectorObj = {
+            sectorIndex: i,
+            sectorKey: "sec-" + i,
+            mh,
+            dep,
+            arr,
+            tDep,
+            tArr,
+            ac,
+            acReg,
+            note,
+            isPax: pax
+          };
+          allPopulated.push(sectorObj);
+          if (!pax) active.push(sectorObj);
         }
 
-        // Keep one blank checklist sheet ready when the form has no sectors filled yet
-        if (!active.length) {
-          return [{
-            key: "default",
-            isDefault: true,
-            sectorNum: 1,
-            mh: "",
-            dep: "",
-            arr: "",
-            tDep: "",
-            ac: "",
-            acReg: ""
-          }];
-        }
-        return active;
+        return { allPopulated, active };
       }
 
       /**
-       * Mirrors the TRIP reference input into every generated Catering Checklist header.
+       * Generates a single Catering Checklist page bound to cateringState.
        */
-      function syncTripRefToChecklists() {
-        const val = cleanCellText(fTripRef ? fTripRef.value : "") || "\u2014";
-        cateringContainer.querySelectorAll(".cat-trip-ref").forEach((el) => {
-          el.textContent = val;
-        });
-      }
-
-      /**
-       * Builds one printable Catering Checklist sheet for a single active sector.
-       */
-      function createCateringSheet(sector, pageNum, totalPages, tripRef) {
-        if (!cateringState[sector.key]) {
-          cateringState[sector.key] = { items: {}, notes: "" };
-        }
-        const saved = cateringState[sector.key];
-
+      function createCateringSheet(sector, pageNum, totalPages, sectorDisplayNum) {
         const sheet = document.createElement("section");
         sheet.className = "paper-sheet catering-sheet";
-        sheet.setAttribute("data-sector-key", sector.key);
+        const stateKey = sector ? sector.sectorKey : "blank-0";
+        sheet.dataset.sectorKey = stateKey;
+
+        if (!cateringState[stateKey]) {
+          cateringState[stateKey] = { items: {}, notes: "" };
+        }
+        const saved = cateringState[stateKey];
 
         // Header
         const header = document.createElement("div");
         header.className = "form-header";
-
-        const titleWrap = document.createElement("div");
-        const h2 = document.createElement("h2");
-        h2.className = "form-title";
-        h2.textContent = "CATERING CHECKLIST";
-        const sub = document.createElement("div");
-        sub.className = "form-subtitle";
-        sub.textContent = "Malaysia Airlines (MH) \u2014 Galley & Uplift Check";
-        titleWrap.appendChild(h2);
-        titleWrap.appendChild(sub);
-
-        const tripWrap = document.createElement("div");
-        tripWrap.className = "text-xs font-bold text-[#6B705C] flex items-baseline gap-1 shrink-0 whitespace-nowrap";
-        const tripLbl = document.createElement("span");
-        tripLbl.textContent = "TRIP:";
-        const tripSpan = document.createElement("span");
-        tripSpan.className = "cat-trip-ref text-[#2b2e26]";
-        tripSpan.textContent = cleanCellText(tripRef) || "\u2014";
-        tripWrap.appendChild(tripLbl);
-        tripWrap.appendChild(tripSpan);
-
-        header.appendChild(titleWrap);
-        header.appendChild(tripWrap);
+        header.innerHTML =
+          '<div class="min-w-0">' +
+            '<h2 class="form-title">CATERING CHECKLIST</h2>' +
+            '<div class="form-subtitle">Malaysia Airlines (MH) &mdash; Galley &amp; Uplift Check</div>' +
+          '</div>' +
+          '<div class="text-xs font-bold text-[#6B705C] flex items-baseline gap-1 shrink-0 whitespace-nowrap">' +
+            '<span>TRIP:</span>' +
+            '<span class="catering-trip-val trip-input" style="display:inline-block;min-height:13px;"></span>' +
+          '</div>';
+        header.querySelector(".catering-trip-val").textContent = fTripRef ? fTripRef.value : "";
         sheet.appendChild(header);
 
-        // Sector info strip
-        const bar = document.createElement("div");
-        bar.className = "catering-sector-bar";
+        // Sector info strip when populated
+        if (sector) {
+          const bar = document.createElement("div");
+          bar.className = "catering-sector-bar";
+          const flightLabel = sector.mh ? "MH" + sector.mh.replace(/^MH/i, "") : "SECTOR " + sectorDisplayNum;
+          const routeLabel = sector.dep || sector.arr ? (sector.dep || "___") + " \u2192 " + (sector.arr || "___") : "";
+          const routeText = routeLabel ? flightLabel + " \u2022 " + routeLabel : flightLabel;
 
-        const pill = document.createElement("span");
-        pill.className = "catering-sector-pill";
-        pill.textContent = sector.isDefault ? "Sector" : "Sector " + sector.sectorNum;
+          const metaParts = [];
+          if (sector.tDep) metaParts.push("STD " + sector.tDep);
+          if (sector.ac || sector.acReg) {
+            metaParts.push("A/C " + [sector.ac, sector.acReg].filter(Boolean).join("/"));
+          }
 
-        const route = document.createElement("span");
-        route.className = "catering-sector-route";
-        const flightLabel = sector.mh
-          ? (/^MH/i.test(sector.mh) ? sector.mh.toUpperCase() : "MH" + sector.mh)
-          : "";
-        if (sector.isDefault) {
-          route.textContent = "Flight \u2022 Dep \u2192 Arr";
-        } else {
-          const routeText = (sector.dep || "\u2014") + " \u2192 " + (sector.arr || "\u2014");
-          route.textContent = flightLabel ? flightLabel + " \u2022 " + routeText : routeText;
+          bar.innerHTML =
+            '<span class="catering-sector-pill">SECTOR ' + sectorDisplayNum + '</span>' +
+            '<span class="catering-sector-route"></span>' +
+            '<span class="catering-sector-meta"></span>';
+          bar.querySelector(".catering-sector-route").textContent = routeText;
+          bar.querySelector(".catering-sector-meta").textContent = metaParts.join(" \u2022 ");
+          sheet.appendChild(bar);
         }
 
-        const meta = document.createElement("span");
-        meta.className = "catering-sector-meta";
-        const metaParts = [];
-        if (sector.tDep) metaParts.push("STD " + sector.tDep);
-        if (sector.ac || sector.acReg) {
-          metaParts.push("A/C " + [sector.ac, sector.acReg].filter(Boolean).join("/"));
-        }
-        meta.textContent = metaParts.join(" \u2022 ");
-
-        bar.appendChild(pill);
-        bar.appendChild(route);
-        if (metaParts.length) bar.appendChild(meta);
-        sheet.appendChild(bar);
-
-        // Catering item checklist table (wider 36% Item column to accommodate CONDIMENTS)
+        // Checklist table (wider 36% Item column to accommodate CONDIMENTS on one line)
         const table = document.createElement("table");
         table.className = "form-table catering-table";
-        table.style.marginBottom = "6px";
+        table.innerHTML =
+          '<colgroup>' +
+            '<col style="width:36%;">' +
+            '<col style="width:27%;">' +
+            '<col style="width:27%;">' +
+            '<col style="width:10%;">' +
+          '</colgroup>' +
+          '<thead>' +
+            '<tr>' +
+              '<th>Item</th>' +
+              '<th style="text-align:center;">First</th>' +
+              '<th style="text-align:center;">Second</th>' +
+              '<th style="text-align:center;">&#10003;</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody></tbody>';
 
-        const thead = document.createElement("thead");
-        const headTr = document.createElement("tr");
-        [
-          { label: "Item", width: "36%", align: "left" },
-          { label: "First", width: "27%", align: "center" },
-          { label: "Second", width: "27%", align: "center" },
-          { label: "\u2713", width: "10%", align: "center" }
-        ].forEach((col) => {
-          const th = document.createElement("th");
-          th.style.width = col.width;
-          th.style.textAlign = col.align;
-          th.textContent = col.label;
-          headTr.appendChild(th);
-        });
-        thead.appendChild(headTr);
-        table.appendChild(thead);
-
-        const tbody = document.createElement("tbody");
+        const tbody = table.querySelector("tbody");
         let currentParent = "";
 
         CATERING_ITEMS.forEach((item, idx) => {
+          const tr = document.createElement("tr");
+
           if (item.isSpacer) {
-            const spTr = document.createElement("tr");
-            spTr.className = "catering-spacer-row";
-            const spTd = document.createElement("td");
-            spTd.colSpan = 4;
-            spTd.innerHTML = "&nbsp;";
-            spTr.appendChild(spTd);
-            tbody.appendChild(spTr);
+            currentParent = "";
+            tr.className = "catering-spacer-row";
+            tr.innerHTML = '<td colspan="4">&nbsp;</td>';
+            tbody.appendChild(tr);
             return;
           }
 
           const nextItem = CATERING_ITEMS[idx + 1];
-          const isParent = Boolean(nextItem && nextItem.isSub);
+          const isParentOfSub = Boolean(!item.isSub && nextItem && nextItem.isSub);
           if (!item.isSub) currentParent = item.label;
-          const itemKey = item.isSub ? currentParent + " - " + item.label : item.label;
 
+          const itemKey = item.isSub && currentParent ? currentParent + " - " + item.label : item.label;
           if (!saved.items[itemKey]) {
             saved.items[itemKey] = { first: "", second: "", checked: false };
           }
           const itemState = saved.items[itemKey];
 
-          const tr = document.createElement("tr");
-          if (isParent) tr.classList.add("catering-parent-row");
-          if (item.isSub) tr.classList.add("catering-sub-row");
+          if (item.isSub) {
+            tr.className = "catering-sub-row";
+          } else if (isParentOfSub) {
+            tr.className = "catering-parent-row";
+          }
 
-          // Item label cell (with aligned branch arrow for sub-rows)
           const tdLabel = document.createElement("td");
           if (item.isSub) {
             tdLabel.className = "catering-sub-label";
@@ -1544,101 +1490,112 @@
             tdLabel.className = "catering-item-label";
             tdLabel.textContent = item.label;
           }
-          tr.appendChild(tdLabel);
 
-          // First & Second count inputs
           const tdFirst = document.createElement("td");
-          const inpFirst = makeCellInput("center", itemState.first);
-          inpFirst.addEventListener("input", () => { itemState.first = inpFirst.value; });
+          const inpFirst = document.createElement("input");
+          inpFirst.type = "text";
+          inpFirst.className = "cell-input center";
+          inpFirst.value = itemState.first || "";
+          inpFirst.addEventListener("input", () => {
+            itemState.first = inpFirst.value;
+          });
           tdFirst.appendChild(inpFirst);
-          tr.appendChild(tdFirst);
 
           const tdSecond = document.createElement("td");
-          const inpSecond = makeCellInput("center", itemState.second);
-          inpSecond.addEventListener("input", () => { itemState.second = inpSecond.value; });
+          const inpSecond = document.createElement("input");
+          inpSecond.type = "text";
+          inpSecond.className = "cell-input center";
+          inpSecond.value = itemState.second || "";
+          inpSecond.addEventListener("input", () => {
+            itemState.second = inpSecond.value;
+          });
           tdSecond.appendChild(inpSecond);
-          tr.appendChild(tdSecond);
 
-          // Checkmark column
-          const tdChk = document.createElement("td");
-          tdChk.style.textAlign = "center";
+          const tdCheck = document.createElement("td");
+          tdCheck.style.textAlign = "center";
           const chk = document.createElement("input");
           chk.type = "checkbox";
           chk.className = "catering-check";
           chk.checked = Boolean(itemState.checked);
           chk.setAttribute("aria-label", itemKey + " checked");
-          chk.addEventListener("change", () => { itemState.checked = chk.checked; });
-          tdChk.appendChild(chk);
-          tr.appendChild(tdChk);
+          chk.addEventListener("change", () => {
+            itemState.checked = chk.checked;
+          });
+          tdCheck.appendChild(chk);
 
+          tr.appendChild(tdLabel);
+          tr.appendChild(tdFirst);
+          tr.appendChild(tdSecond);
+          tr.appendChild(tdCheck);
           tbody.appendChild(tr);
         });
 
-        table.appendChild(tbody);
         sheet.appendChild(table);
 
-        // Catering remarks / discrepancies box
-        const remarksTable = document.createElement("table");
-        remarksTable.className = "form-table";
-        const rThead = document.createElement("thead");
-        const rHeadTr = document.createElement("tr");
-        const rTh = document.createElement("th");
-        rTh.textContent = "Catering Remarks / Discrepancies";
-        rHeadTr.appendChild(rTh);
-        rThead.appendChild(rHeadTr);
-        remarksTable.appendChild(rThead);
-        sheet.appendChild(remarksTable);
+        // Remarks box
+        const remarksWrap = document.createElement("div");
+        remarksWrap.style.marginTop = "8px";
+        const remarksTitle = document.createElement("div");
+        remarksTitle.style.background = "#6B705C";
+        remarksTitle.style.color = "#ffffff";
+        remarksTitle.style.fontWeight = "700";
+        remarksTitle.style.fontSize = "7.5pt";
+        remarksTitle.style.letterSpacing = "0.04em";
+        remarksTitle.style.padding = "3px 6px";
+        remarksTitle.style.textTransform = "uppercase";
+        remarksTitle.textContent = "Catering Remarks / Discrepancies";
 
         const ta = document.createElement("textarea");
         ta.className = "catering-notes";
-        ta.style.borderTop = "none";
         ta.value = saved.notes || "";
-        ta.addEventListener("input", () => { saved.notes = ta.value; });
-        sheet.appendChild(ta);
+        ta.addEventListener("input", () => {
+          saved.notes = ta.value;
+        });
+
+        remarksWrap.appendChild(remarksTitle);
+        remarksWrap.appendChild(ta);
+        sheet.appendChild(remarksWrap);
 
         // Footer
         const footer = document.createElement("div");
         footer.className = "form-footer";
-        const fLeft = document.createElement("span");
-        fLeft.textContent = "Catering Checklist \u2022 2357971";
-        const fRight = document.createElement("span");
-        fRight.textContent = "Page " + pageNum + " of " + totalPages;
-        footer.appendChild(fLeft);
-        footer.appendChild(fRight);
+        footer.innerHTML =
+          '<span>Catering Checklist &bull; 2357971</span>' +
+          '<span>Page ' + pageNum + ' of ' + totalPages + '</span>';
         sheet.appendChild(footer);
 
         return sheet;
       }
 
       /**
-       * Rebuilds Catering Checklist sheets cleanly to match active non-PAX sectors.
+       * Synchronizes dynamically generated Catering Checklist pages with active non-PAX sectors.
        */
-      function syncCateringChecklists(opts) {
-        if (opts && opts.resetState) {
+      function syncCateringChecklists(options) {
+        if (options && options.reset) {
           cateringState = {};
         }
-        const activeSectors = getActiveSectors();
-        const totalPages = 1 + activeSectors.length;
-        const tripRef = fTripRef ? fTripRef.value : "";
+        const { allPopulated, active } = getActiveSectors();
+        cateringContainer.innerHTML = "";
+
+        // Show 1 blank checklist when the form is completely empty; otherwise 1 per active non-PAX sector
+        const renderList = allPopulated.length === 0 ? [null] : active;
+        const totalPages = 1 + renderList.length;
+
+        renderList.forEach((sec, idx) => {
+          const displayNum = sec ? sec.sectorIndex + 1 : 1;
+          cateringContainer.appendChild(createCateringSheet(sec, 2 + idx, totalPages, displayNum));
+        });
 
         if (p1FooterCount) {
           p1FooterCount.textContent = "Page 1 of " + totalPages + " \u2022 24-Hour Time Format";
         }
-
-        cateringContainer.innerHTML = "";
-        activeSectors.forEach((sector, idx) => {
-          const sheet = createCateringSheet(sector, idx + 2, totalPages, tripRef);
-          cateringContainer.appendChild(sheet);
-        });
       }
 
       /**
-       * Populates every form field, crew row, sector row, and Catering Checklist sheet.
+       * Populates the entire form cleanly from parsed PDF data (or blanks when passed {}).
        */
-      function populateForm(data, opts) {
+      function populateForm(data) {
         const d = data || {};
-        const options = opts || {};
-
         buildEmptyRows();
 
         fTripRef.value = d.tripRef || "";
@@ -1649,35 +1606,25 @@
         fStn1.value = d.stn1 || "";
         fStn2.value = d.stn2 || "";
 
-        // Populate Tech Crew rows
         const techRows = techBody.querySelectorAll("tr");
-        (d.techCrew || []).slice(0, TECH_ROWS).forEach((member, idx) => {
-          const tr = techRows[idx];
-          if (!tr) return;
-          tr.querySelector(".tech-rank").value = member.rank || "";
-          tr.querySelector(".tech-name").value = member.name || "";
-          tr.classList.toggle("self-row", Boolean(member.isSelf));
+        (d.techCrew || []).slice(0, TECH_ROWS).forEach((member, i) => {
+          techRows[i].querySelector(".tech-rank").value = member.rank || "";
+          techRows[i].querySelector(".tech-name").value = member.name || "";
+          if (member.isSelf) techRows[i].classList.add("self-row");
         });
 
-        // Populate Cabin Crew rows
         const cabinRows = cabinBody.querySelectorAll("tr");
-        (d.cabinCrew || []).slice(0, CABIN_ROWS).forEach((member, idx) => {
-          const tr = cabinRows[idx];
-          if (!tr) return;
-          tr.querySelector(".cabin-pos").value = member.rank || "";
-          tr.querySelector(".cabin-name").value = member.name || "";
-          tr.querySelector(".cabin-stn1").value = member.stn1 || "";
-          tr.querySelector(".cabin-stn2").value = member.stn2 || "";
-          tr.querySelector(".cabin-note").value = member.notes || "";
-          tr.classList.toggle("self-row", Boolean(member.isSelf));
+        (d.cabinCrew || []).slice(0, CABIN_ROWS).forEach((member, i) => {
+          cabinRows[i].querySelector(".cabin-pos").value = member.rank || "";
+          cabinRows[i].querySelector(".cabin-name").value = member.name || "";
+          cabinRows[i].querySelector(".cabin-note").value = member.notes || "";
+          if (member.isSelf) cabinRows[i].classList.add("self-row");
         });
 
-        // Populate Sector & Duty Log pairs
-        (d.sectors || []).slice(0, SECTOR_ROWS).forEach((sec, idx) => {
-          const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + idx + '"]');
-          const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + idx + '"]');
+        (d.sectors || []).slice(0, SECTOR_ROWS).forEach((sec, i) => {
+          const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + i + '"]');
+          const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + i + '"]');
           if (!topTr || !botTr) return;
-
           topTr.querySelector(".sec-mh").value = sec.mh || "";
           topTr.querySelector(".sec-dep").value = sec.dep || "";
           topTr.querySelector(".sec-arr").value = sec.arr || "";
@@ -1688,44 +1635,45 @@
           topTr.querySelector(".sec-ac").value = sec.ac || "";
           topTr.querySelector(".sec-bay").value = sec.bay || "";
           topTr.querySelector(".sec-load").value = sec.load || "";
-
           botTr.querySelector(".sec-note-input").value = sec.note || "";
-          botTr.querySelector(".sec-ac-reg").value = sec.acReg || "";
+          botTr.querySelector(".sec-acreg").value = sec.acReg || "";
           botTr.querySelector(".sec-bay2").value = sec.bay2 || "";
           botTr.querySelector(".sec-load2").value = sec.load2 || "";
         });
 
-        if (options.cateringState) {
-          cateringState = JSON.parse(JSON.stringify(options.cateringState));
-          syncCateringChecklists({ resetState: false });
-        } else {
-          syncCateringChecklists({ resetState: !options.preserveCatering });
-        }
-        syncTripRefToChecklists();
+        syncCateringChecklists({ reset: true });
+        clearPendingShare();
       }
 
       /**
-       * Captures the current form state so Clear offers a safe one-tap Undo.
+       * Captures the current form and Catering Checklist state for safe one-tap Undo.
        */
       function captureFormSnapshot() {
-        const techCrew = Array.from(techBody.querySelectorAll("tr")).map((tr) => ({
-          rank: tr.querySelector(".tech-rank").value,
-          name: tr.querySelector(".tech-name").value,
-          isSelf: tr.classList.contains("self-row")
-        }));
-        const cabinCrew = Array.from(cabinBody.querySelectorAll("tr")).map((tr) => ({
-          rank: tr.querySelector(".cabin-pos").value,
-          name: tr.querySelector(".cabin-name").value,
-          stn1: tr.querySelector(".cabin-stn1").value,
-          stn2: tr.querySelector(".cabin-stn2").value,
-          notes: tr.querySelector(".cabin-note").value,
-          isSelf: tr.classList.contains("self-row")
-        }));
+        const techCrew = [];
+        techBody.querySelectorAll("tr").forEach((tr) => {
+          techCrew.push({
+            rank: tr.querySelector(".tech-rank").value,
+            name: tr.querySelector(".tech-name").value,
+            isSelf: tr.classList.contains("self-row")
+          });
+        });
+
+        const cabinCrew = [];
+        cabinBody.querySelectorAll("tr").forEach((tr) => {
+          cabinCrew.push({
+            rank: tr.querySelector(".cabin-pos").value,
+            name: tr.querySelector(".cabin-name").value,
+            stn1: tr.querySelector(".cabin-stn1").value,
+            stn2: tr.querySelector(".cabin-stn2").value,
+            notes: tr.querySelector(".cabin-note").value,
+            isSelf: tr.classList.contains("self-row")
+          });
+        });
+
         const sectors = [];
         for (let i = 0; i < SECTOR_ROWS; i++) {
           const topTr = sectorBody.querySelector('tr.sector-row-top[data-sector-idx="' + i + '"]');
           const botTr = sectorBody.querySelector('tr.sector-row-bot[data-sector-idx="' + i + '"]');
-          if (!topTr || !botTr) continue;
           sectors.push({
             mh: topTr.querySelector(".sec-mh").value,
             dep: topTr.querySelector(".sec-dep").value,
@@ -1738,11 +1686,12 @@
             bay: topTr.querySelector(".sec-bay").value,
             load: topTr.querySelector(".sec-load").value,
             note: botTr.querySelector(".sec-note-input").value,
-            acReg: botTr.querySelector(".sec-ac-reg").value,
+            acReg: botTr.querySelector(".sec-acreg").value,
             bay2: botTr.querySelector(".sec-bay2").value,
             load2: botTr.querySelector(".sec-load2").value
           });
         }
+
         return {
           tripRef: fTripRef.value,
           day: fDay.value,
@@ -1759,106 +1708,170 @@
       }
 
       /**
-       * Clears all form fields (retaining paper layout settings) with an inline Undo link.
+       * Clears all editable fields (keeping layout preference) and offers a safe one-tap Undo.
        */
       function clearForm() {
         lastClearedSnapshot = captureFormSnapshot();
-        clearPendingShare();
         populateForm({});
 
-        statusText.textContent = "Form cleared.";
-        const undoBtn = document.createElement("button");
-        undoBtn.type = "button";
-        undoBtn.className = "ml-1.5 underline font-bold text-[#6B705C] hover:text-[#2b2e26] cursor-pointer";
-        undoBtn.textContent = "Undo";
-        undoBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (!lastClearedSnapshot) return;
-          const snap = lastClearedSnapshot;
-          lastClearedSnapshot = null;
-          populateForm(snap, { cateringState: snap.cateringState });
-          statusText.textContent = "Restored cleared form.";
-        });
-        statusText.appendChild(undoBtn);
+        statusText.innerHTML =
+          'Form cleared. <button id="btnUndoClear" type="button" class="underline font-bold text-[#6B705C] hover:text-[#2b2e26] cursor-pointer ml-1">Undo</button>';
+        const undoBtn = document.getElementById("btnUndoClear");
+        if (undoBtn) {
+          undoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!lastClearedSnapshot) return;
+            const snap = lastClearedSnapshot;
+            lastClearedSnapshot = null;
+
+            populateForm(snap);
+            const cabinRows = cabinBody.querySelectorAll("tr");
+            (snap.cabinCrew || []).slice(0, CABIN_ROWS).forEach((m, i) => {
+              cabinRows[i].querySelector(".cabin-stn1").value = m.stn1 || "";
+              cabinRows[i].querySelector(".cabin-stn2").value = m.stn2 || "";
+            });
+            cateringState = snap.cateringState || {};
+            syncCateringChecklists({ reset: false });
+            statusText.textContent = "Restored previous form data.";
+          });
+        }
       }
 
       // ------------------------------------------------------------------
-      // PDF Text Extraction & Geometry Helpers
+      // PDF Vector Line & Text Extraction + iFlight Parser
       // ------------------------------------------------------------------
 
       /**
-       * Groups PDF text tokens sitting on the same horizontal row within yTolerance.
+       * Extracts horizontal table borders and row-box edges from the PDF vector
+       * operator list (ignoring clipping paths) in viewport coordinates.
        */
-      function groupItemsIntoLines(items, yTolerance) {
-        const tol = typeof yTolerance === "number" ? yTolerance : 3.5;
-        const sorted = (items || []).slice().sort((a, b) => a.y - b.y || a.x - b.x);
-        const lines = [];
+      async function extractHorizontalLinesFromPage(page, viewport) {
+        try {
+          if (typeof page.getOperatorList !== "function" || typeof pdfjsLib === "undefined" || !pdfjsLib.OPS) {
+            return [];
+          }
+          const OPS = pdfjsLib.OPS;
+          const opList = await page.getOperatorList();
+          const fnArray = opList.fnArray || [];
+          const argsArray = opList.argsArray || [];
+          let ctm = viewport && viewport.transform ? viewport.transform.slice() : [1, 0, 0, 1, 0, 0];
+          const stack = [];
+          const lines = [];
+          let pending = [];
 
-        sorted.forEach((it) => {
-          let target = null;
-          let bestDist = Infinity;
-          for (let i = lines.length - 1; i >= 0; i--) {
-            const dist = Math.abs(lines[i].y - it.y);
-            if (dist <= tol && dist < bestDist) {
-              target = lines[i];
-              bestDist = dist;
+          const paintOps = new Set(
+            [
+              OPS.stroke,
+              OPS.closeStroke,
+              OPS.fill,
+              OPS.eoFill,
+              OPS.fillStroke,
+              OPS.eoFillStroke,
+              OPS.closeFillStroke,
+              OPS.closeEOFillStroke
+            ].filter((v) => typeof v === "number")
+          );
+
+          const transformPt = (m, x, y) => [
+            m[0] * x + m[2] * y + m[4],
+            m[1] * x + m[3] * y + m[5]
+          ];
+
+          for (let i = 0; i < fnArray.length; i++) {
+            const fn = fnArray[i];
+            const args = argsArray[i];
+
+            if (fn === OPS.save) {
+              stack.push(ctm.slice());
+            } else if (fn === OPS.restore) {
+              if (stack.length) ctm = stack.pop();
+            } else if (fn === OPS.transform) {
+              if (Array.isArray(args) && args.length >= 6 && pdfjsLib.Util && typeof pdfjsLib.Util.transform === "function") {
+                ctm = pdfjsLib.Util.transform(ctm, args);
+              }
+            } else if (fn === OPS.constructPath) {
+              if (!Array.isArray(args) || !Array.isArray(args[0]) || !Array.isArray(args[1])) continue;
+              const ops = args[0];
+              const coords = args[1];
+              let cIdx = 0;
+              let cur = null;
+              let start = null;
+
+              for (let j = 0; j < ops.length; j++) {
+                const op = ops[j];
+                if (op === OPS.moveTo && cIdx + 1 < coords.length) {
+                  cur = transformPt(ctm, coords[cIdx], coords[cIdx + 1]);
+                  start = cur;
+                  cIdx += 2;
+                } else if (op === OPS.lineTo && cIdx + 1 < coords.length) {
+                  const nxt = transformPt(ctm, coords[cIdx], coords[cIdx + 1]);
+                  if (cur && Math.abs(nxt[1] - cur[1]) <= 1.5 && Math.abs(nxt[0] - cur[0]) >= 35) {
+                    pending.push({
+                      y: (cur[1] + nxt[1]) / 2,
+                      x1: Math.min(cur[0], nxt[0]),
+                      x2: Math.max(cur[0], nxt[0])
+                    });
+                  }
+                  cur = nxt;
+                  cIdx += 2;
+                } else if (op === OPS.curveTo && cIdx + 5 < coords.length) {
+                  cur = transformPt(ctm, coords[cIdx + 4], coords[cIdx + 5]);
+                  cIdx += 6;
+                } else if ((op === OPS.curveTo2 || op === OPS.curveTo3) && cIdx + 3 < coords.length) {
+                  cur = transformPt(ctm, coords[cIdx + 2], coords[cIdx + 3]);
+                  cIdx += 4;
+                } else if (op === OPS.closePath) {
+                  if (cur && start && Math.abs(start[1] - cur[1]) <= 1.5 && Math.abs(start[0] - cur[0]) >= 35) {
+                    pending.push({
+                      y: (cur[1] + start[1]) / 2,
+                      x1: Math.min(cur[0], start[0]),
+                      x2: Math.max(cur[0], start[0])
+                    });
+                  }
+                  cur = start;
+                } else if (op === OPS.rectangle && cIdx + 3 < coords.length) {
+                  const rx = coords[cIdx];
+                  const ry = coords[cIdx + 1];
+                  const rw0 = coords[cIdx + 2];
+                  const rh0 = coords[cIdx + 3];
+                  const p1 = transformPt(ctm, rx, ry);
+                  const p2 = transformPt(ctm, rx + rw0, ry);
+                  const p3 = transformPt(ctm, rx, ry + rh0);
+                  const p4 = transformPt(ctm, rx + rw0, ry + rh0);
+                  const rx1 = Math.min(p1[0], p2[0], p3[0], p4[0]);
+                  const rx2 = Math.max(p1[0], p2[0], p3[0], p4[0]);
+                  const ry1 = Math.min(p1[1], p2[1], p3[1], p4[1]);
+                  const ry2 = Math.max(p1[1], p2[1], p3[1], p4[1]);
+                  const rw = rx2 - rx1;
+                  const rh = ry2 - ry1;
+
+                  if (rw >= 35 && rh <= 2.5) {
+                    pending.push({ y: (ry1 + ry2) / 2, x1: rx1, x2: rx2 });
+                  } else if (rw >= 35 && rh > 2.5 && rh <= 120) {
+                    pending.push({ y: ry1, x1: rx1, x2: rx2 });
+                    pending.push({ y: ry2, x1: rx1, x2: rx2 });
+                  }
+                  cIdx += 4;
+                }
+              }
+            } else if (paintOps.has(fn)) {
+              if (pending.length) {
+                for (let p = 0; p < pending.length; p++) lines.push(pending[p]);
+                pending = [];
+              }
+            } else if (fn === OPS.endPath) {
+              pending = [];
             }
-            if (it.y - lines[i].y > tol * 2) break;
           }
-          if (!target) {
-            lines.push({ y: it.y, items: [it] });
-          } else {
-            const n = target.items.length;
-            target.y = (target.y * n + it.y) / (n + 1);
-            target.items.push(it);
-          }
-        });
 
-        lines.sort((a, b) => a.y - b.y);
-        lines.forEach((line) => {
-          line.items.sort((a, b) => a.x - b.x);
-          line.text = cleanCellText(line.items.map((it) => it.text).join(" "));
-        });
-        return lines;
+          return lines;
+        } catch (_) {
+          return [];
+        }
       }
 
       /**
-       * Merges split flight-code tokens such as "MH" followed closely by "158".
-       */
-      function mergeFlightTokens(items) {
-        const lines = groupItemsIntoLines(items, 3.0);
-        const merged = [];
-        lines.forEach((line) => {
-          const arr = line.items;
-          for (let i = 0; i < arr.length; i++) {
-            const cur = arr[i];
-            const next = arr[i + 1];
-            if (
-              next &&
-              /^MH$/i.test(cur.text) &&
-              /^\d{2,4}$/.test(next.text) &&
-              next.x - cur.right < 18
-            ) {
-              const right = Math.max(cur.right, next.right);
-              merged.push({
-                text: "MH" + next.text,
-                x: cur.x,
-                y: cur.y,
-                w: right - cur.x,
-                h: Math.max(cur.h || 0, next.h || 0),
-                right
-              });
-              i++;
-            } else {
-              merged.push(cur);
-            }
-          }
-        });
-        return merged.sort((a, b) => a.y - b.y || a.x - b.x);
-      }
-
-      /**
-       * Extracts positioned text tokens for every page of a PDF using PDF.js.
+       * Extracts positioned text tokens and horizontal table borders for every PDF page.
        */
       async function extractPdfPages(arrayBuffer) {
         if (typeof pdfjsLib === "undefined" || typeof pdfjsLib.getDocument !== "function") {
@@ -1890,11 +1903,14 @@
             items.push({ text, x, y, w, h, right: x + w });
           });
 
+          const hLines = await extractHorizontalLinesFromPage(page, viewport);
+
           pages.push({
             pageNum: p,
             width: viewport.width,
             height: viewport.height,
-            items
+            items,
+            hLines
           });
         }
 
@@ -1988,7 +2004,6 @@
         const p1 = pages[0];
         const lines = groupItemsIntoLines(splitCompositeTokens(p1.items), 4);
 
-        // Locate sector header & ending boundary (Inbound / Outbound / Pairing / footer)
         let headerIdx = -1;
         let endY = p1.height;
         const colBounds = {};
@@ -2040,7 +2055,6 @@
           const firstTok = merged[0] ? merged[0].text : "";
 
           if (!dateRx.test(firstTok)) {
-            // Append wrapped hotel text to previous sector without absorbing trip refs
             if (sectors.length && line.items.length) {
               const lastSec = sectors[sectors.length - 1];
               const maybeHotel = merged
@@ -2090,7 +2104,6 @@
               wt = txt.toUpperCase();
               continue;
             }
-            // Capture Dep / Arr airport codes + scheduled times (joining split "(+1)" tokens)
             if (!dep && /^[A-Z]{3}$/.test(txt) && !acsRx.test(txt) && !ALL_KNOWN_RANKS.has(txt.toUpperCase())) {
               dep = txt;
               continue;
@@ -2119,7 +2132,6 @@
 
             if (!foundArrTime) continue;
 
-            // Assign tail time fields using header center X anchors when present
             if (timeRx.test(txt)) {
               let fullTime = txt;
               if (merged[j + 1] && dayOffsetRx.test(merged[j + 1].text)) {
@@ -2152,7 +2164,6 @@
 
             if (foundAcs && !acReg) {
               const beforeHotel = colBounds.hotelStartX === undefined || tok.x < colBounds.hotelStartX;
-              // Require at least one letter so numeric placeholders like "002"/"003" are skipped
               if (/^(?:9M-[A-Z]{3}|(?=.*[A-Z])[A-Z0-9]{2,4})$/i.test(txt) && beforeHotel) {
                 acReg = txt.toUpperCase();
                 continue;
@@ -2167,7 +2178,6 @@
             }
           }
 
-          // Token-order fallback if X-coordinates weren't available for time columns
           if (postArrTimes.length) {
             if (postArrTimes.length >= 4) {
               gt = postArrTimes[0];
@@ -2206,7 +2216,6 @@
           });
         }
 
-        // Format sector notes cleanly (auto-label PS / DH / TVL sectors as PAX / Deadhead)
         sectors.forEach((sec) => {
           const isPax = /^(PS|DH|TVL|DDH|POS)$/i.test(sec.wt);
           if (isPax) {
@@ -2258,8 +2267,7 @@
       }
 
       /**
-       * Locates actual crew table header bands using ID/Name/Rank/Arrives/Departs tokens
-       * so stacked layouts are never sliced in half when "Inbound" & "Outbound" labels share a band.
+       * Locates actual crew table header bands using ID/Name/Rank/Arrives/Departs tokens.
        */
       function findCrewTableHeaders(page, lines, markers) {
         const headerBands = [];
@@ -2350,8 +2358,7 @@
       }
 
       /**
-       * Detects Inbound, Outbound, and Crew On My Pairing zones across all pages,
-       * anchoring strictly on table header geometry for both stacked and side-by-side layouts.
+       * Detects Inbound, Outbound, and Crew On My Pairing zones across all pages.
        */
       function detectCrewZones(pages) {
         const zones = [];
@@ -2384,8 +2391,12 @@
           const contentBottom = footerMarker ? footerMarker.y - 2 : page.height;
           const nonFooter = markers.filter((m) => m.type !== "footer").sort((a, b) => a.y - b.y || a.x - b.x);
           const headerBands = findCrewTableHeaders(page, lines, markers);
+          const pageHLines = Array.isArray(page.hLines) ? page.hLines : [];
+          const sliceHLines = (yMin, yMax, xMin, xMax) =>
+            pageHLines.filter(
+              (h) => h.y >= yMin - 4 && h.y <= yMax + 4 && h.x2 > xMin && h.x1 < xMax
+            );
 
-          // Check continuation rows appearing above the first header/marker on page 2+
           if (page.pageNum > 1 && carryZoneType && carryBounds) {
             const firstAnchorY = Math.min(
               headerBands.length ? headerBands[0].y - 2 : contentBottom,
@@ -2399,20 +2410,19 @@
                 zones.push({
                   type: carryZoneType,
                   items: contItems,
-                  cols: lastActiveCols[carryZoneType] || null
+                  cols: lastActiveCols[carryZoneType] || null,
+                  hLines: sliceHLines(16, firstAnchorY, carryBounds.xMin, carryBounds.xMax)
                 });
               }
             }
           }
 
-          // Primary path: slice directly from detected table header bands
           if (headerBands.length) {
             for (let b = 0; b < headerBands.length; b++) {
               const band = headerBands[b];
               const nextBand = headerBands[b + 1];
               let yEnd = nextBand ? nextBand.y - 2 : contentBottom;
 
-              // Stop before a section title sitting between this band and the next
               const midMarker = nonFooter.find((m) => m.y > band.y + 12 && m.y < yEnd);
               if (midMarker) yEnd = midMarker.y - 2;
 
@@ -2420,7 +2430,6 @@
                 const leftTbl = band.tables[0];
                 const rightTbl = band.tables[1];
 
-                // Refine splitX against actual flight codes in the right table's Item column
                 const rightItemFlights = page.items.filter(
                   (it) =>
                     it.y > band.y + 4 &&
@@ -2439,8 +2448,18 @@
                 lastActiveCols[leftTbl.type] = leftTbl.cols;
                 lastActiveCols[rightTbl.type] = rightTbl.cols;
 
-                zones.push({ type: leftTbl.type, items: leftItems, cols: leftTbl.cols });
-                zones.push({ type: rightTbl.type, items: rightItems, cols: rightTbl.cols });
+                zones.push({
+                  type: leftTbl.type,
+                  items: leftItems,
+                  cols: leftTbl.cols,
+                  hLines: sliceHLines(band.y - 2, yEnd, 0, splitX)
+                });
+                zones.push({
+                  type: rightTbl.type,
+                  items: rightItems,
+                  cols: rightTbl.cols,
+                  hLines: sliceHLines(band.y - 2, yEnd, splitX, page.width)
+                });
 
                 if (b === headerBands.length - 1) {
                   carryZoneType = null;
@@ -2450,7 +2469,12 @@
                 const tbl = band.tables[0];
                 const zItems = page.items.filter((it) => it.y >= band.y - 2 && it.y < yEnd);
                 lastActiveCols[tbl.type] = tbl.cols;
-                zones.push({ type: tbl.type, items: zItems, cols: tbl.cols });
+                zones.push({
+                  type: tbl.type,
+                  items: zItems,
+                  cols: tbl.cols,
+                  hLines: sliceHLines(band.y - 2, yEnd, 0, page.width)
+                });
 
                 if (b === headerBands.length - 1) {
                   carryZoneType = tbl.type;
@@ -2461,7 +2485,6 @@
             return;
           }
 
-          // Fallback when table headers lack standard ID/Name/Rank text
           if (!nonFooter.length) return;
           const inM = nonFooter.find((m) => m.type === "inbound");
           const outM = nonFooter.find((m) => m.type === "outbound");
@@ -2473,11 +2496,26 @@
             const splitX = page.width * 0.5;
             const leftItems = page.items.filter((it) => it.y >= topY && it.y < splitBottom && it.x < splitX);
             const rightItems = page.items.filter((it) => it.y >= topY && it.y < splitBottom && it.x >= splitX);
-            zones.push({ type: "inbound", items: leftItems, cols: lastActiveCols.inbound || null });
-            zones.push({ type: "outbound", items: rightItems, cols: lastActiveCols.outbound || null });
+            zones.push({
+              type: "inbound",
+              items: leftItems,
+              cols: lastActiveCols.inbound || null,
+              hLines: sliceHLines(topY, splitBottom, 0, splitX)
+            });
+            zones.push({
+              type: "outbound",
+              items: rightItems,
+              cols: lastActiveCols.outbound || null,
+              hLines: sliceHLines(topY, splitBottom, splitX, page.width)
+            });
             if (pairM) {
               const pairItems = page.items.filter((it) => it.y >= pairM.y + 4 && it.y < contentBottom);
-              zones.push({ type: "pairing", items: pairItems, cols: lastActiveCols.pairing || null });
+              zones.push({
+                type: "pairing",
+                items: pairItems,
+                cols: lastActiveCols.pairing || null,
+                hLines: sliceHLines(pairM.y + 4, contentBottom, 0, page.width)
+              });
               carryZoneType = "pairing";
               carryBounds = { xMin: 0, xMax: page.width };
             }
@@ -2490,7 +2528,12 @@
             const yStart = cur.y + 4;
             const yEnd = next ? next.y - 2 : contentBottom;
             const zItems = page.items.filter((it) => it.y >= yStart && it.y < yEnd);
-            zones.push({ type: cur.type, items: zItems, cols: lastActiveCols[cur.type] || null });
+            zones.push({
+              type: cur.type,
+              items: zItems,
+              cols: lastActiveCols[cur.type] || null,
+              hLines: sliceHLines(yStart, yEnd, 0, page.width)
+            });
             if (i === nonFooter.length - 1) {
               carryZoneType = cur.type;
               carryBounds = { xMin: 0, xMax: page.width };
@@ -2502,66 +2545,172 @@
       }
 
       /**
-       * Extracts crew records from one zone anchored strictly on every 5–8 digit staff ID.
-       * Auto-detects top/middle/bottom vertical alignment so multi-line wrapped names
-       * never bleed into adjacent crew rows.
+       * Validates real horizontal PDF row borders against the staff ID anchors.
        */
-      function extractCrewFromZone(rawItems, zoneType, savedCols) {
-        if (!rawItems || !rawItems.length) return [];
-        const lines = groupItemsIntoLines(rawItems, 3.5);
-        const cols = detectColumnsFromHeader(lines) || savedCols || {};
-        const headerY = cols.headerY !== undefined ? cols.headerY : -Infinity;
+      function resolveRowBoundsFromBorders(anchors, zoneHLines, headerY, nameStartX, rankStartX, maxDataY) {
+        if (!Array.isArray(zoneHLines) || !zoneHLines.length || !anchors.length) return null;
 
-        const dataItems = mergeFlightTokens(rawItems.filter((it) => it.y > headerY + 3));
-        if (!dataItems.length) return [];
+        const nameColSpan = Number.isFinite(rankStartX) ? rankStartX - nameStartX : 120;
+        const minBorderSpan = Math.min(50, Math.max(25, nameColSpan * 0.65));
+        const nameMidX = nameStartX + Math.max(18, Math.min(nameColSpan * 0.5, 70));
+        const minY = Number.isFinite(headerY) ? headerY - 4 : -Infinity;
 
-        // Locate all staff ID anchors (5–8 digits)
-        const idColX = cols.idX !== undefined ? cols.idX : null;
-        const idAnchors = dataItems
-          .filter((it) => /^\d{5,8}$/.test(it.text))
-          .filter((it) => (idColX === null ? true : Math.abs(it.x - idColX) < 38))
-          .sort((a, b) => a.y - b.y || a.x - b.x);
-
-        if (!idAnchors.length) return [];
-
-        // Deduplicate IDs sitting on identical coordinates
-        const anchors = [];
-        idAnchors.forEach((a) => {
-          const prev = anchors[anchors.length - 1];
-          if (prev && prev.text === a.text && Math.abs(prev.y - a.y) < 3) return;
-          anchors.push(a);
-        });
-
-        // Cluster actual Rank token X positions for robust Name/Rank column splitting
-        const rankTokenXs = dataItems
-          .filter((it) => ALL_KNOWN_RANKS.has(it.text.toUpperCase()))
-          .filter((it) => (cols.rankX === undefined ? it.x > anchors[0].x + 25 : Math.abs(it.x - cols.rankX) < 32))
-          .map((it) => it.x)
+        const ys = zoneHLines
+          .filter((h) => h.y >= minY && h.x1 <= nameMidX && h.x2 >= nameMidX && h.x2 - h.x1 >= minBorderSpan)
+          .map((h) => h.y)
           .sort((a, b) => a - b);
 
-        const rankMedianX = rankTokenXs.length ? rankTokenXs[Math.floor(rankTokenXs.length / 2)] : null;
-        const rankCluster = rankMedianX !== null
-          ? rankTokenXs.filter((x) => Math.abs(x - rankMedianX) <= 12)
-          : [];
-        const rankStartX = rankCluster.length
-          ? rankCluster[0] - 4
-          : (cols.rankX !== undefined ? cols.rankX - 10 : Infinity);
+        if (ys.length < 2) return null;
 
-        const idRightEdge = Math.max(...anchors.map((a) => a.right));
-        const nameStartX = idRightEdge + 2;
-        const wtStartX = cols.wtX !== undefined ? cols.wtX - 8 : Infinity;
-        const baseStartX = cols.baseX !== undefined ? cols.baseX - 8 : Infinity;
-        const rankEndX = Math.min(wtStartX, baseStartX);
-        const baseHeaderRight = cols.baseRight !== undefined
-          ? cols.baseRight
-          : (cols.baseX !== undefined ? cols.baseX + 22 : Infinity);
-        const flightStartX = cols.flightX !== undefined
-          ? (cols.baseX !== undefined
-              ? Math.min(cols.flightX - 18, (baseHeaderRight + cols.flightX) / 2)
-              : cols.flightX - 24)
-          : Infinity;
+        const borderYs = [];
+        ys.forEach((y) => {
+          const prev = borderYs[borderYs.length - 1];
+          if (prev && Math.abs(y - prev.y) <= 2.0) {
+            prev.y = (prev.y * prev.n + y) / (prev.n + 1);
+            prev.n += 1;
+          } else {
+            borderYs.push({ y, n: 1 });
+          }
+        });
+        const mergedYs = borderYs.map((b) => b.y);
+        if (mergedYs.length < 2) return null;
 
-        // Detect vertical cell alignment (top vs middle vs bottom) using Name column lines
+        const usedKeys = new Set();
+        const bounds = [];
+
+        for (let i = 0; i < anchors.length; i++) {
+          const a = anchors[i];
+          const ay = a.y - (a.h || 7) * 0.35;
+
+          if (mergedYs.some((b) => Math.abs(b - ay) < 1.2)) return null;
+
+          let top = null;
+          let bot = null;
+          let key = "";
+
+          for (let k = 0; k < mergedYs.length - 1; k++) {
+            if (mergedYs[k] <= ay && ay < mergedYs[k + 1]) {
+              top = mergedYs[k];
+              bot = mergedYs[k + 1];
+              key = String(k);
+              break;
+            }
+          }
+
+          if (top === null && i === anchors.length - 1 && ay >= mergedYs[mergedYs.length - 1]) {
+            top = mergedYs[mergedYs.length - 1];
+            bot = Math.min(top + 52, maxDataY + 8);
+            key = "tail";
+          }
+
+          if (top === null || bot === null) return null;
+          const height = bot - top;
+          if (height < 7 || height > 120) return null;
+          if (usedKeys.has(key)) return null;
+
+          usedKeys.add(key);
+          bounds.push({ top, bot });
+        }
+
+        return bounds;
+      }
+
+      /**
+       * Extracts crew records from one zone anchored strictly on every 5-8 digit staff ID.
+       * Prefers exact PDF horizontal row borders, falling back to largest-gap splitting
+       * with inter-row alignment voting so wrapped names never bleed across rows.
+       */
+      function extractCrewFromZone(rawItems, zoneType, savedCols, zoneHLines) {
+        if (!Array.isArray(rawItems) || !rawItems.length) return [];
+
+        // Normalize composite tokens and merge split flight numbers (e.g. "MH" + "158")
+        const tokens = mergeFlightTokens(splitCompositeTokens(rawItems));
+        const lines = groupItemsIntoLines(tokens, 4);
+        const detectedCols = detectColumnsFromHeader(lines);
+        const cols = detectedCols || savedCols || {};
+        const headerY = detectedCols && Number.isFinite(detectedCols.headerY)
+          ? detectedCols.headerY
+          : (savedCols && Number.isFinite(savedCols.headerY) ? savedCols.headerY : -Infinity);
+
+        // Exclude table header line tokens and report footers
+        const isHeaderRowWord = (t) => /^(item|id|name|rank|wt|base|flight|arrives|departs)$/i.test(t.replace(/[^a-z]/gi, ""));
+        const dataItems = tokens.filter((it) => {
+          if (detectedCols && it.y <= headerY + 3.5) return false;
+          if (detectedCols && Math.abs(it.y - headerY) <= 4 && isHeaderRowWord(it.text)) return false;
+          if (/^(report\s+generated|powered\s+by)/i.test(it.text)) return false;
+          return true;
+        });
+
+        if (!dataItems.length) return [];
+
+        // Collect 5-8 digit staff ID anchors inside the ID column
+        const rawAnchors = dataItems.filter((it) => {
+          if (!/^\d{5,8}$/.test(it.text)) return false;
+          if (Number.isFinite(cols.itemX) && it.x < cols.itemX + 14) return false;
+          if (Number.isFinite(cols.nameX) && it.x > cols.nameX + 8) return false;
+          if (Number.isFinite(cols.idX) && Math.abs(it.x - cols.idX) > 40) return false;
+          return true;
+        }).sort((a, b) => a.y - b.y || a.x - b.x);
+
+        // Deduplicate any overlapping identical ID tokens
+        const anchors = [];
+        rawAnchors.forEach((a) => {
+          const dup = anchors.find((ex) => ex.text === a.text && Math.abs(ex.y - a.y) <= 3);
+          if (!dup) anchors.push(a);
+        });
+
+        if (!anchors.length) return [];
+
+        // Derive robust column X bounds from anchors + actual Rank token clustering
+        const idRightMax = Math.max(...anchors.map((a) => a.right));
+        const nameStartX = idRightMax + 1.5;
+
+        const rankUpperBound = Number.isFinite(cols.wtX)
+          ? cols.wtX - 2
+          : (Number.isFinite(cols.baseX) ? cols.baseX - 2 : Infinity);
+
+        const rankCandidates = dataItems.filter((it) => {
+          if (it.x <= idRightMax + 20) return false;
+          if (it.x >= rankUpperBound) return false;
+          if (!ALL_KNOWN_RANKS.has(it.text.toUpperCase())) return false;
+          if (Number.isFinite(cols.rankX) && Math.abs(it.x - cols.rankX) > 45) return false;
+          return true;
+        });
+
+        let rankStartX = Number.isFinite(cols.rankX) ? cols.rankX - 10 : idRightMax + 110;
+        if (rankCandidates.length) {
+          const clusters = [];
+          rankCandidates.slice().sort((a, b) => a.x - b.x).forEach((tok) => {
+            const last = clusters[clusters.length - 1];
+            if (last && tok.x - last.maxX <= 18) {
+              last.tokens.push(tok);
+              last.maxX = Math.max(last.maxX, tok.x);
+              last.sumX += tok.x;
+            } else {
+              clusters.push({ tokens: [tok], maxX: tok.x, sumX: tok.x });
+            }
+          });
+          clusters.sort((a, b) => {
+            if (b.tokens.length !== a.tokens.length) return b.tokens.length - a.tokens.length;
+            if (Number.isFinite(cols.rankX)) {
+              return Math.abs(a.sumX / a.tokens.length - cols.rankX) - Math.abs(b.sumX / b.tokens.length - cols.rankX);
+            }
+            return b.sumX / b.tokens.length - a.sumX / a.tokens.length;
+          });
+          const bestMinX = Math.min(...clusters[0].tokens.map((t) => t.x));
+          rankStartX = Math.max(nameStartX + 20, bestMinX - 3);
+        }
+
+        const rankEndX = Number.isFinite(cols.wtX)
+          ? cols.wtX - 2
+          : (Number.isFinite(cols.baseX) ? cols.baseX - 2 : rankStartX + 38);
+        const wtStartX = Number.isFinite(cols.wtX) ? cols.wtX - 6 : Infinity;
+        const baseStartX = Number.isFinite(cols.baseX) ? cols.baseX - 6 : Infinity;
+        const flightStartX = Number.isFinite(cols.flightX)
+          ? (Number.isFinite(cols.baseRight) ? Math.min(cols.flightX - 12, (cols.baseRight + cols.flightX) / 2) : cols.flightX - 18)
+          : (Number.isFinite(cols.baseRight) ? cols.baseRight + 2 : Infinity);
+
+        // Detect row boundaries: prefer physical PDF row borders before gap/alignment heuristics
         const allNameItems = dataItems.filter(
           (it) =>
             it.x >= nameStartX - 2 &&
@@ -2569,46 +2718,117 @@
             !/^(SIGNING|FROM HOTEL|REPORT|POWERED|INBOUND|OUTBOUND|CREW ON)/i.test(it.text)
         );
         const nameLines = groupItemsIntoLines(allNameItems, 3);
-        const hasLineAboveFirst = nameLines.some(
-          (l) => l.y < anchors[0].y - 3.5 && l.y >= anchors[0].y - 36
+        const maxDataY = Math.max(...dataItems.map((it) => it.y));
+        const borderBounds = resolveRowBoundsFromBorders(
+          anchors,
+          zoneHLines,
+          headerY,
+          nameStartX,
+          rankStartX,
+          maxDataY
         );
-        const hasLineBelowLast = nameLines.some(
-          (l) => l.y > anchors[anchors.length - 1].y + 3.5 && l.y <= anchors[anchors.length - 1].y + 42
-        );
-        const alignedCount = anchors.filter((a) =>
-          nameLines.some((l) => Math.abs(l.y - a.y) <= 3.0)
-        ).length;
 
-        let alignMode = "middle";
-        if (!hasLineAboveFirst && (hasLineBelowLast || alignedCount >= anchors.length * 0.8)) {
-          alignMode = "top";
-        } else if (hasLineAboveFirst && !hasLineBelowLast) {
-          alignMode = "bottom";
+        let rowBounds = borderBounds;
+        const useVisualY = Boolean(borderBounds);
+
+        if (!rowBounds) {
+          let midStraddleCount = 0;
+          anchors.forEach((a) => {
+            const aligned = nameLines.some((l) => Math.abs(l.y - a.y) <= 3.0);
+            if (!aligned) {
+              const hasAbove = nameLines.some((l) => a.y - l.y > 3.0 && a.y - l.y <= 9.5);
+              const hasBelow = nameLines.some((l) => l.y - a.y > 3.0 && l.y - a.y <= 9.5);
+              if (hasAbove && hasBelow) midStraddleCount++;
+            }
+          });
+
+          let alignMode = "middle";
+          if (midStraddleCount === 0) {
+            let topVotes = 0;
+            let bottomVotes = 0;
+
+            for (let i = 0; i < anchors.length - 1; i++) {
+              const a = anchors[i];
+              const b = anchors[i + 1];
+              const between = nameLines.filter((l) => l.y > a.y + 3.0 && l.y < b.y - 3.0);
+              if (!between.length) continue;
+
+              const firstGap = between[0].y - a.y;
+              const lastGap = b.y - between[between.length - 1].y;
+              if (lastGap < firstGap - 1.2) bottomVotes += 1;
+              else if (firstGap < lastGap - 1.2) topVotes += 1;
+            }
+
+            const hasLineAboveFirst = nameLines.some(
+              (l) => l.y < anchors[0].y - 3.5 && l.y >= anchors[0].y - 36
+            );
+            const hasLineBelowLast = nameLines.some(
+              (l) => l.y > anchors[anchors.length - 1].y + 3.5 && l.y <= anchors[anchors.length - 1].y + 42
+            );
+            if (hasLineAboveFirst) bottomVotes += 2;
+            if (hasLineBelowLast) topVotes += 2;
+
+            if (bottomVotes > topVotes) alignMode = "bottom";
+            else if (topVotes > bottomVotes) alignMode = "top";
+          }
+
+          const splits = [];
+          for (let i = 0; i < anchors.length - 1; i++) {
+            const a = anchors[i];
+            const b = anchors[i + 1];
+            const between = nameLines.filter((l) => l.y > a.y + 3.0 && l.y < b.y - 3.0);
+
+            if (!between.length) {
+              splits.push((a.y + b.y) / 2);
+              continue;
+            }
+
+            const chainY = [a.y, ...between.map((l) => l.y), b.y];
+            const gaps = [];
+            for (let k = 0; k < chainY.length - 1; k++) {
+              gaps.push(chainY[k + 1] - chainY[k]);
+            }
+
+            let maxGap = -1;
+            let maxIdx = 0;
+            gaps.forEach((g, idx) => {
+              if (g > maxGap) {
+                maxGap = g;
+                maxIdx = idx;
+              }
+            });
+            const secondMax = gaps
+              .filter((_, idx) => idx !== maxIdx)
+              .reduce((acc, g) => Math.max(acc, g), -1);
+
+            if (maxGap - secondMax >= 1.2) {
+              splits.push((chainY[maxIdx] + chainY[maxIdx + 1]) / 2);
+            } else if (alignMode === "bottom") {
+              splits.push(a.y + 3.5);
+            } else if (alignMode === "top") {
+              splits.push(b.y - 3.5);
+            } else {
+              splits.push((a.y + b.y) / 2);
+            }
+          }
+
+          rowBounds = anchors.map((cur, i) => ({
+            top: i === 0 ? cur.y - 48 : splits[i - 1],
+            bot: i === anchors.length - 1 ? cur.y + 48 : splits[i]
+          }));
         }
 
         const results = [];
         for (let i = 0; i < anchors.length; i++) {
           const cur = anchors[i];
-          const prev = anchors[i - 1];
-          const next = anchors[i + 1];
-
-          let clampedTop;
-          let clampedBot;
-          if (alignMode === "top") {
-            clampedTop = cur.y - 3.5;
-            clampedBot = next ? next.y - 3.5 : cur.y + 48;
-          } else if (alignMode === "bottom") {
-            clampedTop = prev ? prev.y + 3.5 : cur.y - 48;
-            clampedBot = cur.y + 3.5;
-          } else {
-            const bandTop = prev ? (prev.y + cur.y) / 2 : cur.y - 24;
-            const bandBot = next ? (cur.y + next.y) / 2 : cur.y + 42;
-            clampedTop = prev ? Math.max(bandTop, cur.y - 28) : cur.y - 24;
-            clampedBot = next ? Math.min(bandBot, cur.y + 42) : cur.y + 42;
-          }
+          const clampedTop = rowBounds[i].top;
+          const clampedBot = rowBounds[i].bot;
 
           const rowItems = dataItems
-            .filter((it) => it.y >= clampedTop && it.y < clampedBot)
+            .filter((it) => {
+              const posY = useVisualY ? it.y - (it.h || 7) * 0.35 : it.y;
+              return posY >= clampedTop && posY < clampedBot;
+            })
             .sort((a, b) => a.y - b.y || a.x - b.x);
 
           const nameTokens = [];
@@ -2622,15 +2842,13 @@
             const txt = it.text;
             const up = txt.toUpperCase();
 
-            // Left of ID column -> Flight Item (e.g. MH158, MH1038)
             if (it.right <= cur.x + 2) {
-              if (!flightItem && /^MH\d{2,4}$/i.test(txt) && Math.abs(it.y - cur.y) < 28) {
+              if (!flightItem && /^MH\d{2,4}$/i.test(txt) && Math.abs(it.y - cur.y) < 42) {
                 flightItem = up;
               }
               return;
             }
 
-            // Between ID and Rank -> Crew Name (preserves wrapped multi-line order)
             if (it.x >= nameStartX - 2 && it.x < rankStartX) {
               if (!/^(SIGNING|FROM HOTEL|REPORT|POWERED|INBOUND|OUTBOUND|CREW ON)/i.test(txt)) {
                 nameTokens.push(it);
@@ -2638,45 +2856,38 @@
               return;
             }
 
-            // Rank column (bounded before WT or Base so Pairing tables never overlap)
             if (it.x >= rankStartX && it.x < rankEndX) {
-              if (!rank && ALL_KNOWN_RANKS.has(up) && Math.abs(it.y - cur.y) < 28) {
+              if (!rank && ALL_KNOWN_RANKS.has(up) && Math.abs(it.y - cur.y) < 42) {
                 rank = up;
               }
               return;
             }
 
-            // WT column
             if (it.x >= wtStartX && it.x < baseStartX) {
-              if (!wt && /^(OP|PS|DH|TVL|SFP|LT|DDH|POS)$/i.test(txt) && Math.abs(it.y - cur.y) < 28) {
+              if (!wt && /^(OP|PS|DH|TVL|SFP|LT|DDH|POS)$/i.test(txt) && Math.abs(it.y - cur.y) < 42) {
                 wt = up;
               }
               return;
             }
 
-            // Flight / Status column (SIGNING ON, SIGNING OFF, FROM HOTEL, MH873)
-            if (it.x >= flightStartX && Math.abs(it.y - cur.y) < 28) {
+            if (it.x >= flightStartX && Math.abs(it.y - cur.y) < 42) {
               if (!/^\d{1,2}[A-Za-z]{3}\d{4}$/.test(txt) && !/^\d{1,2}:\d{2}$/.test(txt)) {
                 statusTokens.push(txt);
               }
             }
           });
 
-          // Fallback rank scan if column headers were unavailable
           if (!rank) {
             const fallbackRank = rowItems.find(
-              (it) => it.x > cur.right && Math.abs(it.y - cur.y) < 20 && ALL_KNOWN_RANKS.has(it.text.toUpperCase())
+              (it) => it.x > cur.right && Math.abs(it.y - cur.y) < 42 && ALL_KNOWN_RANKS.has(it.text.toUpperCase())
             );
             if (fallbackRank) rank = fallbackRank.text.toUpperCase();
           }
 
-          // Reconstruct wrapped multi-line name cleanly top-to-bottom, left-to-right
-          const nameLines = groupItemsIntoLines(nameTokens, 3);
+          const parsedNameLines = groupItemsIntoLines(nameTokens, 3);
           const fullName = cleanCellText(
-            nameLines.map((l) => l.items.map((t) => t.text).join(" ")).join(" ")
+            parsedNameLines.map((l) => l.items.map((t) => t.text).join(" ")).join(" ")
           ).toUpperCase();
-
-          // Strip trailing leaked rank tokens if rankStartX fallback was wide
           const cleanedName = fullName.replace(/\s+(CAPT|FO|SO|CDT|IFM|IFS|CS|LS|FS|FA)\s*$/, "").trim();
 
           if (!cleanedName || cleanedName.length < 2) continue;
@@ -2710,7 +2921,7 @@
         const pairingList = [];
 
         zones.forEach((zone) => {
-          const parsed = extractCrewFromZone(zone.items, zone.type, zone.cols);
+          const parsed = extractCrewFromZone(zone.items, zone.type, zone.cols, zone.hLines);
           if (zone.type === "inbound") inboundList.push(...parsed);
           else if (zone.type === "outbound") outboundList.push(...parsed);
           else if (zone.type === "pairing") pairingList.push(...parsed);
@@ -2727,13 +2938,12 @@
         outboundList.forEach((c) => { if (!outboundById.has(c.id)) outboundById.set(c.id, c); });
         pairingList.forEach((c) => { if (!pairingById.has(c.id)) pairingById.set(c.id, c); });
 
-        // Combine candidate IDs and keep only full-trip companions
         const allIds = new Set([...pairingById.keys(), ...inboundById.keys(), ...outboundById.keys()]);
         const keptCrew = [];
         let excludedCount = 0;
 
         allIds.forEach((id) => {
-          if (owner && id === owner.id) return; // Owner added explicitly below
+          if (owner && id === owner.id) return;
 
           const pairRec = pairingById.get(id);
           const inRec = inboundById.get(id);
@@ -2741,7 +2951,6 @@
 
           let keep = false;
           if (pairRec) {
-            // Crew On My Pairing always travel with you for the full trip
             keep = true;
           } else if (inRec && outRec) {
             const joinedFirst =
@@ -2755,10 +2964,8 @@
 
             keep = joinedFirst && leftLast && !joinedFromHotelMidTrip && !departsOnwardFlight;
           } else if (inRec && !outboundById.size) {
-            // Fallback when PDF only lists an Inbound table
             keep = !isMultiSector || inRec.status.includes("SIGNING ON") || !inRec.status.includes("FROM HOTEL");
           } else if (outRec && !inboundById.size) {
-            // Fallback when PDF only lists an Outbound table
             keep = !isMultiSector || outRec.status.includes("SIGNING OFF") || !/\bMH\d{2,4}\b/.test(outRec.status);
           }
 
@@ -2777,7 +2984,6 @@
           });
         });
 
-        // Split cleanly into Tech Crew vs Cabin Crew (never place pilots inside Cabin Crew)
         const techCrew = [];
         const cabinCrew = [];
 
@@ -2789,7 +2995,6 @@
           }
         });
 
-        // Include report owner in appropriate section (highlighted cream)
         if (owner) {
           if (TECH_RANKS.has(owner.rank)) {
             techCrew.push(owner);
@@ -2798,7 +3003,6 @@
           }
         }
 
-        // Deduplicate & sort cleanly by seniority rank
         const dedupeById = (list) => {
           const seen = new Set();
           return list.filter((item) => {
@@ -2892,7 +3096,6 @@
        * so both html2canvas and pure-HTML print output align baselines precisely.
        */
       function flattenFormControls(root) {
-        // Text inputs
         root.querySelectorAll('input:not([type="checkbox"])').forEach((inp) => {
           const div = document.createElement("div");
           div.className = inp.className;
@@ -2924,7 +3127,6 @@
           inp.replaceWith(div);
         });
 
-        // Remarks textareas
         root.querySelectorAll("textarea").forEach((ta) => {
           const div = document.createElement("div");
           div.className = ta.className;
@@ -2936,7 +3138,6 @@
           ta.replaceWith(div);
         });
 
-        // Checkboxes -> crisp inline SVG squares
         root.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
           const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
           svg.setAttribute("width", "15");
@@ -2990,7 +3191,6 @@
               const target = clonedDoc.querySelector('[data-capture-id="' + captureId + '"]');
               if (!target) return;
 
-              // Ensure cloned layout expands safely regardless of narrow phone viewport
               let anc = target.parentElement;
               while (anc && anc !== clonedDoc.documentElement) {
                 anc.style.overflow = "visible";
@@ -3047,7 +3247,6 @@
         const maxDrawW = slotW - cfg.slotPadX * 2;
         const maxDrawH = slotH - cfg.slotPadY * 2;
 
-        // Render each form sheet once and place it onto the target sheet slot(s)
         for (let i = 0; i < sequence.length; i++) {
           const sheetIndexOnPage = i % cfg.perSheet;
           const pdfPageIdx = Math.floor(i / cfg.perSheet);
@@ -3056,7 +3255,6 @@
             pdf.addPage(cfg.format, cfg.orientation);
           }
 
-          // Draw subtle dashed center fold/cut line on 2-up Booklet spreads
           if (cfg.perSheet === 2 && sheetIndexOnPage === 0) {
             pdf.setDrawColor(183, 183, 164); // #B7B7A4
             pdf.setLineWidth(0.25);
@@ -3070,13 +3268,12 @@
           }
 
           const sheetEl = sequence[i];
-          if (!sheetEl) continue; // Intentional blank booklet cover page
+          if (!sheetEl) continue;
 
           const canvas = await renderSheetToCanvas(sheetEl, rasterScale);
           const imgData = canvas.toDataURL("image/png");
           const aspect = canvas.width / canvas.height;
 
-          // Release bitmap memory promptly on mobile devices
           canvas.width = 0;
           canvas.height = 0;
 
@@ -3187,7 +3384,6 @@
           }
 
           try {
-            // Omit text/url so Android displays PDF viewer and printer apps cleanly
             await navigator.share({ files: [pdfFile], title: baseName });
             statusText.textContent = "Opened Share / Open with for " + fileName + ".";
           } catch (shareErr) {
@@ -3274,8 +3470,7 @@
       }
 
       /**
-       * Rasterizes each sheet into an atomic <img> inside #printStagingContainer and prints cleanly,
-       * preventing mobile Chrome from splitting tables or duplicating headers mid-page.
+       * Rasterizes each sheet into an atomic <img> inside #printStagingContainer and prints cleanly.
        */
       async function printForm() {
         const cfg = PAGE_CONFIGS[selectedPageSize] || PAGE_CONFIGS.a5;
@@ -3353,7 +3548,6 @@
 
           window.print();
 
-          // Fallback cleanup for browsers that skip afterprint
           printCleanupTimer = setTimeout(cleanupPrintView, 60000);
         } catch (err) {
           cleanupPrintView();
@@ -3418,7 +3612,11 @@
         pdfInput.value = "";
       });
 
-      dropZone.addEventListener("click", () => pdfInput.click());
+      dropZone.addEventListener("click", (e) => {
+        if (e.target && e.target.closest("#btnUndoClear")) return;
+        pdfInput.click();
+      });
+
       ["dragenter", "dragover"].forEach((evt) => {
         dropZone.addEventListener(evt, (e) => {
           e.preventDefault();
@@ -3450,7 +3648,6 @@
 
       fTripRef.addEventListener("input", syncTripRefToChecklists);
 
-      // Rebuild checklists cleanly when sectors change (debounced while typing)
       let sectorSyncTimer = null;
       sectorBody.addEventListener("input", () => {
         clearTimeout(sectorSyncTimer);
@@ -3458,12 +3655,12 @@
       });
       sectorBody.addEventListener("change", () => syncCateringChecklists());
 
-      // Invalidate any staged share PDF if the user edits form fields before tapping Open With
       const clearStaleShare = () => {
         if (pendingShareFile) clearPendingShare();
       };
       sheetsWrapper.addEventListener("input", clearStaleShare);
       sheetsWrapper.addEventListener("change", clearStaleShare);
+
       if (btnClear) btnClear.addEventListener("click", clearForm);
       btnSavePdf.addEventListener("click", saveAsPdf);
       btnPrint.addEventListener("click", printForm);
@@ -3513,7 +3710,6 @@
       window.addEventListener("beforeprint", preparePrintView);
       window.addEventListener("afterprint", cleanupPrintView);
 
-      // Restore saved layout preferences and initialize form immediately
       function initApp() {
         try {
           const savedBlank = localStorage.getItem(STORAGE_BLANK_FIRST);
@@ -3536,3 +3732,4 @@
   </script>
 </body>
 </html>
+```
