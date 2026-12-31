@@ -408,6 +408,9 @@
     .sector-row-top td { border-bottom: 1px dashed var(--border-light); }
     .sector-row-bot td { border-top: none; border-bottom: 1.5px solid var(--border); }
     .sector-alt td { background: var(--surface-alt); }
+    /* Subtle highlight for PAX / Deadhead (PS) sectors whose Catering Checklists are skipped */
+    .sector-pax td { background: rgba(203, 153, 126, 0.14) !important; }
+    .sector-pax .sec-note-input { color: #7a4b32; font-weight: 700; font-style: italic; }
 
     /* Seamless Editable Inputs */
     .cell-input {
@@ -976,7 +979,18 @@
       }
 
       /**
-       * Reads all Page 1 sector rows that contain a flight number or airport code.
+       * Detects whether a sector note marks a PAX / deadhead (PS) leg so its
+       * Catering Checklist page is automatically skipped.
+       */
+      function isPaxNote(noteText) {
+        const txt = (noteText || "").trim();
+        if (!txt) return false;
+        return /\b(PAX|DEADHEAD|DHD)\b/i.test(txt) || /(?:^|[|•\-\s])PS(?=$|[|•\-\s,:/])/i.test(txt);
+      }
+
+      /**
+       * Reads all Page 1 sector rows that contain a flight number or airport code,
+       * tagging PAX / deadhead legs based on their sector note.
        */
       function getActiveSectors() {
         const active = [];
@@ -987,8 +1001,20 @@
           const timeDep = (document.querySelector('[data-sec-tdep="' + i + '"]')?.value || "").trim();
           const acTop = (document.querySelector('[data-sec-actop="' + i + '"]')?.value || "").trim().toUpperCase();
           const acBot = (document.querySelector('[data-sec-acbot="' + i + '"]')?.value || "").trim().toUpperCase();
+          const noteBot = (document.querySelector('[data-sec-note="' + i + '"]')?.value || "").trim();
           if (mh || dep || arr) {
-            active.push({ index: i, mh, dep, arr, timeDep, acTop, acBot, isBlank: false });
+            active.push({
+              index: i,
+              mh,
+              dep,
+              arr,
+              timeDep,
+              acTop,
+              acBot,
+              noteBot,
+              isPax: isPaxNote(noteBot),
+              isBlank: false
+            });
           }
         }
         return active;
@@ -1139,21 +1165,33 @@
       function syncCateringChecklists(options) {
         const shouldReset = Boolean(options && options.reset);
         const existingMap = new Map();
-
+        cateringContainer.querySelectorAll(".catering-sheet").forEach((sheet) => {
+          const idx = Number(sheet.getAttribute("data-sector-index"));
+          if (shouldReset) {
+            sheet.remove();
+          } else if (!Number.isNaN(idx)) {
+            saveCateringSheetState(sheet);
+            existingMap.set(idx, sheet);
+          }
+        });
         if (shouldReset) {
           cateringState = {};
-          cateringContainer.innerHTML = "";
-        } else {
-          cateringContainer.querySelectorAll(".catering-sheet").forEach((sheet) => {
-            saveCateringSheetState(sheet);
-            existingMap.set(Number(sheet.getAttribute("data-sector-index")), sheet);
+        }
+        // Keep subtle row tinting in sync whenever PAX / PS is added or removed in a note
+        for (let i = 0; i < SECTOR_ROWS; i++) {
+          const noteVal = (document.querySelector('[data-sec-note="' + i + '"]')?.value || "").trim();
+          const markPax = isPaxNote(noteVal);
+          sectorBody.querySelectorAll('[data-sec-row="' + i + '"]').forEach((tr) => {
+            tr.classList.toggle("sector-pax", markPax);
           });
         }
 
         const activeSectors = getActiveSectors();
-        const sectorsToShow = activeSectors.length
-          ? activeSectors
-          : [{ index: 0, mh: "", dep: "", arr: "", timeDep: "", acTop: "", acBot: "", isBlank: true }];
+        const operatingSectors = activeSectors.filter((s) => !s.isPax);
+        // Keep one blank checklist sheet on an empty form, but generate none for PAX-only trips
+        const sectorsToShow = activeSectors.length === 0
+          ? [{ index: 0, mh: "", dep: "", arr: "", timeDep: "", acTop: "", acBot: "", isBlank: true }]
+          : operatingSectors;
 
         const totalPages = 1 + sectorsToShow.length;
         const tripVal = document.getElementById("fTripRef").value || "";
@@ -1301,6 +1339,7 @@
           const altClass = i % 2 === 1 ? " sector-alt" : "";
           const topTr = document.createElement("tr");
           topTr.className = "sector-row-top" + altClass;
+          topTr.setAttribute("data-sec-row", String(i));
           topTr.innerHTML =
             '<td><input class="cell-input center" data-sec-mh="' + i + '" type="text"></td>' +
             '<td><input class="cell-input center" data-sec-dep="' + i + '" type="text"></td>' +
@@ -1316,6 +1355,7 @@
 
           const botTr = document.createElement("tr");
           botTr.className = "sector-row-bot" + altClass;
+          botTr.setAttribute("data-sec-row", String(i));
           botTr.innerHTML =
             '<td colspan="7"><input class="cell-input note sec-note-input" data-sec-note="' + i + '" type="text"></td>' +
             '<td><input class="cell-input center note" data-sec-acbot="' + i + '" type="text"></td>';
@@ -1324,71 +1364,92 @@
       }
 
       /**
-       * Populates Page 1 fields and resets/generates matching Catering Checklist pages.
+       * Returns the uppercase weekday name (e.g. "SUNDAY") for a DD-MMM-YYYY date string.
+       */
+      function computeDayOfWeek(dateStr) {
+        const m = (dateStr || "").match(/^(\d{2})-([A-Za-z]{3})-(\d{4})$/);
+        if (!m) return "";
+        const months = {
+          jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+          jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+        };
+        const mon = months[m[2].toLowerCase()];
+        if (mon === undefined) return "";
+        const d = new Date(Date.UTC(Number(m[3]), mon, Number(m[1])));
+        if (Number.isNaN(d.getTime())) return "";
+        const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+        return days[d.getUTCDay()];
+      }
+
+      /**
+       * Populates Page 1 fields (Briefing Details, Tech Crew, Cabin Crew, Sector & Duty Log)
+       * from parsed PDF data (or blanks) and rebuilds the Catering Checklist pages.
        */
       function populateForm(data) {
+        const d = data || {};
         buildEmptyRows();
-        document.getElementById("fTripRef").value = data.tripRef || "";
-        document.getElementById("fDay").value = data.day || "";
-        document.getElementById("fDate").value = data.date || "";
-        document.getElementById("fRep").value = data.rep || "";
-        document.getElementById("fRoom").value = data.room || "";
-        document.getElementById("fStn1").value = data.stn1 || "";
-        document.getElementById("fStn2").value = data.stn2 || "";
 
-        (data.techCrew || []).slice(0, TECH_ROWS).forEach((c, idx) => {
-          document.querySelector('[data-tech-rank="' + idx + '"]').value = c.rank || "";
-          document.querySelector('[data-tech-name="' + idx + '"]').value = c.name || "";
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val || "";
+        };
+
+        setVal("fTripRef", d.tripRef);
+        setVal("fDay", d.day);
+        setVal("fDate", d.date);
+        setVal("fRep", d.rep);
+        setVal("fRoom", d.room);
+        setVal("fStn1", d.stn1 !== undefined ? d.stn1 : "");
+        setVal("fStn2", d.stn2 !== undefined ? d.stn2 : "");
+
+        (d.techCrew || []).slice(0, TECH_ROWS).forEach((tc, i) => {
+          const rEl = document.querySelector('[data-tech-rank="' + i + '"]');
+          const nEl = document.querySelector('[data-tech-name="' + i + '"]');
+          if (rEl) rEl.value = tc.rank || "";
+          if (nEl) nEl.value = tc.name || "";
         });
 
-        (data.cabinCrew || []).slice(0, CABIN_ROWS).forEach((c, idx) => {
-          document.querySelector('[data-cabin-pos="' + idx + '"]').value = c.pos || "";
-          document.querySelector('[data-cabin-name="' + idx + '"]').value = c.name || "";
-          document.querySelector('[data-cabin-s1="' + idx + '"]').value = c.s1 || "";
-          document.querySelector('[data-cabin-s2="' + idx + '"]').value = c.s2 || "";
-          document.querySelector('[data-cabin-note="' + idx + '"]').value = c.note || "";
-          if ((c.name || "").toUpperCase().includes("ELLYAS")) {
-            document.querySelector('[data-cabin-row="' + idx + '"]').classList.add("self-row");
-          }
+        (d.cabinCrew || []).slice(0, CABIN_ROWS).forEach((cc, i) => {
+          const rowEl = document.querySelector('[data-cabin-row="' + i + '"]');
+          const pEl = document.querySelector('[data-cabin-pos="' + i + '"]');
+          const nEl = document.querySelector('[data-cabin-name="' + i + '"]');
+          const s1El = document.querySelector('[data-cabin-s1="' + i + '"]');
+          const s2El = document.querySelector('[data-cabin-s2="' + i + '"]');
+          const noteEl = document.querySelector('[data-cabin-note="' + i + '"]');
+          if (rowEl) rowEl.classList.toggle("self-row", Boolean(cc.isSelf));
+          if (pEl) pEl.value = cc.pos || "";
+          if (nEl) nEl.value = cc.name || "";
+          if (s1El) s1El.value = cc.s1 || "";
+          if (s2El) s2El.value = cc.s2 || "";
+          if (noteEl) noteEl.value = cc.note || "";
         });
 
-        (data.sectors || []).slice(0, SECTOR_ROWS).forEach((s, idx) => {
-          document.querySelector('[data-sec-mh="' + idx + '"]').value = s.mh || "";
-          document.querySelector('[data-sec-dep="' + idx + '"]').value = s.dep || "";
-          document.querySelector('[data-sec-arr="' + idx + '"]').value = s.arr || "";
-          document.querySelector('[data-sec-tdep="' + idx + '"]').value = s.timeDep || "";
-          document.querySelector('[data-sec-tarr="' + idx + '"]').value = s.timeArr || "";
-          document.querySelector('[data-sec-fdp="' + idx + '"]').value = s.fdp || "";
-          document.querySelector('[data-sec-rest="' + idx + '"]').value = s.rest || "";
-          document.querySelector('[data-sec-actop="' + idx + '"]').value = s.acTop || "";
-          document.querySelector('[data-sec-acbot="' + idx + '"]').value = s.acBot || "";
-          document.querySelector('[data-sec-bay="' + idx + '"]').value = s.bay || "";
-          document.querySelector('[data-sec-load="' + idx + '"]').value = s.load || "";
-          document.querySelector('[data-sec-note="' + idx + '"]').value = s.noteBot || "";
+        (d.sectors || []).slice(0, SECTOR_ROWS).forEach((sec, i) => {
+          const assign = (attr, val) => {
+            const el = document.querySelector("[" + attr + '="' + i + '"]');
+            if (el) el.value = val || "";
+          };
+          assign("data-sec-mh", sec.mh);
+          assign("data-sec-dep", sec.dep);
+          assign("data-sec-arr", sec.arr);
+          assign("data-sec-tdep", sec.timeDep);
+          assign("data-sec-tarr", sec.timeArr);
+          assign("data-sec-fdp", sec.fdp);
+          assign("data-sec-rest", sec.rest);
+          assign("data-sec-actop", sec.acTop);
+          assign("data-sec-acbot", sec.acBot);
+          assign("data-sec-bay", sec.bay);
+          assign("data-sec-load", sec.load);
+          assign("data-sec-note", sec.noteBot);
         });
 
         syncCateringChecklists({ reset: true });
       }
 
       /**
-       * Computes uppercase day of week from DD-MMM-YYYY string.
-       */
-      function computeDayOfWeek(dateStr) {
-        const months = {
-          jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-          jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
-        };
-        const m = dateStr.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
-        if (!m) return "";
-        const mon = months[m[2].toLowerCase()];
-        if (mon === undefined) return "";
-        const dt = new Date(Date.UTC(parseInt(m[3], 10), mon, parseInt(m[1], 10)));
-        return ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][dt.getUTCDay()];
-      }
-
-      /**
-       * Extracts trip reference, briefing details, sectors, tech crew, and cabin crew
-       * from PDF.js positioned text items of an iFlight Crew Trip Report.
+       * Extracts trip reference, briefing details, sectors (with WT / PAX detection),
+       * and full-trip crew (keeping Crew On My Pairing plus crew joining on the first
+       * sector and exiting on the final sector) from PDF.js positioned text items.
        */
       function parseIFlightPages(pages) {
         const result = {
@@ -1401,7 +1462,8 @@
           stn2: "",
           techCrew: [],
           cabinCrew: [],
-          sectors: []
+          sectors: [],
+          excludedCrewCount: 0
         };
 
         let ownerName = "";
@@ -1410,8 +1472,10 @@
 
         const techMap = new Map();
         const cabinMap = new Map();
+        const crewRecords = new Map();
         const techRanks = new Set(["CAPT", "CPT", "FO", "SO"]);
         const cabinRanks = new Set(["IFS", "LS", "LSS", "FS", "FSS", "P1", "P2", "P3", "P4", "A1", "A2", "BC1"]);
+        const paxWtSet = new Set(["PS", "PAX", "DH", "DHD", "TVL"]);
 
         function addCrew(id, name, rank) {
           const cleanId = (id || "").trim();
@@ -1434,6 +1498,37 @@
           }
         }
 
+        function recordCrew(id, name, rank, section, itemFlight) {
+          const cleanId = (id || "").trim();
+          const cleanName = (name || "").replace(/\s+/g, " ").trim();
+          const cleanRank = (rank || "").trim().toUpperCase();
+          if (!cleanName || !cleanRank) return;
+          if (!techRanks.has(cleanRank) && !cabinRanks.has(cleanRank)) return;
+          const key = cleanId || cleanName;
+          let rec = crewRecords.get(key);
+          if (!rec) {
+            rec = {
+              id: cleanId,
+              name: cleanName,
+              rank: cleanRank,
+              inPairing: false,
+              inFlights: new Set(),
+              outFlights: new Set()
+            };
+            crewRecords.set(key, rec);
+          } else if (cleanName.length > rec.name.length) {
+            // Prefer the most complete wrapped name across Inbound, Outbound, and Pairing
+            rec.name = cleanName;
+          }
+          if (section === "pairing") {
+            rec.inPairing = true;
+          } else if (section === "inbound" && itemFlight) {
+            rec.inFlights.add(itemFlight);
+          } else if (section === "outbound" && itemFlight) {
+            rec.outFlights.add(itemFlight);
+          }
+        }
+
         function groupByY(items, tol = 6) {
           const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
           const rows = [];
@@ -1448,6 +1543,195 @@
           for (const r of rows) r.items.sort((a, b) => a.x - b.x);
           return rows;
         }
+
+        /**
+         * Identifies Inbound, Outbound, and Crew On My Pairing zones on a PDF page,
+         * supporting both side-by-side and vertically stacked iFlightNEO layouts.
+         */
+        function detectCrewZones(page, rows, midX, carryState) {
+          const pairingLabels = [];
+          const sideLabels = [];
+          const rawHeaders = [];
+          let footerY = page.height;
+
+          for (const r of rows) {
+            const line = r.items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim();
+            if (/^(report generated by|powered by iflightneo)/i.test(line)) {
+              if (r.y < footerY) footerY = r.y;
+              continue;
+            }
+            if (/\bcrew\s+on\s+my\s+pairing\b/i.test(line)) {
+              pairingLabels.push({ y: r.y });
+              continue;
+            }
+            for (const it of r.items) {
+              if (/^inbound$/i.test(it.str)) {
+                sideLabels.push({ y: r.y, x: it.x, type: "inbound" });
+              } else if (/^outbound$/i.test(it.str)) {
+                sideLabels.push({ y: r.y, x: it.x, type: "outbound" });
+              }
+            }
+
+            const idTokens = r.items
+              .filter((it) => /^ID$/i.test(it.str))
+              .sort((a, b) => a.x - b.x);
+            const hasRank = r.items.some((it) => /^RANK$/i.test(it.str));
+            const hasNameOrBase = r.items.some((it) => /^(NAME|BASE)$/i.test(it.str));
+            if (!idTokens.length || !hasRank || !hasNameOrBase) continue;
+
+            function classifyHeader(sliceItems, minX, maxX, headerY, defaultSec) {
+              const txt = sliceItems.map((it) => it.str).join(" ");
+              if (/\bARRIVES\b/i.test(txt)) return "inbound";
+              if (/\bDEPARTS\b/i.test(txt)) return "outbound";
+              const nearestSide = sideLabels
+                .filter((lb) => lb.y <= headerY && headerY - lb.y <= 55 && lb.x >= minX - 20 && lb.x <= maxX + 20)
+                .sort((a, b) => b.y - a.y)[0];
+              if (nearestSide) return nearestSide.type;
+              const nearestPairing = pairingLabels
+                .filter((lb) => lb.y <= headerY && headerY - lb.y <= 55)
+                .sort((a, b) => b.y - a.y)[0];
+              if (nearestPairing || (!/\bITEM\b/i.test(txt) && !/\bFLIGHT\b/i.test(txt))) {
+                return "pairing";
+              }
+              return defaultSec;
+            }
+
+            if (idTokens.length >= 2) {
+              const rightItemToken = r.items.find(
+                (it) => /^ITEM$/i.test(it.str) && it.x > idTokens[0].x && it.x < idTokens[1].x
+              );
+              const splitX = rightItemToken ? rightItemToken.x - 4 : (idTokens[0].x + idTokens[1].x) / 2;
+              const leftItems = r.items.filter((it) => it.x < splitX);
+              const rightItems = r.items.filter((it) => it.x >= splitX);
+              const leftSec = classifyHeader(leftItems, 0, splitX, r.y, "inbound");
+              const rightSec = classifyHeader(rightItems, splitX, page.width, r.y, "outbound");
+              rawHeaders.push({ y: r.y, minX: 0, maxX: splitX, section: leftSec, isFullWidth: false });
+              rawHeaders.push({ y: r.y, minX: splitX, maxX: page.width, section: rightSec, isFullWidth: false });
+              carryState.section = rightSec;
+              carryState.splitX = splitX;
+            } else {
+              const sec = classifyHeader(r.items, 0, page.width, r.y, carryState.section || "unknown");
+              rawHeaders.push({ y: r.y, minX: 0, maxX: page.width, section: sec, isFullWidth: true });
+              carryState.section = sec;
+              carryState.splitX = null;
+            }
+          }
+
+          // Guard in case a "Crew On My Pairing" label appears without an explicit ID/Rank header row
+          for (const pl of pairingLabels) {
+            const hasHeaderBelow = rawHeaders.some((h) => h.y >= pl.y && h.y - pl.y <= 35);
+            if (!hasHeaderBelow) {
+              rawHeaders.push({ y: pl.y, minX: 0, maxX: page.width, section: "pairing", isFullWidth: true });
+              carryState.section = "pairing";
+              carryState.splitX = null;
+            }
+          }
+
+          if (rawHeaders.length) {
+            return rawHeaders.map((h) => {
+              const minY = h.y + 3;
+              let maxY = footerY - 2;
+
+              for (const other of rawHeaders) {
+                if (other.y > minY && (other.isFullWidth || h.isFullWidth || (other.minX < h.maxX && other.maxX > h.minX))) {
+                  if (other.y - 2 < maxY) maxY = other.y - 2;
+                }
+              }
+              for (const pl of pairingLabels) {
+                if (pl.y > minY && pl.y - 2 < maxY) maxY = pl.y - 2;
+              }
+              for (const lb of sideLabels) {
+                if (lb.y > minY && (h.isFullWidth || (lb.x >= h.minX - 10 && lb.x <= h.maxX + 10))) {
+                  if (lb.y - 2 < maxY) maxY = lb.y - 2;
+                }
+              }
+
+              return { section: h.section, minX: h.minX, maxX: h.maxX, minY, maxY };
+            });
+          }
+
+          // Continuation page with no repeated headers
+          if (carryState.splitX) {
+            return [
+              { section: "inbound", minX: 0, maxX: carryState.splitX, minY: 0, maxY: footerY - 2 },
+              { section: "outbound", minX: carryState.splitX, maxX: page.width, minY: 0, maxY: footerY - 2 }
+            ];
+          }
+          if (carryState.section) {
+            return [{ section: carryState.section, minX: 0, maxX: page.width, minY: 0, maxY: footerY - 2 }];
+          }
+
+          // Legacy fallback when no Inbound/Outbound/Pairing headers are recognized
+          return [
+            { section: "unknown", minX: 0, maxX: midX, minY: 0, maxY: footerY - 2 },
+            { section: "unknown", minX: midX, maxX: page.width, minY: 0, maxY: footerY - 2 }
+          ];
+        }
+
+        function extractCrewFromZone(zoneItems, sectionType) {
+          const zoneRows = groupByY(zoneItems, 6);
+          const anchors = [];
+          for (const r of zoneRows) {
+            // Skip pipe-delimited trip owner header lines during fallback scans
+            if (r.items.some((it) => it.str.includes("|"))) continue;
+            const idItem = r.items.find((it) => /^\d{5,8}$/.test(it.str));
+            if (!idItem) continue;
+            const rankCandidates = r.items.filter(
+              (it) => it.x > idItem.x && (techRanks.has(it.str.toUpperCase()) || cabinRanks.has(it.str.toUpperCase()))
+            );
+            const rankItem = rankCandidates[rankCandidates.length - 1];
+            if (rankItem) {
+              anchors.push({
+                y: r.y,
+                id: idItem.str,
+                idX: idItem.x,
+                rank: rankItem.str.toUpperCase(),
+                rankX: rankItem.x,
+                minX: idItem.x + 15,
+                maxX: rankItem.x - 4
+              });
+            }
+          }
+
+          for (let i = 0; i < anchors.length; i++) {
+            const cur = anchors[i];
+            const prevY = i > 0 ? Math.max(cur.y - 28, (anchors[i - 1].y + cur.y) / 2) : cur.y - 28;
+            const nextY = i < anchors.length - 1 ? Math.min(cur.y + 28, (cur.y + anchors[i + 1].y) / 2) : cur.y + 28;
+
+            const nameItems = zoneItems
+              .filter((it) => it.y > prevY && it.y < nextY && it.x >= cur.minX && it.x <= cur.maxX)
+              .sort((a, b) => a.y - b.y || a.x - b.x);
+
+            // Capture the flight number in the Item column strictly left of the crew ID
+            let itemFlight = "";
+            let bestDist = Infinity;
+            for (const it of zoneItems) {
+              if (it.x >= cur.idX || it.y <= prevY || it.y >= nextY) continue;
+              const fm = it.str.match(/\bMH\s*(\d{2,4})\b/i);
+              if (fm) {
+                const dist = Math.abs(it.y - cur.y);
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  itemFlight = "MH" + fm[1];
+                }
+              }
+            }
+
+            let effectiveSection = sectionType;
+            if (effectiveSection === "unknown") {
+              const rightText = zoneItems
+                .filter((it) => it.x > cur.rankX && it.y > prevY && it.y < nextY)
+                .map((it) => it.str)
+                .join(" ");
+              if (/SIGNING\s+ON|FROM\s+HOTEL/i.test(rightText)) effectiveSection = "inbound";
+              else if (/SIGNING\s+OFF/i.test(rightText)) effectiveSection = "outbound";
+            }
+
+            recordCrew(cur.id, nameItems.map((it) => it.str).join(" "), cur.rank, effectiveSection, itemFlight);
+          }
+        }
+
+        const carryState = { section: null, splitX: null };
 
         for (const page of pages) {
           const items = page.items;
@@ -1471,15 +1755,25 @@
             const tripM = line.match(/\b(\d{2,4}-\d{2}\/\d{8}\/[A-Z])\b/);
             if (tripM && !result.tripRef) result.tripRef = tripM[1];
 
-            if (/\bMH\d{2,4}\b/.test(line) && !/SIGNING\s+(ON|OFF)/i.test(line)) {
+            if (/\bMH\d{2,4}\b/.test(line) && !/SIGNING\s+(ON|OFF)|FROM\s+HOTEL/i.test(line)) {
               const mhM = line.match(/\bMH(\d{2,4})\b/);
               const depArrM = line.match(/\b([A-Z]{3})\s+(\d{2}:\d{2})\s+([A-Z]{3})\s+(\d{2}:\d{2}(?:\(\+\d+\))?)/);
               if (!mhM || !depArrM) continue;
 
+              const mhIdx = line.indexOf(mhM[0]);
+              const depIdx = line.indexOf(depArrM[0], mhIdx);
+              if (depIdx < 0) continue;
+
               const dateM = line.match(/\b(\d{2}-[A-Za-z]{3}-\d{4})\b/);
-              const beforeMh = line.slice(0, line.indexOf(mhM[0]));
+              const beforeMh = line.slice(0, mhIdx);
               const repTimes = beforeMh.match(/\b\d{2}:\d{2}\b/g);
               const repVal = repTimes && repTimes.length ? repTimes[repTimes.length - 1] : "";
+
+              // Parse WT (e.g. OP vs PS/DH/PAX) sitting between flight number and departure airport
+              const betweenMhAndDep = line.slice(mhIdx + mhM[0].length, depIdx).trim();
+              const midTokens = betweenMhAndDep ? betweenMhAndDep.toUpperCase().split(/\s+/) : [];
+              const wt = midTokens.find((tk) => /^(OP|PS|PAX|DH|DHD|TVL|SFP|LT)$/.test(tk)) || "";
+              const isPax = midTokens.some((tk) => paxWtSet.has(tk));
 
               if (dateM && !result.date) {
                 result.date = dateM[1];
@@ -1488,11 +1782,12 @@
               if (repVal && !result.rep) result.rep = repVal;
               if (!result.stn2 && depArrM[3] !== result.stn1) result.stn2 = depArrM[3];
 
-              const afterArr = line.slice(line.indexOf(depArrM[4]) + depArrM[4].length).trim();
+              const afterArr = line.slice(line.indexOf(depArrM[4], depIdx) + depArrM[4].length).trim();
               const tokens = afterArr ? afterArr.split(/\s+/) : [];
               const times = [];
               let acs = "";
               let rego = "";
+              let regoSeen = false;
               const hotelTokens = [];
 
               for (const tk of tokens) {
@@ -1500,10 +1795,14 @@
                   times.push(tk);
                 } else if (!acs && /^(332|333|359|73H|738|73M|737|A330|A350)$/.test(tk)) {
                   acs = tk;
-                } else if (acs && !rego && /^(?=.*[A-Z])[A-Z0-9]{3}$/.test(tk)) {
+                } else if (acs && !regoSeen && /^(?=.*[A-Z])[A-Z0-9]{3}$/.test(tk)) {
                   // Require at least one letter so numeric tokens (e.g. "001") are never parsed as tail rego
                   rego = tk;
-                } else if (rego) {
+                  regoSeen = true;
+                } else if (acs && !regoSeen && /^\d{3}$/.test(tk)) {
+                  // Skip numeric placeholder rego slots (e.g. "002", "003") without dropping the hotel name
+                  regoSeen = true;
+                } else if (acs) {
                   hotelTokens.push(tk);
                 }
               }
@@ -1521,7 +1820,8 @@
               }
 
               const noteParts = [];
-              if (fh) noteParts.push("FT " + fh);
+              if (isPax) noteParts.push("PAX / Deadhead");
+              if (fh && !(isPax && fh === "00:00")) noteParts.push("FT " + fh);
               if (hotelTokens.length) noteParts.push("Hotel: " + hotelTokens.join(" "));
               else if (debrief) noteParts.push("Debrief " + debrief);
               else if (result.sectors.length > 0 && repVal && dateM) {
@@ -1540,43 +1840,51 @@
                 acBot: rego,
                 bay: "",
                 load: "",
+                wt,
+                isPax,
                 noteBot: noteParts.join(" | ")
               });
             }
           }
 
-          function extractCrewFromHalf(halfItems) {
-            const halfRows = groupByY(halfItems, 6);
-            const anchors = [];
-            for (const r of halfRows) {
-              const idItem = r.items.find((it) => /^\d{5,8}$/.test(it.str));
-              const rankItem = r.items.find((it) =>
-                techRanks.has(it.str.toUpperCase()) || cabinRanks.has(it.str.toUpperCase())
-              );
-              if (idItem && rankItem && rankItem.x > idItem.x) {
-                anchors.push({
-                  y: r.y,
-                  id: idItem.str,
-                  rank: rankItem.str.toUpperCase(),
-                  minX: idItem.x + 15,
-                  maxX: rankItem.x - 4
-                });
-              }
-            }
-
-            for (let i = 0; i < anchors.length; i++) {
-              const cur = anchors[i];
-              const prevY = i > 0 ? Math.max(cur.y - 22, (anchors[i - 1].y + cur.y) / 2) : cur.y - 22;
-              const nextY = i < anchors.length - 1 ? Math.min(cur.y + 22, (cur.y + anchors[i + 1].y) / 2) : cur.y + 22;
-              const nameItems = halfItems
-                .filter((it) => it.y > prevY && it.y < nextY && it.x >= cur.minX && it.x <= cur.maxX)
-                .sort((a, b) => a.y - b.y || a.x - b.x);
-              addCrew(cur.id, nameItems.map((it) => it.str).join(" "), cur.rank);
+          const zones = detectCrewZones(page, rows, midX, carryState);
+          for (const z of zones) {
+            const zoneItems = items.filter(
+              (it) => it.x >= z.minX && it.x < z.maxX && it.y >= z.minY && it.y <= z.maxY
+            );
+            if (zoneItems.length) {
+              extractCrewFromZone(zoneItems, z.section);
             }
           }
+        }
 
-          extractCrewFromHalf(items.filter((it) => it.x < midX));
-          extractCrewFromHalf(items.filter((it) => it.x >= midX));
+        // Filter to crew traveling throughout the entire trip (Pairing + first-to-last sector crew)
+        const firstFlight = result.sectors.length ? formatFlightCode(result.sectors[0].mh) : "";
+        const lastFlight = result.sectors.length ? formatFlightCode(result.sectors[result.sectors.length - 1].mh) : "";
+        const isMultiSector = result.sectors.length >= 2 && Boolean(firstFlight && lastFlight);
+
+        let hasAnyInFlight = false;
+        let hasAnyOutFlight = false;
+        for (const rec of crewRecords.values()) {
+          if (rec.inFlights.size > 0) hasAnyInFlight = true;
+          if (rec.outFlights.size > 0) hasAnyOutFlight = true;
+        }
+        const canFilterByFlight = isMultiSector && hasAnyInFlight && hasAnyOutFlight;
+
+        let excludedCrewCount = 0;
+        for (const rec of crewRecords.values()) {
+          let keep = true;
+          if (rec.inPairing) {
+            keep = true;
+          } else if (canFilterByFlight && (rec.inFlights.size > 0 || rec.outFlights.size > 0)) {
+            keep = rec.inFlights.has(firstFlight) && rec.outFlights.has(lastFlight);
+          }
+
+          if (keep) {
+            addCrew(rec.id, rec.name, rec.rank);
+          } else if (rec.id !== ownerId) {
+            excludedCrewCount++;
+          }
         }
 
         const cabinList = Array.from(cabinMap.values());
@@ -1595,6 +1903,7 @@
 
         result.techCrew = Array.from(techMap.values());
         result.cabinCrew = cabinList;
+        result.excludedCrewCount = excludedCrewCount;
         return result;
       }
 
@@ -1634,13 +1943,22 @@
           const pages = await extractPdfPages(buf);
           const parsed = parseIFlightPages(pages);
           populateForm(parsed);
-          const checklistCount = Math.max(1, Math.min(SECTOR_ROWS, parsed.sectors.length));
-          statusText.textContent =
-            "Extracted " + (parsed.tripRef || file.name) + " (" +
-            parsed.techCrew.length + " tech crew, " +
-            parsed.cabinCrew.length + " cabin crew, " +
+          const shownSectors = parsed.sectors.slice(0, SECTOR_ROWS);
+          const paxSectorCount = shownSectors.filter((s) => s.isPax).length;
+          const opSectorCount = shownSectors.length - paxSectorCount;
+          const checklistCount = shownSectors.length === 0 ? 1 : opSectorCount;
+          const details = [
+            parsed.techCrew.length + " tech crew",
+            parsed.cabinCrew.length + " cabin crew",
             parsed.sectors.length + " sector" + (parsed.sectors.length === 1 ? "" : "s") +
-            ", " + checklistCount + " checklist page" + (checklistCount === 1 ? "" : "s") + ").";
+              (paxSectorCount ? " (" + paxSectorCount + " PAX skipped)" : ""),
+            checklistCount + " checklist page" + (checklistCount === 1 ? "" : "s")
+          ];
+          if (parsed.excludedCrewCount > 0) {
+            details.push(parsed.excludedCrewCount + " single-leg crew filtered");
+          }
+          statusText.textContent =
+            "Extracted " + (parsed.tripRef || file.name) + " (" + details.join(", ") + ").";
         } catch (err) {
           statusText.textContent = "Could not parse PDF: " + (err.message || "Unsupported format");
         }
@@ -2239,8 +2557,7 @@
           syncTripRef(e.target.value, e.target);
         }
       });
-
-      // Automatically add, update, or remove Catering Checklists as sectors are edited
+      // Automatically add, update, or remove Catering Checklists as sectors or PAX notes are edited
       sectorBody.addEventListener("input", (e) => {
         const t = e.target;
         if (!t) return;
@@ -2250,7 +2567,8 @@
           t.hasAttribute("data-sec-arr") ||
           t.hasAttribute("data-sec-tdep") ||
           t.hasAttribute("data-sec-actop") ||
-          t.hasAttribute("data-sec-acbot")
+          t.hasAttribute("data-sec-acbot") ||
+          t.hasAttribute("data-sec-note")
         ) {
           syncCateringChecklists();
         }
