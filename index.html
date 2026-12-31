@@ -1448,8 +1448,8 @@
 
       /**
        * Extracts trip reference, briefing details, sectors (with WT / PAX detection),
-       * and full-trip crew (keeping Crew On My Pairing plus crew joining on the first
-       * sector and exiting on the final sector) from PDF.js positioned text items.
+       * and full-trip crew (keeping Crew On My Pairing plus crew traveling from the
+       * first sector to the final sector) from PDF.js positioned text items.
        */
       function parseIFlightPages(pages) {
         const result = {
@@ -1473,8 +1473,11 @@
         const techMap = new Map();
         const cabinMap = new Map();
         const crewRecords = new Map();
-        const techRanks = new Set(["CAPT", "CPT", "FO", "SO"]);
-        const cabinRanks = new Set(["IFS", "LS", "LSS", "FS", "FSS", "P1", "P2", "P3", "P4", "A1", "A2", "BC1"]);
+        const techRanks = new Set(["CAPT", "CPT", "FO", "SFO", "SCO", "SO"]);
+        const cabinRanks = new Set(["IFS", "SCC", "LS", "LSS", "FS", "FSS", "P1", "P2", "P3", "P4", "A1", "A2", "BC1"]);
+        // Include CDT as a row-boundary anchor so cadet names never bleed into adjacent crew rows
+        const allBoundaryRanks = new Set([...techRanks, ...cabinRanks, "CDT"]);
+        const wtValues = new Set(["OP", "PS", "PAX", "DH", "DHD", "TVL", "SFP", "LT"]);
         const paxWtSet = new Set(["PS", "PAX", "DH", "DHD", "TVL"]);
 
         function addCrew(id, name, rank) {
@@ -1498,7 +1501,7 @@
           }
         }
 
-        function recordCrew(id, name, rank, section, itemFlight) {
+        function recordCrew(id, name, rank, section, itemFlight, flightStatus) {
           const cleanId = (id || "").trim();
           const cleanName = (name || "").replace(/\s+/g, " ").trim();
           const cleanRank = (rank || "").trim().toUpperCase();
@@ -1513,7 +1516,9 @@
               rank: cleanRank,
               inPairing: false,
               inFlights: new Set(),
-              outFlights: new Set()
+              outFlights: new Set(),
+              inStatuses: new Set(),
+              outStatuses: new Set()
             };
             crewRecords.set(key, rec);
           } else if (cleanName.length > rec.name.length) {
@@ -1522,10 +1527,12 @@
           }
           if (section === "pairing") {
             rec.inPairing = true;
-          } else if (section === "inbound" && itemFlight) {
-            rec.inFlights.add(itemFlight);
-          } else if (section === "outbound" && itemFlight) {
-            rec.outFlights.add(itemFlight);
+          } else if (section === "inbound") {
+            if (itemFlight) rec.inFlights.add(itemFlight);
+            if (flightStatus) rec.inStatuses.add(flightStatus);
+          } else if (section === "outbound") {
+            if (itemFlight) rec.outFlights.add(itemFlight);
+            if (flightStatus) rec.outStatuses.add(flightStatus);
           }
         }
 
@@ -1544,9 +1551,99 @@
           return rows;
         }
 
+        function splitWordTokens(it) {
+          const tokens = [];
+          const s = it.str || "";
+          const totalW = it.w && it.w > 0 ? it.w : s.length * 4.5;
+          const re = /\S+/g;
+          let m;
+          while ((m = re.exec(s)) !== null) {
+            const frac = s.length ? m.index / s.length : 0;
+            const wFrac = s.length ? m[0].length / s.length : 1;
+            tokens.push({
+              x: it.x + totalW * frac,
+              y: it.y,
+              w: totalW * wFrac,
+              h: it.h || 8,
+              str: m[0]
+            });
+          }
+          return tokens;
+        }
+
+        function tokenizeHeaderRow(rowItems) {
+          const tokens = [];
+          for (const it of rowItems) {
+            const s = it.str || "";
+            const totalW = it.w && it.w > 0 ? it.w : s.length * 4.5;
+            const re = /[A-Za-z0-9]+/g;
+            let m;
+            while ((m = re.exec(s)) !== null) {
+              const frac = s.length ? m.index / s.length : 0;
+              const wFrac = s.length ? m[0].length / s.length : 1;
+              tokens.push({
+                x: it.x + totalW * frac,
+                y: it.y,
+                w: totalW * wFrac,
+                word: m[0].toUpperCase()
+              });
+            }
+          }
+          tokens.sort((a, b) => a.x - b.x);
+          return tokens;
+        }
+
+        function buildColsFromTokens(toks) {
+          const findTok = (word) => toks.find((t) => t.word === word) || null;
+          const itemT = findTok("ITEM");
+          const idT = findTok("ID");
+          const nameT = findTok("NAME");
+          const rankT = findTok("RANK");
+          const wtT = findTok("WT");
+          const baseT = findTok("BASE");
+          const flightT = findTok("FLIGHT");
+          const edgeT = findTok("ARRIVES") || findTok("DEPARTS");
+          return {
+            item: itemT ? itemT.x : null,
+            id: idT ? idT.x : null,
+            name: nameT ? nameT.x : null,
+            rank: rankT ? rankT.x : null,
+            wt: wtT ? wtT.x : null,
+            base: baseT ? baseT.x : null,
+            flight: flightT ? flightT.x : null,
+            edge: edgeT ? edgeT.x : null,
+            edgeEnd: edgeT ? edgeT.x + edgeT.w : null
+          };
+        }
+
+        function findSplitBetweenHeaders(allToks, idA, idB) {
+          const between = allToks.filter((t) => t.x > idA.x && t.x < idB.x);
+          const edgeToks = between.filter((t) => t.word === "ARRIVES" || t.word === "DEPARTS");
+          const leftEnd = edgeToks.length
+            ? edgeToks[edgeToks.length - 1]
+            : between.filter((t) => t.word === "FLIGHT" || t.word === "BASE").pop() || null;
+
+          const itemCandidates = between.filter((t) => t.word === "ITEM");
+          const rightStart = leftEnd
+            ? itemCandidates.find((t) => t.x >= leftEnd.x) || null
+            : itemCandidates[itemCandidates.length - 1] || null;
+
+          if (leftEnd && rightStart && rightStart.x >= leftEnd.x) {
+            return (leftEnd.x + leftEnd.w + rightStart.x) / 2;
+          }
+          if (rightStart) {
+            return rightStart.x - 4;
+          }
+          if (leftEnd) {
+            return Math.min(idB.x - 2, leftEnd.x + leftEnd.w + 4);
+          }
+          return Math.max(idA.x + 20, Math.min(idB.x - 2, idB.x - 40));
+        }
+
         /**
          * Identifies Inbound, Outbound, and Crew On My Pairing zones on a PDF page,
-         * supporting both side-by-side and vertically stacked iFlightNEO layouts.
+         * capturing exact column header X positions and supporting merged header text,
+         * side-by-side (including slightly staggered Y), and vertically stacked layouts.
          */
         function detectCrewZones(page, rows, midX, carryState) {
           const pairingLabels = [];
@@ -1572,166 +1669,395 @@
               }
             }
 
-            const idTokens = r.items
-              .filter((it) => /^ID$/i.test(it.str))
-              .sort((a, b) => a.x - b.x);
-            const hasRank = r.items.some((it) => /^RANK$/i.test(it.str));
-            const hasNameOrBase = r.items.some((it) => /^(NAME|BASE)$/i.test(it.str));
+            const toks = tokenizeHeaderRow(r.items);
+            const idTokens = toks.filter((t) => t.word === "ID");
+            const hasRank = toks.some((t) => t.word === "RANK");
+            const hasNameOrBase = toks.some((t) => t.word === "NAME" || t.word === "BASE");
             if (!idTokens.length || !hasRank || !hasNameOrBase) continue;
 
-            function classifyHeader(sliceItems, minX, maxX, headerY, defaultSec) {
-              const txt = sliceItems.map((it) => it.str).join(" ");
-              if (/\bARRIVES\b/i.test(txt)) return "inbound";
-              if (/\bDEPARTS\b/i.test(txt)) return "outbound";
+            function classifyHeader(sliceToks, minX, maxX, headerY, defaultSec) {
+              if (sliceToks.some((t) => t.word === "ARRIVES")) return "inbound";
+              if (sliceToks.some((t) => t.word === "DEPARTS")) return "outbound";
+              const centerX = (minX + maxX) / 2;
               const nearestSide = sideLabels
-                .filter((lb) => lb.y <= headerY && headerY - lb.y <= 55 && lb.x >= minX - 20 && lb.x <= maxX + 20)
-                .sort((a, b) => b.y - a.y)[0];
+                .filter((lb) => lb.y <= headerY && headerY - lb.y <= 65 && lb.x >= minX - 25 && lb.x <= maxX + 25)
+                .sort((a, b) => (b.y - a.y) || (Math.abs(a.x - centerX) - Math.abs(b.x - centerX)))[0];
               if (nearestSide) return nearestSide.type;
               const nearestPairing = pairingLabels
-                .filter((lb) => lb.y <= headerY && headerY - lb.y <= 55)
+                .filter((lb) => lb.y <= headerY && headerY - lb.y <= 65)
                 .sort((a, b) => b.y - a.y)[0];
-              if (nearestPairing || (!/\bITEM\b/i.test(txt) && !/\bFLIGHT\b/i.test(txt))) {
+              const hasItem = sliceToks.some((t) => t.word === "ITEM");
+              const hasFlight = sliceToks.some((t) => t.word === "FLIGHT");
+              if (nearestPairing || (!hasItem && !hasFlight)) {
                 return "pairing";
               }
               return defaultSec;
             }
 
             if (idTokens.length >= 2) {
-              const rightItemToken = r.items.find(
-                (it) => /^ITEM$/i.test(it.str) && it.x > idTokens[0].x && it.x < idTokens[1].x
-              );
-              const splitX = rightItemToken ? rightItemToken.x - 4 : (idTokens[0].x + idTokens[1].x) / 2;
-              const leftItems = r.items.filter((it) => it.x < splitX);
-              const rightItems = r.items.filter((it) => it.x >= splitX);
-              const leftSec = classifyHeader(leftItems, 0, splitX, r.y, "inbound");
-              const rightSec = classifyHeader(rightItems, splitX, page.width, r.y, "outbound");
-              rawHeaders.push({ y: r.y, minX: 0, maxX: splitX, section: leftSec, isFullWidth: false });
-              rawHeaders.push({ y: r.y, minX: splitX, maxX: page.width, section: rightSec, isFullWidth: false });
-              carryState.section = rightSec;
-              carryState.splitX = splitX;
-            } else {
-              const sec = classifyHeader(r.items, 0, page.width, r.y, carryState.section || "unknown");
-              rawHeaders.push({ y: r.y, minX: 0, maxX: page.width, section: sec, isFullWidth: true });
-              carryState.section = sec;
-              carryState.splitX = null;
-            }
-          }
-
-          // Guard in case a "Crew On My Pairing" label appears without an explicit ID/Rank header row
-          for (const pl of pairingLabels) {
-            const hasHeaderBelow = rawHeaders.some((h) => h.y >= pl.y && h.y - pl.y <= 35);
-            if (!hasHeaderBelow) {
-              rawHeaders.push({ y: pl.y, minX: 0, maxX: page.width, section: "pairing", isFullWidth: true });
-              carryState.section = "pairing";
-              carryState.splitX = null;
-            }
-          }
-
-          if (rawHeaders.length) {
-            return rawHeaders.map((h) => {
-              const minY = h.y + 3;
-              let maxY = footerY - 2;
-
-              for (const other of rawHeaders) {
-                if (other.y > minY && (other.isFullWidth || h.isFullWidth || (other.minX < h.maxX && other.maxX > h.minX))) {
-                  if (other.y - 2 < maxY) maxY = other.y - 2;
-                }
-              }
-              for (const pl of pairingLabels) {
-                if (pl.y > minY && pl.y - 2 < maxY) maxY = pl.y - 2;
-              }
-              for (const lb of sideLabels) {
-                if (lb.y > minY && (h.isFullWidth || (lb.x >= h.minX - 10 && lb.x <= h.maxX + 10))) {
-                  if (lb.y - 2 < maxY) maxY = lb.y - 2;
-                }
-              }
-
-              return { section: h.section, minX: h.minX, maxX: h.maxX, minY, maxY };
-            });
-          }
-
-          // Continuation page with no repeated headers
-          if (carryState.splitX) {
-            return [
-              { section: "inbound", minX: 0, maxX: carryState.splitX, minY: 0, maxY: footerY - 2 },
-              { section: "outbound", minX: carryState.splitX, maxX: page.width, minY: 0, maxY: footerY - 2 }
-            ];
-          }
-          if (carryState.section) {
-            return [{ section: carryState.section, minX: 0, maxX: page.width, minY: 0, maxY: footerY - 2 }];
-          }
-
-          // Legacy fallback when no Inbound/Outbound/Pairing headers are recognized
-          return [
-            { section: "unknown", minX: 0, maxX: midX, minY: 0, maxY: footerY - 2 },
-            { section: "unknown", minX: midX, maxX: page.width, minY: 0, maxY: footerY - 2 }
-          ];
-        }
-
-        function extractCrewFromZone(zoneItems, sectionType) {
-          const zoneRows = groupByY(zoneItems, 6);
-          const anchors = [];
-          for (const r of zoneRows) {
-            // Skip pipe-delimited trip owner header lines during fallback scans
-            if (r.items.some((it) => it.str.includes("|"))) continue;
-            const idItem = r.items.find((it) => /^\d{5,8}$/.test(it.str));
-            if (!idItem) continue;
-            const rankCandidates = r.items.filter(
-              (it) => it.x > idItem.x && (techRanks.has(it.str.toUpperCase()) || cabinRanks.has(it.str.toUpperCase()))
-            );
-            const rankItem = rankCandidates[rankCandidates.length - 1];
-            if (rankItem) {
-              anchors.push({
+              const splitX = findSplitBetweenHeaders(toks, idTokens[0], idTokens[1]);
+              const leftToks = toks.filter((t) => t.x < splitX);
+              const rightToks = toks.filter((t) => t.x >= splitX);
+              const leftSec = classifyHeader(leftToks, 0, splitX, r.y, "inbound");
+              const rightSec = classifyHeader(rightToks, splitX, page.width, r.y, "outbound");
+              const leftHdr = {
                 y: r.y,
-                id: idItem.str,
-                idX: idItem.x,
-                rank: rankItem.str.toUpperCase(),
-                rankX: rankItem.x,
-                minX: idItem.x + 15,
-                maxX: rankItem.x - 4
+                minX: 0,
+                maxX: splitX,
+                hdrLeft: leftToks[0]?.x ?? 0,
+                hdrRight: (leftToks[leftToks.length - 1]?.x ?? splitX) + (leftToks[leftToks.length - 1]?.w ?? 0),
+                section: leftSec,
+                isFullWidth: false,
+                cols: buildColsFromTokens(leftToks)
+              };
+              const rightHdr = {
+                y: r.y,
+                minX: splitX,
+                maxX: page.width,
+                hdrLeft: rightToks[0]?.x ?? splitX,
+                hdrRight: (rightToks[rightToks.length - 1]?.x ?? page.width) + (rightToks[rightToks.length - 1]?.w ?? 0),
+                section: rightSec,
+                isFullWidth: false,
+                cols: buildColsFromTokens(rightToks)
+              };
+              rawHeaders.push(leftHdr, rightHdr);
+            } else {
+              const sec = classifyHeader(toks, 0, page.width, r.y, carryState.defaultSection || "unknown");
+              rawHeaders.push({
+                y: r.y,
+                minX: 0,
+                maxX: page.width,
+                hdrLeft: toks[0]?.x ?? 0,
+                hdrRight: (toks[toks.length - 1]?.x ?? page.width) + (toks[toks.length - 1]?.w ?? 0),
+                section: sec,
+                isFullWidth: true,
+                cols: buildColsFromTokens(toks)
               });
             }
           }
 
-          for (let i = 0; i < anchors.length; i++) {
-            const cur = anchors[i];
-            const prevY = i > 0 ? Math.max(cur.y - 28, (anchors[i - 1].y + cur.y) / 2) : cur.y - 28;
-            const nextY = i < anchors.length - 1 ? Math.min(cur.y + 28, (cur.y + anchors[i + 1].y) / 2) : cur.y + 28;
+          // Pair side-by-side headers whose Y coordinates differ slightly (e.g. 7–18 pt)
+          const pairedSet = new Set();
+          for (let i = 0; i < rawHeaders.length; i++) {
+            if (!rawHeaders[i].isFullWidth || pairedSet.has(i)) continue;
+            for (let j = i + 1; j < rawHeaders.length; j++) {
+              if (!rawHeaders[j].isFullWidth || pairedSet.has(j)) continue;
+              const a = rawHeaders[i];
+              const b = rawHeaders[j];
+              if (Math.abs(a.y - b.y) > 18) continue;
+              const left = a.hdrLeft <= b.hdrLeft ? a : b;
+              const right = left === a ? b : a;
+              if (left.hdrRight < midX + 35 && right.hdrLeft > midX - 35 && right.hdrLeft > left.hdrRight - 10) {
+                const splitX = (left.hdrRight + right.hdrLeft) / 2;
+                left.minX = 0;
+                left.maxX = splitX;
+                left.isFullWidth = false;
+                right.minX = splitX;
+                right.maxX = page.width;
+                right.isFullWidth = false;
+                pairedSet.add(i);
+                pairedSet.add(j);
+                break;
+              }
+            }
+          }
 
-            const nameItems = zoneItems
-              .filter((it) => it.y > prevY && it.y < nextY && it.x >= cur.minX && it.x <= cur.maxX)
-              .sort((a, b) => a.y - b.y || a.x - b.x);
+          // Guard in case a "Crew On My Pairing" label appears without an explicit header row
+          for (const pl of pairingLabels) {
+            const hasHeaderBelow = rawHeaders.some((h) => h.y >= pl.y && h.y - pl.y <= 35);
+            if (!hasHeaderBelow) {
+              rawHeaders.push({
+                y: pl.y,
+                minX: 0,
+                maxX: page.width,
+                hdrLeft: 0,
+                hdrRight: page.width,
+                section: "pairing",
+                isFullWidth: true,
+                cols: null
+              });
+            }
+          }
 
-            // Capture the flight number in the Item column strictly left of the crew ID
-            let itemFlight = "";
-            let bestDist = Infinity;
-            for (const it of zoneItems) {
-              if (it.x >= cur.idX || it.y <= prevY || it.y >= nextY) continue;
-              const fm = it.str.match(/\bMH\s*(\d{2,4})\b/i);
-              if (fm) {
-                const dist = Math.abs(it.y - cur.y);
-                if (dist < bestDist) {
-                  bestDist = dist;
-                  itemFlight = "MH" + fm[1];
+          if (rawHeaders.length) {
+            // Save the bottom-most header row(s) so continuation pages reuse column boundaries
+            const maxHdrY = Math.max(...rawHeaders.map((h) => h.y));
+            carryState.zones = rawHeaders
+              .filter((h) => maxHdrY - h.y <= 18)
+              .map((h) => ({ section: h.section, minX: h.minX, maxX: h.maxX, cols: h.cols }));
+            carryState.defaultSection = carryState.zones[carryState.zones.length - 1].section;
+
+            return rawHeaders.map((h) => {
+              const minY = h.y + 2.5;
+              let maxY = footerY - 2;
+
+              for (const other of rawHeaders) {
+                if (other === h || other.y <= h.y + 8) continue;
+                if (other.isFullWidth || h.isFullWidth || (other.minX < h.maxX && other.maxX > h.minX)) {
+                  if (other.y - 2 < maxY) maxY = other.y - 2;
                 }
               }
+              for (const pl of pairingLabels) {
+                if (pl.y > h.y + 8 && pl.y - 2 < maxY) maxY = pl.y - 2;
+              }
+              for (const lb of sideLabels) {
+                if (lb.y > h.y + 8 && (h.isFullWidth || (lb.x >= h.minX - 10 && lb.x <= h.maxX + 10))) {
+                  if (lb.y - 2 < maxY) maxY = lb.y - 2;
+                }
+              }
+
+              return {
+                section: h.section,
+                minX: h.minX,
+                maxX: h.maxX,
+                minY,
+                maxY,
+                cols: h.cols
+              };
+            });
+          }
+
+          // Continuation page with no repeated headers
+          if (carryState.zones && carryState.zones.length) {
+            return carryState.zones.map((z) => ({
+              section: z.section,
+              minX: z.minX,
+              maxX: z.maxX,
+              minY: 0,
+              maxY: footerY - 2,
+              cols: z.cols
+            }));
+          }
+
+          // Legacy fallback when no Inbound/Outbound/Pairing headers are recognized
+          return [
+            { section: "unknown", minX: 0, maxX: midX, minY: 0, maxY: footerY - 2, cols: null },
+            { section: "unknown", minX: midX, maxX: page.width, minY: 0, maxY: footerY - 2, cols: null }
+          ];
+        }
+
+        function normalizeFlightStatus(rawText) {
+          const txt = (rawText || "").replace(/\s+/g, " ").trim().toUpperCase();
+          if (!txt) return "";
+          if (/SIGNING\s*ON/.test(txt)) return "SIGNING ON";
+          if (/SIGNING\s*OFF/.test(txt)) return "SIGNING OFF";
+          if (/FROM\s*HOTEL/.test(txt)) return "FROM HOTEL";
+          if (/TO\s*HOTEL/.test(txt)) return "TO HOTEL";
+          const fm = txt.match(/\bMH\s*(\d{2,4})\b/);
+          if (fm) return "MH" + fm[1];
+          return "";
+        }
+
+        /**
+         * Extracts crew rows inside a single table zone using column header X-coordinates,
+         * direct 5–8 digit ID anchoring, and adaptive multi-line wrapped-name segmentation
+         * (supporting contiguous blocks as well as top-, bottom-, and middle-aligned rows).
+         */
+        function extractCrewFromZone(zoneItems, sectionType, cols, zoneBounds) {
+          // Split only items that bundle a 5–8 digit staff ID with neighboring text
+          const items = [];
+          for (const it of zoneItems) {
+            if (it.str.includes("|")) continue;
+            if (/\s/.test(it.str) && /\b\d{5,8}\b/.test(it.str)) {
+              items.push(...splitWordTokens(it));
+            } else {
+              items.push(it);
+            }
+          }
+          if (!items.length) return;
+
+          const idColMinX = cols && cols.id !== null
+            ? (cols.item !== null ? Math.min(cols.id - 22, (cols.item + cols.id) / 2) : Math.max(zoneBounds.minX, cols.id - 28))
+            : zoneBounds.minX;
+          const idColMaxX = cols && cols.id !== null
+            ? (cols.name !== null ? Math.max(cols.id + 14, cols.name - 4) : cols.id + 48)
+            : (cols && cols.rank !== null ? cols.rank - 20 : zoneBounds.maxX);
+
+          // Anchor directly on every 5–8 digit staff ID token so close rows never merge
+          const rawAnchors = items
+            .filter((it) => /^\d{5,8}$/.test(it.str) && it.x >= idColMinX && it.x <= idColMaxX)
+            .sort((a, b) => a.y - b.y || a.x - b.x);
+
+          const anchors = [];
+          for (const it of rawAnchors) {
+            const prev = anchors[anchors.length - 1];
+            if (prev && prev.id === it.str && Math.abs(prev.y - it.y) <= 2 && Math.abs(prev.x - it.x) <= 5) {
+              continue;
+            }
+            const estW = it.w && it.w > 0 ? it.w : it.str.length * 4.5;
+            anchors.push({ id: it.str, x: it.x, y: it.y, w: estW });
+          }
+          if (!anchors.length) return;
+
+          const actualIdRight = Math.max(...anchors.map((a) => a.x + a.w));
+          const rankColMaxX = cols && cols.wt !== null
+            ? cols.wt + 6
+            : (cols && cols.base !== null
+              ? cols.base - 2
+              : (cols && cols.flight !== null ? cols.flight - 2 : zoneBounds.maxX));
+          const rankColSearchMinX = cols && cols.rank !== null
+            ? Math.max(actualIdRight + 6, cols.rank - 24)
+            : actualIdRight + 32;
+
+          // Cluster actual Rank tokens by X so centered "Name" headers never clip crew names
+          const rankTokensInZone = [];
+          for (const it of items) {
+            if (it.x <= actualIdRight + 2 || it.x >= rankColMaxX) continue;
+            for (const tk of splitWordTokens(it)) {
+              const up = tk.str.toUpperCase();
+              if (tk.x >= rankColSearchMinX && tk.x < rankColMaxX && allBoundaryRanks.has(up) && !wtValues.has(up)) {
+                rankTokensInZone.push({ x: tk.x, y: tk.y, str: up });
+              }
+            }
+          }
+
+          let actualRankMinX = cols && cols.rank !== null ? Math.max(actualIdRight + 8, cols.rank - 14) : rankColMaxX;
+          if (rankTokensInZone.length) {
+            const clusters = [];
+            for (const rt of [...rankTokensInZone].sort((a, b) => a.x - b.x)) {
+              const lastC = clusters[clusters.length - 1];
+              if (lastC && rt.x - lastC.refX <= 14) {
+                lastC.items.push(rt);
+                lastC.sumX += rt.x;
+                lastC.refX = lastC.sumX / lastC.items.length;
+              } else {
+                clusters.push({ refX: rt.x, sumX: rt.x, items: [rt] });
+              }
+            }
+            const targetRankX = cols && cols.rank !== null ? cols.rank : rankColMaxX;
+            clusters.sort((a, b) => (b.items.length - a.items.length) || (Math.abs(a.refX - targetRankX) - Math.abs(b.refX - targetRankX)));
+            actualRankMinX = Math.min(...clusters[0].items.map((t) => t.x));
+          }
+
+          const nameMinX = actualIdRight + 1.5;
+          const nameMaxX = Math.max(nameMinX + 10, actualRankMinX - 1.5);
+          const hasFlightCol = Boolean(cols && cols.flight !== null);
+          const flightMinX = hasFlightCol
+            ? (cols.base !== null ? Math.min(cols.flight - 12, cols.base + 14) : cols.flight - 18)
+            : zoneBounds.maxX;
+          const flightMaxX = hasFlightCol && cols.edge !== null ? Math.max(flightMinX + 20, cols.edge - 2) : zoneBounds.maxX;
+
+          // Collect and line-group Name column text (3 pt tolerance preserves word order)
+          const rawNameWords = [];
+          for (const it of items) {
+            if (it.x < nameMinX || it.x >= nameMaxX) continue;
+            if (/^\d{5,8}$/.test(it.str)) continue;
+            if (it.x + (it.w || 0) <= nameMaxX + 2) {
+              rawNameWords.push({ x: it.x, y: it.y, str: it.str });
+            } else {
+              for (const tk of splitWordTokens(it)) {
+                if (tk.x >= nameMinX && tk.x < nameMaxX) rawNameWords.push({ x: tk.x, y: tk.y, str: tk.str });
+              }
+            }
+          }
+          const nameLines = groupByY(rawNameWords, 3).map((ln) => ({
+            y: ln.y,
+            text: ln.items.map((w) => w.str).join(" ").replace(/\s+/g, " ").trim()
+          })).filter((ln) => ln.text);
+
+          // Detect wrapped-name vertical spacing to build contiguous row blocks when possible
+          const positiveGaps = [];
+          for (let i = 1; i < nameLines.length; i++) {
+            const dy = nameLines[i].y - nameLines[i - 1].y;
+            if (dy > 3 && dy < 16) positiveGaps.push(dy);
+          }
+          positiveGaps.sort((a, b) => a - b);
+          const typicalLineH = positiveGaps.length
+            ? positiveGaps[Math.floor((positiveGaps.length - 1) * 0.35)]
+            : 9.5;
+
+          const blocks = [];
+          for (const ln of nameLines) {
+            const lastB = blocks[blocks.length - 1];
+            if (!lastB || ln.y - lastB.maxY > typicalLineH * 1.28) {
+              blocks.push({ minY: ln.y, maxY: ln.y, lines: [ln] });
+            } else {
+              lastB.maxY = ln.y;
+              lastB.lines.push(ln);
+            }
+          }
+
+          const useOneToOneBlocks =
+            blocks.length === anchors.length &&
+            blocks.every((b, idx) => b.minY <= anchors[idx].y + 16 && b.maxY >= anchors[idx].y - 16);
+
+          const alignedTopCount = anchors.filter((a) => nameLines.some((ln) => Math.abs(ln.y - a.y) <= 3.5)).length;
+          const firstLineAbove = nameLines.length > 0 && nameLines[0].y < anchors[0].y - 3.5;
+          const lastLineBelow = nameLines.length > 0 && nameLines[nameLines.length - 1].y > anchors[anchors.length - 1].y + 3.5;
+          const isTopAligned = !firstLineAbove && alignedTopCount >= Math.ceil(anchors.length * 0.6);
+          const isBottomAligned = !isTopAligned && !lastLineBelow && alignedTopCount >= Math.ceil(anchors.length * 0.6);
+
+          for (let i = 0; i < anchors.length; i++) {
+            const cur = anchors[i];
+            let topY, botY, rowName;
+
+            if (useOneToOneBlocks) {
+              rowName = blocks[i].lines.map((ln) => ln.text).join(" ");
+              topY = i > 0 ? (blocks[i - 1].maxY + blocks[i].minY) / 2 : Math.max(zoneBounds.minY, Math.min(blocks[i].minY - 2, cur.y - 4));
+              botY = i < blocks.length - 1 ? (blocks[i].maxY + blocks[i + 1].minY) / 2 : Math.min(zoneBounds.maxY, Math.max(blocks[i].maxY + 2, cur.y + 4));
+            } else {
+              if (isTopAligned) {
+                topY = cur.y - 4.5;
+                botY = i < anchors.length - 1 ? anchors[i + 1].y - 4.5 : zoneBounds.maxY;
+              } else if (isBottomAligned) {
+                topY = i > 0 ? anchors[i - 1].y + 4.5 : zoneBounds.minY;
+                botY = cur.y + 4.5;
+              } else {
+                topY = i > 0 ? (anchors[i - 1].y + cur.y) / 2 : zoneBounds.minY;
+                botY = i < anchors.length - 1 ? (cur.y + anchors[i + 1].y) / 2 : zoneBounds.maxY;
+              }
+              rowName = nameLines
+                .filter((ln) => ln.y >= topY && ln.y < botY)
+                .map((ln) => ln.text)
+                .join(" ");
+            }
+
+            // Pick the Rank token belonging to this row nearest to the ID baseline
+            const rowRanks = rankTokensInZone
+              .filter((rt) => rt.x >= actualRankMinX - 2 && rt.y >= topY && rt.y < botY)
+              .sort((a, b) => Math.abs(a.y - cur.y) - Math.abs(b.y - cur.y));
+            const rankStr = rowRanks.length ? rowRanks[0].str : "";
+            if (!rankStr || (!techRanks.has(rankStr) && !cabinRanks.has(rankStr))) continue;
+
+            // Extract Item flight code strictly left of the ID column (handles split "MH" + "158")
+            let itemFlight = "";
+            const itemColLimit = Math.min(cur.x - 1, cols && cols.id !== null ? cols.id + 4 : cur.x - 1);
+            const itemLines = groupByY(
+              items.filter((it) => it.x < itemColLimit && it.y >= topY && it.y < botY),
+              3
+            ).sort((a, b) => Math.abs(a.y - cur.y) - Math.abs(b.y - cur.y));
+            for (const ln of itemLines) {
+              const joined = ln.items.map((w) => w.str).join(" ");
+              const fm = joined.match(/\bMH\s*(\d{2,4})\b/i);
+              if (fm) {
+                itemFlight = "MH" + fm[1];
+                break;
+              }
+            }
+
+            // Extract Flight column status (SIGNING ON, SIGNING OFF, FROM HOTEL, or onward MHxxx)
+            let flightStatus = "";
+            if (hasFlightCol) {
+              const statusText = groupByY(
+                items.filter((it) => it.x >= flightMinX && it.x < flightMaxX && it.y >= topY && it.y < botY),
+                3
+              )
+                .map((ln) => ln.items.map((w) => w.str).join(" "))
+                .join(" ");
+              flightStatus = normalizeFlightStatus(statusText);
             }
 
             let effectiveSection = sectionType;
             if (effectiveSection === "unknown") {
-              const rightText = zoneItems
-                .filter((it) => it.x > cur.rankX && it.y > prevY && it.y < nextY)
-                .map((it) => it.str)
-                .join(" ");
-              if (/SIGNING\s+ON|FROM\s+HOTEL/i.test(rightText)) effectiveSection = "inbound";
-              else if (/SIGNING\s+OFF/i.test(rightText)) effectiveSection = "outbound";
+              if (flightStatus === "SIGNING ON" || flightStatus === "FROM HOTEL") effectiveSection = "inbound";
+              else if (flightStatus === "SIGNING OFF" || flightStatus === "TO HOTEL") effectiveSection = "outbound";
             }
 
-            recordCrew(cur.id, nameItems.map((it) => it.str).join(" "), cur.rank, effectiveSection, itemFlight);
+            recordCrew(cur.id, rowName, rankStr, effectiveSection, itemFlight, flightStatus);
           }
         }
 
-        const carryState = { section: null, splitX: null };
+        const carryState = { zones: null, defaultSection: null };
 
         for (const page of pages) {
           const items = page.items;
@@ -1743,12 +2069,12 @@
 
             if (line.includes("|") && !ownerName) {
               const parts = line.split("|").map((p) => p.trim());
-              if (parts.length >= 5) {
+              if (parts.length >= 5 && /^\d{5,8}$/.test(parts[1])) {
                 ownerName = parts[0];
                 ownerId = parts[1];
                 result.stn1 = parts[3] || "KUL";
                 const tail = parts[4].split(/\s+/);
-                ownerRank = tail[0] || "FS";
+                ownerRank = (tail[0] || "FS").toUpperCase();
                 if (tail.length > 1 && !result.tripRef) result.tripRef = tail.slice(1).join(" ");
               }
             }
@@ -1772,7 +2098,7 @@
               // Parse WT (e.g. OP vs PS/DH/PAX) sitting between flight number and departure airport
               const betweenMhAndDep = line.slice(mhIdx + mhM[0].length, depIdx).trim();
               const midTokens = betweenMhAndDep ? betweenMhAndDep.toUpperCase().split(/\s+/) : [];
-              const wt = midTokens.find((tk) => /^(OP|PS|PAX|DH|DHD|TVL|SFP|LT)$/.test(tk)) || "";
+              const wt = midTokens.find((tk) => wtValues.has(tk)) || "";
               const isPax = midTokens.some((tk) => paxWtSet.has(tk));
 
               if (dateM && !result.date) {
@@ -1853,31 +2179,65 @@
               (it) => it.x >= z.minX && it.x < z.maxX && it.y >= z.minY && it.y <= z.maxY
             );
             if (zoneItems.length) {
-              extractCrewFromZone(zoneItems, z.section);
+              extractCrewFromZone(zoneItems, z.section, z.cols, z);
             }
           }
         }
 
-        // Filter to crew traveling throughout the entire trip (Pairing + first-to-last sector crew)
+        // Keep only crew traveling throughout the entire trip (Pairing + first-to-last sector crew)
         const firstFlight = result.sectors.length ? formatFlightCode(result.sectors[0].mh) : "";
         const lastFlight = result.sectors.length ? formatFlightCode(result.sectors[result.sectors.length - 1].mh) : "";
         const isMultiSector = result.sectors.length >= 2 && Boolean(firstFlight && lastFlight);
 
         let hasAnyInFlight = false;
         let hasAnyOutFlight = false;
+        let hasInSigningOn = false;
+        let hasOutSigningOff = false;
         for (const rec of crewRecords.values()) {
           if (rec.inFlights.size > 0) hasAnyInFlight = true;
           if (rec.outFlights.size > 0) hasAnyOutFlight = true;
+          if (rec.inStatuses.has("SIGNING ON")) hasInSigningOn = true;
+          if (rec.outStatuses.has("SIGNING OFF")) hasOutSigningOff = true;
         }
         const canFilterByFlight = isMultiSector && hasAnyInFlight && hasAnyOutFlight;
+        const canFilterByStatus = isMultiSector && hasInSigningOn && hasOutSigningOff;
 
         let excludedCrewCount = 0;
         for (const rec of crewRecords.values()) {
           let keep = true;
           if (rec.inPairing) {
             keep = true;
-          } else if (canFilterByFlight && (rec.inFlights.size > 0 || rec.outFlights.size > 0)) {
-            keep = rec.inFlights.has(firstFlight) && rec.outFlights.has(lastFlight);
+          } else if (isMultiSector && (canFilterByFlight || canFilterByStatus)) {
+            const hasInInfo = rec.inFlights.size > 0 || rec.inStatuses.size > 0;
+            const hasOutInfo = rec.outFlights.size > 0 || rec.outStatuses.size > 0;
+
+            if (hasInInfo || hasOutInfo) {
+              let inOk = true;
+              if (canFilterByFlight && rec.inFlights.size > 0) {
+                inOk = rec.inFlights.has(firstFlight);
+              } else if (hasInSigningOn && rec.inStatuses.size > 0) {
+                inOk = rec.inStatuses.has("SIGNING ON");
+              } else if (canFilterByFlight || hasInSigningOn) {
+                inOk = false;
+              }
+              if (inOk && hasInSigningOn && rec.inStatuses.size > 0 && !rec.inStatuses.has("SIGNING ON") && rec.inStatuses.has("FROM HOTEL")) {
+                inOk = false;
+              }
+
+              let outOk = true;
+              if (canFilterByFlight && rec.outFlights.size > 0) {
+                outOk = rec.outFlights.has(lastFlight);
+              } else if (hasOutSigningOff && rec.outStatuses.size > 0) {
+                outOk = rec.outStatuses.has("SIGNING OFF");
+              } else if (canFilterByFlight || hasOutSigningOff) {
+                outOk = false;
+              }
+              if (outOk && hasOutSigningOff && rec.outStatuses.size > 0 && !rec.outStatuses.has("SIGNING OFF")) {
+                outOk = false;
+              }
+
+              keep = inOk && outOk;
+            }
           }
 
           if (keep) {
@@ -1887,28 +2247,41 @@
           }
         }
 
+        const techList = Array.from(techMap.values());
         const cabinList = Array.from(cabinMap.values());
-        if (ownerName && !cabinMap.has(ownerId)) {
-          const ownerEntry = {
-            pos: ownerRank || "FS",
-            name: ownerName,
-            s1: "",
-            s2: "",
-            note: ownerId ? "ID: " + ownerId : ""
-          };
-          const firstFsIdx = cabinList.findIndex((c) => c.pos === "FS" || c.pos === "FSS");
-          if (firstFsIdx >= 0) cabinList.splice(firstFsIdx, 0, ownerEntry);
-          else cabinList.push(ownerEntry);
+        if (ownerName) {
+          const ownerKey = ownerId || ownerName;
+          if (techRanks.has(ownerRank)) {
+            if (techMap.has(ownerKey)) {
+              techMap.get(ownerKey).isSelf = true;
+            } else {
+              techList.push({ rank: ownerRank, name: ownerName, isSelf: true });
+            }
+          } else if (cabinMap.has(ownerKey)) {
+            cabinMap.get(ownerKey).isSelf = true;
+          } else {
+            const ownerEntry = {
+              pos: ownerRank || "FS",
+              name: ownerName,
+              s1: "",
+              s2: "",
+              note: ownerId ? "ID: " + ownerId : "",
+              isSelf: true
+            };
+            const firstFsIdx = cabinList.findIndex((c) => c.pos === "FS" || c.pos === "FSS");
+            if (firstFsIdx >= 0) cabinList.splice(firstFsIdx, 0, ownerEntry);
+            else cabinList.push(ownerEntry);
+          }
         }
 
-        result.techCrew = Array.from(techMap.values());
+        result.techCrew = techList;
         result.cabinCrew = cabinList;
         result.excludedCrewCount = excludedCrewCount;
         return result;
       }
 
       /**
-       * Reads text items with viewport coordinates from every page of a PDF buffer.
+       * Reads text items with viewport coordinates and dimensions from every page of a PDF buffer.
        */
       async function extractPdfPages(arrayBuffer) {
         if (!window.pdfjsLib) {
@@ -1922,10 +2295,20 @@
           const content = await page.getTextContent();
           const items = [];
           for (const item of content.items) {
-            const str = item.str.trim();
+            const raw = item.str || "";
+            const str = raw.trim();
             if (!str) continue;
             const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
-            items.push({ x: tx[4], y: tx[5], str });
+            const fullW = (item.width || 0) * (viewport.scale || 1);
+            const leadFrac = raw.length ? raw.indexOf(str) / raw.length : 0;
+            const trimFrac = raw.length ? str.length / raw.length : 1;
+            items.push({
+              x: tx[4] + fullW * leadFrac,
+              y: tx[5],
+              w: fullW * trimFrac,
+              h: (item.height || Math.abs(tx[3]) || 8) * (viewport.scale || 1),
+              str
+            });
           }
           pages.push({ width: viewport.width, height: viewport.height, items });
         }
